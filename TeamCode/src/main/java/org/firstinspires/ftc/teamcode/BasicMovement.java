@@ -36,14 +36,23 @@ public class BasicMovement extends LinearOpMode {
         // Only run odometry if available
         try {
             odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
+<<<<<<< HEAD
             odo.setOffsets(-84.0, -168.0, DistanceUnit.MM);
+=======
+            odo.setOffsets(-84.0, -168.0, DistanceUnit.INCH);
+>>>>>>> refs/remotes/origin/master
             odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
             odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
             odo.resetPosAndIMU();
 
             telemetry.addData("Status", "Initialized");
+<<<<<<< HEAD
             telemetry.addData("X offset", odo.getXOffset(DistanceUnit.MM));
             telemetry.addData("Y offset", odo.getYOffset(DistanceUnit.MM));
+=======
+            telemetry.addData("X offset", odo.getXOffset(DistanceUnit.INCH));
+            telemetry.addData("Y offset", odo.getYOffset(DistanceUnit.INCH));
+>>>>>>> refs/remotes/origin/master
             telemetry.addData("Device Version", odo.getDeviceVersion());
             telemetry.addData("Heading Scalar", odo.getYawScalar());
         } catch (Exception e) {
@@ -54,7 +63,12 @@ public class BasicMovement extends LinearOpMode {
         waitForStart();
         resetRuntime();
 
+<<<<<<< HEAD
         telemetry.speak("I'm going to tickle your toes hehehehhehehehehhehe muahahhahhaha hehhehehhehhehehheheh hahahhahahhahahah hehehhehehhehe hahahhahhahaha hehehheehhehehehehehhehehee hahahhahahhahhaa");
+=======
+        // This was Darren trust
+        telemetry.speak("I'm going to tickle your toes hehehehhehehehehhehe muahahhahhaha hehhehehhehhehehheheh hahahhahahhahahah hehehhehehhehe hahahhahhahaha hehehheehhehehehehehhehehee hahahhahahhahhaa huhuhuhuhuhuuu heehehhehehhehhee muahhahahhahahhaha A journey of a thousand miles begins with a single step yes yes You may delay, but time will not uehuehuheuheuheuehheuhuaha");
+>>>>>>> refs/remotes/origin/master
 
         while (opModeIsActive()) {
             if (odo != null) {
@@ -69,15 +83,26 @@ public class BasicMovement extends LinearOpMode {
                 }
             }
 
+<<<<<<< HEAD
             double drive = -gamepad1.left_stick_y;
             double strafe = 0;
             double turn = 0;
+=======
+            // Calculate motor powers
+            double drive = -gamepad1.left_stick_y;
+            double strafe = gamepad1.left_stick_x;
+            double turn = gamepad1.right_stick_x;
+>>>>>>> refs/remotes/origin/master
 
             double frontLeftPower = drive + strafe + turn;
             double frontRightPower = drive - strafe - turn;
             double backLeftPower = drive - strafe + turn;
             double backRightPower = drive + strafe - turn;
 
+<<<<<<< HEAD
+=======
+            // Make sure the power doesn't exceed 1
+>>>>>>> refs/remotes/origin/master
             double maxPower = Math.max(Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
                     Math.max(Math.abs(backLeftPower), Math.abs(backRightPower)));
 
@@ -98,6 +123,10 @@ public class BasicMovement extends LinearOpMode {
             double frequency = 1 / loopTime;
             oldTime = newTime;
 
+<<<<<<< HEAD
+=======
+            // Display on driver hub
+>>>>>>> refs/remotes/origin/master
             telemetry.addData("Drive", "%.2f", drive);
             telemetry.addData("Strafe", "%.2f", strafe);
             telemetry.addData("Turn", "%.2f", turn);
@@ -108,10 +137,17 @@ public class BasicMovement extends LinearOpMode {
 
             if (odo != null) {
                 Pose2D pos = odo.getPosition();
+<<<<<<< HEAD
                 String data = String.format(Locale.US, "{X: %.1f, Y: %.1f, H: %.1f}", pos.getX(DistanceUnit.MM), pos.getY(DistanceUnit.MM), pos.getHeading(AngleUnit.DEGREES));
                 telemetry.addData("Position", data);
 
                 String velocity = String.format(Locale.US,"{XVel: %.1f, YVel: %.1f, HVel: %.1f}", odo.getVelX(DistanceUnit.MM), odo.getVelY(DistanceUnit.MM), odo.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES));
+=======
+                String data = String.format(Locale.US, "{X: %.1f, Y: %.1f, H: %.1f}", pos.getX(DistanceUnit.INCH), pos.getY(DistanceUnit.INCH), pos.getHeading(AngleUnit.DEGREES));
+                telemetry.addData("Position", data);
+
+                String velocity = String.format(Locale.US,"{XVel: %.1f, YVel: %.1f, HVel: %.1f}", odo.getVelX(DistanceUnit.INCH), odo.getVelY(DistanceUnit.INCH), odo.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES));
+>>>>>>> refs/remotes/origin/master
                 telemetry.addData("Velocity", velocity);
 
                 telemetry.addData("Status", odo.getDeviceStatus());
