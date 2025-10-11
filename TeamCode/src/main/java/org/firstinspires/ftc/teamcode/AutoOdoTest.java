@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.darrenauto;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -26,7 +26,7 @@ public class AutoOdoTest extends LinearOpMode {
                 telemetry.update();
 
                 // Drive forward 500 mm
-                auto.driveForward(this, 500.0, 0.65);
+                auto.driveForward(this, 5000, 0.65);
 
 
                 telemetry.addData("Step", "Turn right 90°");
