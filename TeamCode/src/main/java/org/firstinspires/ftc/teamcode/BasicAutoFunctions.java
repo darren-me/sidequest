@@ -83,12 +83,6 @@ public class BasicAutoFunctions {
             bl.setPower(leftPower);
             fr.setPower(rightPower);
             br.setPower(rightPower);
-
-            opMode.telemetry.addData("Traveled (mm)", "%.1f / %.1f", traveled, distanceMm);
-            opMode.telemetry.addData("Heading Err", "%.2f", headingError);
-            opMode.telemetry.update();
-
-            opMode.sleep(20);
         }
 
         stopMotors();
@@ -130,7 +124,6 @@ public class BasicAutoFunctions {
             } else {
                 if (remaining >= 0) break;
             }
-            opMode.sleep(10);
         }
         stopMotors();
     }
