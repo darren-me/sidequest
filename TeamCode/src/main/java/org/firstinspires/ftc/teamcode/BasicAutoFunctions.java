@@ -60,20 +60,24 @@ public class BasicAutoFunctions {
 
             double x = odo.getPosition().getX(DistanceUnit.MM);
             double y = odo.getPosition().getY(DistanceUnit.MM);
-            double heading = odo.getHeading(AngleUnit.DEGREES);
+            double direction = odo.getHeading(AngleUnit.DEGREES);
 
             double dx = x - startX;
             double dy = y - startY;
             double traveled = Math.hypot(dx, dy);
             double remaining = distanceMm - traveled;
 
-            if ((distanceMm > 0 && remaining <= 0) || (distanceMm < 0 && remaining >= 0)) break;
+            if (direction > 0) {
+                if (remaining <= 0) break;
+            } else {
+                if (remaining >= 0) break;
+            }
 
             double base = KP * Math.abs(remaining);
             base = Math.min(Math.abs(maxPower), Math.max(MIN_POWER, base));
             if (distanceMm < 0) base = -base;
 
-            double headingError = normalizeDeg(heading - startHeading);
+            double headingError = normalizeDeg(direction - startHeading);
             double correction = headingError * HEADING_KP;
 
             double leftPower = clamp(base - correction, -1, 1);
