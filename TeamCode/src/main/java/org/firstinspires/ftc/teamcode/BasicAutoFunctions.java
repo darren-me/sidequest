@@ -6,10 +6,11 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import com.qualcomm.hardware.bosch.BNO055IMU;
 
 public class BasicAutoFunctions {
-
     private DcMotor fl, fr, bl, br;
+    private BNO055IMU imu;
     private GoBildaPinpointDriver odo;
 
     // --- Control constants ---
@@ -35,15 +36,18 @@ public class BasicAutoFunctions {
         bl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         br.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        // --- Initialize odometry ---
+        // odometry
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
         odo.resetPosAndIMU();
+
+        // imu
+        imu = hardwareMap.get(BNO055IMU.class, "imu");
+        BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
+        parameters.angleUnit = BNO055IMU.AngleUnit.DEGREES;
+        imu.initialize(parameters);
     }
 
-    /**
-     * Drive straight forward or backward using odometry.
-     * Positive distance = forward, negative distance = backward.
-     */
+
     public void driveForward(LinearOpMode opMode, double distanceMm, double maxPower) {
         odo.update();
 
@@ -63,15 +67,12 @@ public class BasicAutoFunctions {
             double traveled = Math.hypot(dx, dy);
             double remaining = distanceMm - traveled;
 
-            // --- Stop if reached target ---
             if ((distanceMm > 0 && remaining <= 0) || (distanceMm < 0 && remaining >= 0)) break;
 
-            // --- Base power proportional to distance ---
             double base = KP * Math.abs(remaining);
             base = Math.min(Math.abs(maxPower), Math.max(MIN_POWER, base));
-            if (distanceMm < 0) base = -base;  // backward
+            if (distanceMm < 0) base = -base;
 
-            // --- Heading correction ---
             double headingError = normalizeDeg(heading - startHeading);
             double correction = headingError * HEADING_KP;
 
@@ -93,7 +94,6 @@ public class BasicAutoFunctions {
         stopMotors();
     }
 
-    // --- Stop all motors ---
     private void stopMotors() {
         fl.setPower(0);
         fr.setPower(0);
@@ -101,7 +101,6 @@ public class BasicAutoFunctions {
         br.setPower(0);
     }
 
-    // --- Helper to clamp motor power ---
     private double clamp(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
     }
@@ -110,5 +109,29 @@ public class BasicAutoFunctions {
         while (angle <= -180) angle += 360;
         while (angle > 180) angle -= 360;
         return angle;
+    }
+    public void Turn (LinearOpMode opMode, double angle, double speed) {
+        double startHeading = imu.getAngularOrientation().firstAngle;
+        double targetHeading = startHeading + angle;
+
+        double direction = Math.signum(angle);
+
+        fl.setPower(speed * direction);
+        bl.setPower(speed * direction);
+        fr.setPower(-speed * direction);
+        br.setPower(-speed * direction);
+
+        while (opMode.opModeIsActive()) {
+            double currentHeading = imu.getAngularOrientation().firstAngle;
+            double remaining = normalizeDeg(targetHeading - currentHeading);
+
+            if (direction > 0) {
+                if (remaining <= 0) break;
+            } else {
+                if (remaining >= 0) break;
+            }
+            opMode.sleep(10);
+        }
+        stopMotors();
     }
 }
