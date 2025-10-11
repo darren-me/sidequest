@@ -28,14 +28,12 @@ public class AutoOdoTest extends LinearOpMode {
                 // Drive forward 500 mm
                 auto.driveForward(this, 500.0, 0.65);
 
-                sleep(120);
 
                 telemetry.addData("Step", "Turn right 90°");
                 telemetry.update();
 
                 auto.Turn(this, -90.0, 0.3);
 
-                sleep(120);
             }
 
             telemetry.addLine("Square path complete!");
