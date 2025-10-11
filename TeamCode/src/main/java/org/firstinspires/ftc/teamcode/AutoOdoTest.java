@@ -19,12 +19,8 @@ public class AutoOdoTest extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            // reset odometry/IMU at the start of autonomous
-            auto.resetOdo();
-            sleep(200);
             
 
-            // Repeat 4 times to form a square
             for (int i = 0; i < 4 && opModeIsActive(); i++) {
                 telemetry.addData("Step", "Driving side %d", i + 1);
                 telemetry.update();
@@ -37,7 +33,7 @@ public class AutoOdoTest extends LinearOpMode {
                 telemetry.addData("Step", "Turn right 90°");
                 telemetry.update();
 
-                auto.turn(this, -90.0, 0.3);
+                auto.Turn(this, -90.0, 0.3);
 
                 sleep(120);
             }
