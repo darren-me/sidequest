@@ -21,6 +21,7 @@ public class AutoOdoTest extends LinearOpMode {
             // reset odometry/IMU at the start of autonomous
             auto.resetOdo();
             sleep(200);
+            
 
             // Repeat 4 times to form a square
             for (int i = 0; i < 4 && opModeIsActive(); i++) {
