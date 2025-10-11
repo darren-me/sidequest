@@ -36,15 +36,15 @@ public class BasicAutoFunctions {
         bl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         br.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        // odometry
-        odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
-        odo.resetPosAndIMU();
-
         // imu
         imu = hardwareMap.get(BNO055IMU.class, "imu");
         BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
         parameters.angleUnit = BNO055IMU.AngleUnit.DEGREES;
         imu.initialize(parameters);
+
+        // odometry
+        odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
+        odo.resetPosAndIMU();
     }
 
 
@@ -83,12 +83,6 @@ public class BasicAutoFunctions {
             bl.setPower(leftPower);
             fr.setPower(rightPower);
             br.setPower(rightPower);
-
-            opMode.telemetry.addData("Traveled (mm)", "%.1f / %.1f", traveled, distanceMm);
-            opMode.telemetry.addData("Heading Err", "%.2f", headingError);
-            opMode.telemetry.update();
-
-            opMode.sleep(20);
         }
 
         stopMotors();
@@ -130,7 +124,6 @@ public class BasicAutoFunctions {
             } else {
                 if (remaining >= 0) break;
             }
-            opMode.sleep(10);
         }
         stopMotors();
     }
