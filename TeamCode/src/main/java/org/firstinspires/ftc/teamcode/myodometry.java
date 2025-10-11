@@ -65,7 +65,7 @@ public class myodometry extends LinearOpMode {
 
             telemetry.addData("REV Hub Frequency: ", frequency);
             telemetry.update();
-
         }
     }}
+
 
