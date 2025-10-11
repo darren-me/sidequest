@@ -8,6 +8,7 @@ public class AutoOdoTest extends LinearOpMode {
 
     private BasicAutoFunctions auto;
 
+    
     @Override
     public void runOpMode() throws InterruptedException {
         auto = new BasicAutoFunctions(hardwareMap);
