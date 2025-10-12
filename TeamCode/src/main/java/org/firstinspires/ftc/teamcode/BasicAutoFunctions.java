@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-import com.qualcomm.hardware.bosch.BHI260IMU;
 import com.qualcomm.robotcore.hardware.IMU;
 
 public class BasicAutoFunctions {
@@ -59,6 +58,39 @@ public class BasicAutoFunctions {
         odo.resetPosAndIMU();
     }
 
+    public void strafe(LinearOpMode opMode, double xdest, double maxPower) {
+        odo.update();
+/*
+        double startX = odo.getPosX(DistanceUnit.MM);
+        double startY = odo.getPosY(DistanceUnit.MM);
+        double startHeading = imu.getRobotYawPitchRollAngles().getYaw();
+*/
+        while (opMode.opModeIsActive()) {
+            odo.update();
+
+            double x = odo.getPosition().getX(DistanceUnit.MM);
+            if (Math.abs((xdest-x))<=20) {
+                break;
+            }
+            //double y = odo.getPosition().getY(DistanceUnit.MM);
+            //double direction = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+/*
+            double dx = x - startX;
+            //double dy = y - startY;
+            //double traveled = Math.hypot(dx, dy);
+            double remaining = distanceMm - traveled;
+*/
+
+            double power = Math.signum(xdest-x) * maxPower;
+
+            fl.setPower(power);
+            bl.setPower(-power);
+            fr.setPower(power);
+            br.setPower(-power);
+        }
+
+        stopMotors();
+    }
 
     public void driveForward(LinearOpMode opMode, double distanceMm, double maxPower) {
         odo.update();

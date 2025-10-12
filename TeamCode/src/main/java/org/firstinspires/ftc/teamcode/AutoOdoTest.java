@@ -19,8 +19,8 @@ public class AutoOdoTest extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            
 
+            /*
             for (int i = 0; i < 4 && opModeIsActive(); i++) {
                 telemetry.addData("Step", "Driving side %d", i + 1);
                 telemetry.update();
@@ -37,7 +37,7 @@ public class AutoOdoTest extends LinearOpMode {
             }
 
             telemetry.addLine("Square path complete!");
-            telemetry.update();
+            telemetry.update();*/
         }
     }
 }
