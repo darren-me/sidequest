@@ -19,7 +19,10 @@ public class AutoOdoTest extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-
+            auto.driveForward(this,500,0.6);
+            auto.strafe(this,500,0.6);
+            auto.driveForward(this,-500,0.6);
+            auto.strafe(this,-500,0.6);
             /*
             for (int i = 0; i < 4 && opModeIsActive(); i++) {
                 telemetry.addData("Step", "Driving side %d", i + 1);
