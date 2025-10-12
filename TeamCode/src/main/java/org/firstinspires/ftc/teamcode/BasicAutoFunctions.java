@@ -58,6 +58,7 @@ public class BasicAutoFunctions {
         odo.resetPosAndIMU();
     }
 
+
     public void strafe(LinearOpMode opMode, double xdest, double maxPower) {
         odo.update();
 /*
