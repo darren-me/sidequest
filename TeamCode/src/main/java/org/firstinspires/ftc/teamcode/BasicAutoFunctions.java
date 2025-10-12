@@ -92,47 +92,37 @@ public class BasicAutoFunctions {
         stopMotors();
     }
 
-    public void driveForward(LinearOpMode opMode, double distanceMm, double maxPower) {
+    public void driveForward(LinearOpMode opMode, double distanceMm, double power) {
         odo.update();
 
         double startX = odo.getPosition().getX(DistanceUnit.MM);
         double startY = odo.getPosition().getY(DistanceUnit.MM);
-        double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+
+        double direction = 1.0;
+        if (distanceMm < 0) {
+            direction = -1.0;
+        }
+
+        double drivePower = Math.abs(power) * direction;
 
         while (opMode.opModeIsActive()) {
             odo.update();
 
             double x = odo.getPosition().getX(DistanceUnit.MM);
             double y = odo.getPosition().getY(DistanceUnit.MM);
-            double direction = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
-
             double dx = x - startX;
             double dy = y - startY;
             double traveled = Math.hypot(dx, dy);
             double remaining = distanceMm - traveled;
 
-            if (direction > 0) {
-                if (remaining <= 0) break;
-            } else {
-                if (remaining >= 0) break;
+            if (Math.abs(remaining) <= 20) {
+                break;
             }
-
-            double base = KP * Math.abs(remaining);
-            base = Math.min(Math.abs(maxPower), Math.max(MIN_POWER, base));
-            if (distanceMm < 0) base = -base;
-
-            double headingError = normalizeDeg(direction - startHeading);
-            double correction = headingError * HEADING_KP;
-
-            double leftPower = clamp(base - correction, -1, 1);
-            double rightPower = clamp(base + correction, -1, 1);
-
-            fl.setPower(leftPower);
-            bl.setPower(leftPower);
-            fr.setPower(rightPower);
-            br.setPower(rightPower);
+            fl.setPower(drivePower);
+            bl.setPower(drivePower);
+            fr.setPower(drivePower);
+            br.setPower(drivePower);
         }
-
         stopMotors();
     }
 
