@@ -1,28 +1,23 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-
-import com.qualcomm.hardware.bosch.BHI260IMU;
-import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.hardware.bosch.BNO055IMU;
+import org.firstinspires.ftc.robotcore.external.navigation.*;
+import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
 
 public class BasicAutoFunctions {
     private DcMotor fl, fr, bl, br;
-    public IMU imu;
+    private BNO055IMU imu;
     private GoBildaPinpointDriver odo;
 
-    // --- Control constants ---
-    private static final double KP = 0.004;          // proportional constant for distance
-    private static final double MIN_POWER = 0.14;    // minimum motor power
-    private static final double MAX_POWER = 0.8;     // maximum motor power
-    private static final double HEADING_KP = 0.02;   // correction factor for heading drift
+    private static final double KP = 0.004;
+    private static final double MIN_POWER = 0.14;
+    private static final double MAX_POWER = 0.8;
+    private static final double HEADING_KP = 0.02;
 
     public BasicAutoFunctions(HardwareMap hardwareMap) {
-        // --- Initialize motors ---
         fl = hardwareMap.get(DcMotor.class, "fl");
         fr = hardwareMap.get(DcMotor.class, "fr");
         bl = hardwareMap.get(DcMotor.class, "bl");
@@ -38,58 +33,41 @@ public class BasicAutoFunctions {
         bl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         br.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        // imu
-        imu = hardwareMap.get(IMU.class, "imu");
+        imu = hardwareMap.get(BNO055IMU.class, "imu");
+        BNO055IMU.Parameters parameters = new BNO055IMU.Parameters();
+        parameters.angleUnit = BNO055IMU.AngleUnit.DEGREES;
+        imu.initialize(parameters);
 
-        // Choose orientation: (logo up, usb forward is a common mounting)
-        RevHubOrientationOnRobot orientation = new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                RevHubOrientationOnRobot.UsbFacingDirection.FORWARD
-        );
-        IMU.Parameters params = new IMU.Parameters(orientation);
-
-        // Initialize the IMU (should be stationary during this)
-        imu.initialize(params);
-
-        // Optionally: you can reset yaw (heading) baseline
-        imu.resetYaw();
-
-        // odometry
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
         odo.resetPosAndIMU();
     }
 
-
     public void driveForward(LinearOpMode opMode, double distanceMm, double maxPower) {
+        odo.resetPosAndIMU();
         odo.update();
 
         double startX = odo.getPosition().getX(DistanceUnit.MM);
         double startY = odo.getPosition().getY(DistanceUnit.MM);
-        double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+        double startHeading = getHeading();
 
         while (opMode.opModeIsActive()) {
             odo.update();
 
             double x = odo.getPosition().getX(DistanceUnit.MM);
             double y = odo.getPosition().getY(DistanceUnit.MM);
-            double direction = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
-
             double dx = x - startX;
             double dy = y - startY;
             double traveled = Math.hypot(dx, dy);
             double remaining = distanceMm - traveled;
 
-            if (direction > 0) {
-                if (remaining <= 0) break;
-            } else {
-                if (remaining >= 0) break;
-            }
+            if (Math.abs(remaining) <= 5) break;
 
             double base = KP * Math.abs(remaining);
             base = Math.min(Math.abs(maxPower), Math.max(MIN_POWER, base));
             if (distanceMm < 0) base = -base;
 
-            double headingError = normalizeDeg(direction - startHeading);
+            double currentHeading = getHeading();
+            double headingError = normalizeDeg(currentHeading - startHeading);
             double correction = headingError * HEADING_KP;
 
             double leftPower = clamp(base - correction, -1, 1);
@@ -102,6 +80,13 @@ public class BasicAutoFunctions {
         }
 
         stopMotors();
+    }
+
+    private double getHeading() {
+        Orientation angles = imu.getAngularOrientation(
+                AxesReference.INTRINSIC, AxesOrder.ZYX, AngleUnit.DEGREES
+        );
+        return angles.firstAngle;
     }
 
     private void stopMotors() {
@@ -119,28 +104,5 @@ public class BasicAutoFunctions {
         while (angle <= -180) angle += 360;
         while (angle > 180) angle -= 360;
         return angle;
-    }
-    public void Turn (LinearOpMode opMode, double angle, double speed) {
-        double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
-        double targetHeading = startHeading + angle;
-
-        double direction = Math.signum(angle);
-
-        fl.setPower(speed * direction);
-        bl.setPower(speed * direction);
-        fr.setPower(-speed * direction);
-        br.setPower(-speed * direction);
-
-        while (opMode.opModeIsActive()) {
-            double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
-            double remaining = normalizeDeg(targetHeading - currentHeading);
-
-            if (direction > 0) {
-                if (remaining <= 0) break;
-            } else {
-                if (remaining >= 0) break;
-            }
-        }
-        stopMotors();
     }
 }
