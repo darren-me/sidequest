@@ -2,17 +2,26 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.RobotCoreLynxController;
 
 public class BasicAutoFunctions {
     private DcMotor fl, fr, bl, br;
     public IMU imu;
     private GoBildaPinpointDriver odo;
+/*
+    public RobotCore(OpMode opmode) {
+        hardwareMap = opmode.hardwareMap;
+        robotCoreInstance = this;
+    }*/
 
     // --- Control constants ---
     private static final double KP = 0.004;          // proportional constant for distance
@@ -84,8 +93,8 @@ public class BasicAutoFunctions {
 
             double power = Math.signum(xdest-x) * maxPower;
 
-            fl.setPower(power);
-            bl.setPower(-power);
+            fl.setPower(-power);
+            bl.setPower(power);
             fr.setPower(power);
             br.setPower(-power);
         }
@@ -93,14 +102,14 @@ public class BasicAutoFunctions {
         stopMotors();
     }
 
-    public void driveForward(LinearOpMode opMode, double distanceMm, double power) {
+    public void driveForward(LinearOpMode opMode, double ydest, double power) {
         odo.update();
 
         double startX = odo.getPosition().getX(DistanceUnit.MM);
         double startY = odo.getPosition().getY(DistanceUnit.MM);
 
         double direction = 1.0;
-        if (distanceMm < 0) {
+        if (ydest-startY < 0) {
             direction = -1.0;
         }
 
@@ -109,14 +118,16 @@ public class BasicAutoFunctions {
         while (opMode.opModeIsActive()) {
             odo.update();
 
-            double x = odo.getPosition().getX(DistanceUnit.MM);
+            // double x = odo.getPosition().getX(DistanceUnit.MM);
             double y = odo.getPosition().getY(DistanceUnit.MM);
+            //tele.adddata();
+            /*
             double dx = x - startX;
             double dy = y - startY;
             double traveled = Math.hypot(dx, dy);
-            double remaining = distanceMm - traveled;
+            double remaining = distanceMm - traveled;*/
 
-            if (Math.abs(remaining) <= 20) {
+            if (Math.abs(ydest-y) <= 20) {
                 break;
             }
             fl.setPower(drivePower);
@@ -132,6 +143,12 @@ public class BasicAutoFunctions {
         fr.setPower(0);
         bl.setPower(0);
         br.setPower(0);
+        try {
+            Thread.sleep(1000); // Sleep for 1 second (1000 milliseconds)
+        } catch (InterruptedException e) {
+            // Handle the interruption
+            Thread.currentThread().interrupt(); // Restore the interrupted status
+        }
     }
 
     private double clamp(double value, double min, double max) {

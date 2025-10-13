@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 public class AutoOdoTest extends LinearOpMode {
 
     private BasicAutoFunctions auto;
-
     
     @Override
     public void runOpMode() throws InterruptedException {
@@ -21,8 +20,8 @@ public class AutoOdoTest extends LinearOpMode {
         if (opModeIsActive()) {
             auto.driveForward(this,500,0.6);
             auto.strafe(this,500,0.6);
-            auto.driveForward(this,-500,0.6);
-            auto.strafe(this,-500,0.6);
+            auto.driveForward(this,0,0.6);
+            auto.strafe(this,0,0.6);
             /*
             for (int i = 0; i < 4 && opModeIsActive(); i++) {
                 telemetry.addData("Step", "Driving side %d", i + 1);
