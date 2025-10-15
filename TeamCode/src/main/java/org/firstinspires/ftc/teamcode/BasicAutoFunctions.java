@@ -105,13 +105,10 @@ public class BasicAutoFunctions {
     public void driveForward(LinearOpMode opMode, double ydest, double power) {
         odo.update();
 
-        double startX = odo.getPosition().getX(DistanceUnit.MM);
-        double startY = odo.getPosition().getY(DistanceUnit.MM);
+        double x = odo.getPosition().getX(DistanceUnit.MM);
+        double y = odo.getPosition().getY(DistanceUnit.MM);
 
-        double direction = 1.0;
-        if (ydest-startY < 0) {
-            direction = -1.0;
-        }
+        double direction = Math.signum(ydest-y);
 
         double drivePower = Math.abs(power) * direction;
 
@@ -119,7 +116,7 @@ public class BasicAutoFunctions {
             odo.update();
 
             // double x = odo.getPosition().getX(DistanceUnit.MM);
-            double y = odo.getPosition().getY(DistanceUnit.MM);
+            y = odo.getPosition().getY(DistanceUnit.MM);
             //tele.adddata();
             /*
             double dx = x - startX;
