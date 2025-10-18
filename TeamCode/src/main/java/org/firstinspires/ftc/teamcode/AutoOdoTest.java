@@ -2,12 +2,13 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous(name="SquareTest", group="Test")
 public class AutoOdoTest extends LinearOpMode {
 
     private BasicAutoFunctions auto;
-    
+
     @Override
     public void runOpMode() throws InterruptedException {
         auto = new BasicAutoFunctions(hardwareMap);
@@ -18,28 +19,12 @@ public class AutoOdoTest extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            auto.driveForward(this,500,0.6);
-            auto.strafe(this,500,0.6);
-            auto.driveForward(this,0,0.6);
-            auto.strafe(this,0,0.6);
-            /*
-            for (int i = 0; i < 4 && opModeIsActive(); i++) {
-                telemetry.addData("Step", "Driving side %d", i + 1);
-                telemetry.update();
-
-                // Drive forward 500 mm
-                auto.driveForward(this, 5000, 0.65);
-
-
-                telemetry.addData("Step", "Turn right 90°");
-                telemetry.update();
-
-                auto.Turn(this, -90.0, 0.3);
-
+            for (int i = 1; i <= 5; i++) {
+                auto.driveForward(this, telemetry, 500, 0.6);
+                auto.strafe(this, telemetry, 500, 0.6);
+                auto.driveForward(this, telemetry, 0, 0.6);
+                auto.strafe(this, telemetry, 0, 0.6);
             }
-
-            telemetry.addLine("Square path complete!");
-            telemetry.update();*/
         }
     }
 }

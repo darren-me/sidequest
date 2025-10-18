@@ -68,20 +68,33 @@ public class BasicAutoFunctions {
     }
 
 
-    public void strafe(LinearOpMode opMode, double xdest, double maxPower) {
+    public void strafe(LinearOpMode opMode, Telemetry tele, double ydest, double maxPower) {
         odo.update();
 /*
         double startX = odo.getPosX(DistanceUnit.MM);
         double startY = odo.getPosY(DistanceUnit.MM);
         double startHeading = imu.getRobotYawPitchRollAngles().getYaw();
 */
-        while (opMode.opModeIsActive()) {
-            odo.update();
 
-            double x = odo.getPosition().getX(DistanceUnit.MM);
-            if (Math.abs((xdest-x))<=20) {
+        double x = odo.getPosition().getX(DistanceUnit.MM);
+        double y = odo.getPosition().getY(DistanceUnit.MM);
+        double power = Math.signum(ydest-odo.getPosition().getY(DistanceUnit.MM)) * maxPower;
+        fl.setPower(-power);
+        bl.setPower(power);
+        fr.setPower(power);
+        br.setPower(-power);
+
+        while (true) {
+            odo.update();
+            x = odo.getPosX(DistanceUnit.MM);
+            y = odo.getPosY(DistanceUnit.MM);
+
+            if (Math.abs((ydest-y))<=20) {
                 break;
             }
+            tele.addData("X:",x);
+            tele.addData("Y:",y);
+            tele.update();
             //double y = odo.getPosition().getY(DistanceUnit.MM);
             //double direction = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
 /*
@@ -91,46 +104,43 @@ public class BasicAutoFunctions {
             double remaining = distanceMm - traveled;
 */
 
-            double power = Math.signum(xdest-x) * maxPower;
-
-            fl.setPower(-power);
-            bl.setPower(power);
-            fr.setPower(power);
-            br.setPower(-power);
         }
 
         stopMotors();
     }
 
-    public void driveForward(LinearOpMode opMode, double ydest, double power) {
+    public void driveForward(LinearOpMode opMode, Telemetry tele, double xdest, double power) {
         odo.update();
 
         double x = odo.getPosition().getX(DistanceUnit.MM);
         double y = odo.getPosition().getY(DistanceUnit.MM);
 
-        double direction = Math.signum(ydest-y);
+        double drivePower = Math.abs(power) * Math.signum(xdest-x);
 
-        double drivePower = Math.abs(power) * direction;
+        fl.setPower(drivePower);
+        bl.setPower(drivePower);
+        fr.setPower(drivePower);
+        br.setPower(drivePower);
 
         while (opMode.opModeIsActive()) {
             odo.update();
 
             // double x = odo.getPosition().getX(DistanceUnit.MM);
-            y = odo.getPosition().getY(DistanceUnit.MM);
-            //tele.adddata();
+            x = odo.getPosX(DistanceUnit.MM);
+            y = odo.getPosY(DistanceUnit.MM);
+            tele.addData("X:",x);
+            tele.addData("Y:",y);
+            tele.update();
             /*
             double dx = x - startX;
             double dy = y - startY;
             double traveled = Math.hypot(dx, dy);
             double remaining = distanceMm - traveled;*/
 
-            if (Math.abs(ydest-y) <= 20) {
+            if (Math.abs(xdest-x) <= 20) {
                 break;
             }
-            fl.setPower(drivePower);
-            bl.setPower(drivePower);
-            fr.setPower(drivePower);
-            br.setPower(drivePower);
+            opMode.idle();
         }
         stopMotors();
     }
