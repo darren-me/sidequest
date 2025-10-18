@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -11,13 +10,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.RobotCoreLynxController;
 
 public class BasicAutoFunctions {
-    private DcMotor fl, fr, bl, br;
-    public IMU imu;
-    private GoBildaPinpointDriver odo;
-    private double kp = 1/2;
+    private final DcMotor fl, fr, bl, br;
+    public final IMU imu;
+    private final GoBildaPinpointDriver odo;
+    private final double kp = 0.5;
 
     public BasicAutoFunctions(HardwareMap hardwareMap) {
         // --- Initialize motors ---
@@ -53,9 +51,13 @@ public class BasicAutoFunctions {
         odo.resetPosAndIMU();
     }
 
-    public double adjustError(LinearOpMode opMode, double power, double error, double kp) {
-        return Math.signum(error) * (Math.abs(power) - Math.abs(error) * kp);
+    public double adjustError(LinearOpMode opMode, double maxPower, double error, double kp) {
+        double p = Math.min(Math.abs(maxPower), Math.abs(error) * kp);
+        double minPower = 0.1;
+        if (p < minPower && Math.abs(error) > 20) p = minPower;
+        return Math.signum(error) * p;
     }
+
 
     public void strafe(LinearOpMode opMode, Telemetry tele, double ydest, double maxPower) {
         odo.update();
@@ -130,6 +132,32 @@ public class BasicAutoFunctions {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    public void moveTo(LinearOpMode opMode, Telemetry tele, double xdest, double ydest, double maxPower) {
+        while (opMode.opModeIsActive()) {
+            odo.update();
+            double x = odo.getPosX(DistanceUnit.MM);
+            double y = odo.getPosY(DistanceUnit.MM);
+            double xError = xdest - x;
+            double yError = ydest - y;
+            double xPower = adjustError(opMode, maxPower, xError, kp);
+            double yPower = adjustError(opMode, maxPower, yError, kp);
+
+            fl.setPower(yPower - xPower);
+            bl.setPower(yPower + xPower);
+            fr.setPower(yPower + xPower);
+            br.setPower(yPower - xPower);
+
+            tele.addData("X:", Math.round(x));
+            tele.addData("Y:", Math.round(y));
+            tele.update();
+
+            if (Math.abs(xError) <= 20 && Math.abs(yError) <= 20) {
+                break;
+            }
+        }
+        stopMotors();
     }
 
     private double normalizeDeg(double angle) {
