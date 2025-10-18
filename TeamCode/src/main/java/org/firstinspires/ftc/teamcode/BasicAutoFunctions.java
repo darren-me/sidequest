@@ -115,24 +115,19 @@ public class BasicAutoFunctions {
     public void driveForwardp(LinearOpMode opMode, Telemetry tele, double xdest, double power) {
         odo.update();
 
-        double x = odo.getPosition().getX(DistanceUnit.MM);
-        double y = odo.getPosition().getY(DistanceUnit.MM);
-
-        double drivePower = Math.abs(power) * Math.signum(xdest - x);
-
-        fl.setPower(drivePower);
-        bl.setPower(drivePower);
-        fr.setPower(drivePower);
-        br.setPower(drivePower);
-
         while (opMode.opModeIsActive()) {
             odo.update();
-            x = odo.getPosX(DistanceUnit.MM);
-            y = odo.getPosY(DistanceUnit.MM);
-            drivePower = Math.abs(power) * Math.signum(xdest - x) - kp * Math.abs(xdest - x);
+            double x = odo.getPosX(DistanceUnit.MM);
+            double y = odo.getPosY(DistanceUnit.MM);
+            double drivePower = Math.abs(power) * Math.signum(xdest - x) - (xdest - x) * kp * Math.signum(xdest - x);
             tele.addData("X:", x);
             tele.addData("Y:", y);
             tele.update();
+
+            fl.setPower(drivePower);
+            bl.setPower(drivePower);
+            fr.setPower(drivePower);
+            br.setPower(drivePower);
 
             if (Math.abs(xdest - x) <= 20) {
                 break;
