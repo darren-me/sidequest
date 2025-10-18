@@ -18,12 +18,6 @@ public class BasicAutoFunctions {
     public IMU imu;
     private GoBildaPinpointDriver odo;
 
-    // --- Control constants ---
-    private static final double KP = 0.004;          // proportional constant for distance
-    private static final double MIN_POWER = 0.14;    // minimum motor power
-    private static final double MAX_POWER = 0.8;     // maximum motor power
-    private static final double HEADING_KP = 0.02;   // correction factor for heading drift
-
     public BasicAutoFunctions(HardwareMap hardwareMap) {
         // --- Initialize motors ---
         fl = hardwareMap.get(DcMotor.class, "fl");
@@ -44,17 +38,13 @@ public class BasicAutoFunctions {
         // imu
         imu = hardwareMap.get(IMU.class, "imu");
 
-        // Choose orientation: (logo up, usb forward is a common mounting)
         RevHubOrientationOnRobot orientation = new RevHubOrientationOnRobot(
                 RevHubOrientationOnRobot.LogoFacingDirection.UP,
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD
         );
         IMU.Parameters params = new IMU.Parameters(orientation);
 
-        // Initialize the IMU (should be stationary during this)
         imu.initialize(params);
-
-        // Optionally: you can reset yaw (heading) baseline
         imu.resetYaw();
 
         // odometry
@@ -109,11 +99,11 @@ public class BasicAutoFunctions {
             odo.update();
             x = odo.getPosX(DistanceUnit.MM);
             y = odo.getPosY(DistanceUnit.MM);
-            tele.addData("X:",x);
-            tele.addData("Y:",y);
+            tele.addData("X:", x);
+            tele.addData("Y:", y);
             tele.update();
 
-            if (Math.abs(xdest-x) <= 20) {
+            if (Math.abs(xdest - x) <= 20) {
                 break;
             }
             opMode.idle();
@@ -126,12 +116,6 @@ public class BasicAutoFunctions {
         fr.setPower(0);
         bl.setPower(0);
         br.setPower(0);
-        try {
-            Thread.sleep(1000); // Sleep for 1 second (1000 milliseconds)
-        } catch (InterruptedException e) {
-            // Handle the interruption
-            Thread.currentThread().interrupt(); // Restore the interrupted status
-        }
     }
 
     private double normalizeDeg(double angle) {
