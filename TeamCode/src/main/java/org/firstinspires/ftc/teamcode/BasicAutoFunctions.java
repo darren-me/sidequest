@@ -154,6 +154,10 @@ public class BasicAutoFunctions {
             tele.update();
 
             if (Math.abs(xError) <= 20 && Math.abs(yError) <= 20) {
+                tele.addData("The robot x SHOULD be at", xdest);
+                tele.addData("The robot y SHOULD be at", ydest);
+                tele.addData("Robot actual location x:", x);
+                tele.addData("Robot actual location y:", y);
                 break;
             }
         }
