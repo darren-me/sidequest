@@ -17,7 +17,7 @@ public class BasicAutoFunctions {
     private DcMotor fl, fr, bl, br;
     public IMU imu;
     private GoBildaPinpointDriver odo;
-    private double kp = 2/3;
+    private double kp = 1/2;
 
     public BasicAutoFunctions(HardwareMap hardwareMap) {
         // --- Initialize motors ---
@@ -119,7 +119,7 @@ public class BasicAutoFunctions {
             odo.update();
             double x = odo.getPosX(DistanceUnit.MM);
             double y = odo.getPosY(DistanceUnit.MM);
-            double drivePower = Math.abs(power) * Math.signum(xdest - x) - (xdest - x) * kp * Math.signum(xdest - x);
+            double drivePower = Math.signum(xdest - x)*(Math.abs(power) - Math.abs(xdest - x) * kp);
             tele.addData("X:", x);
             tele.addData("Y:", y);
             tele.update();
@@ -142,6 +142,11 @@ public class BasicAutoFunctions {
         fr.setPower(0);
         bl.setPower(0);
         br.setPower(0);
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private double normalizeDeg(double angle) {
