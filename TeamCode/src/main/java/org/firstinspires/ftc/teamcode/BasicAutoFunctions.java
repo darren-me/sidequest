@@ -17,6 +17,7 @@ public class BasicAutoFunctions {
     private DcMotor fl, fr, bl, br;
     public IMU imu;
     private GoBildaPinpointDriver odo;
+    private double kp = 2/3;
 
     public BasicAutoFunctions(HardwareMap hardwareMap) {
         // --- Initialize motors ---
@@ -99,6 +100,36 @@ public class BasicAutoFunctions {
             odo.update();
             x = odo.getPosX(DistanceUnit.MM);
             y = odo.getPosY(DistanceUnit.MM);
+            tele.addData("X:", x);
+            tele.addData("Y:", y);
+            tele.update();
+
+            if (Math.abs(xdest - x) <= 20) {
+                break;
+            }
+            opMode.idle();
+        }
+        stopMotors();
+    }
+
+    public void driveForwardp(LinearOpMode opMode, Telemetry tele, double xdest, double power) {
+        odo.update();
+
+        double x = odo.getPosition().getX(DistanceUnit.MM);
+        double y = odo.getPosition().getY(DistanceUnit.MM);
+
+        double drivePower = Math.abs(power) * Math.signum(xdest - x);
+
+        fl.setPower(drivePower);
+        bl.setPower(drivePower);
+        fr.setPower(drivePower);
+        br.setPower(drivePower);
+
+        while (opMode.opModeIsActive()) {
+            odo.update();
+            x = odo.getPosX(DistanceUnit.MM);
+            y = odo.getPosY(DistanceUnit.MM);
+            drivePower = Math.abs(power) * Math.signum(xdest - x) - kp * Math.abs(xdest - x);
             tele.addData("X:", x);
             tele.addData("Y:", y);
             tele.update();
