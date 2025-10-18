@@ -17,11 +17,6 @@ public class BasicAutoFunctions {
     private DcMotor fl, fr, bl, br;
     public IMU imu;
     private GoBildaPinpointDriver odo;
-/*
-    public RobotCore(OpMode opmode) {
-        hardwareMap = opmode.hardwareMap;
-        robotCoreInstance = this;
-    }*/
 
     // --- Control constants ---
     private static final double KP = 0.004;          // proportional constant for distance
@@ -67,14 +62,9 @@ public class BasicAutoFunctions {
         odo.resetPosAndIMU();
     }
 
-
+// Add P control to make sure it doesn't fly away
     public void strafe(LinearOpMode opMode, Telemetry tele, double ydest, double maxPower) {
         odo.update();
-/*
-        double startX = odo.getPosX(DistanceUnit.MM);
-        double startY = odo.getPosY(DistanceUnit.MM);
-        double startHeading = imu.getRobotYawPitchRollAngles().getYaw();
-*/
 
         double x = odo.getPosition().getX(DistanceUnit.MM);
         double y = odo.getPosition().getY(DistanceUnit.MM);
@@ -95,14 +85,7 @@ public class BasicAutoFunctions {
             tele.addData("X:",x);
             tele.addData("Y:",y);
             tele.update();
-            //double y = odo.getPosition().getY(DistanceUnit.MM);
-            //double direction = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
-/*
-            double dx = x - startX;
-            //double dy = y - startY;
-            //double traveled = Math.hypot(dx, dy);
-            double remaining = distanceMm - traveled;
-*/
+
 
         }
 
@@ -124,18 +107,11 @@ public class BasicAutoFunctions {
 
         while (opMode.opModeIsActive()) {
             odo.update();
-
-            // double x = odo.getPosition().getX(DistanceUnit.MM);
             x = odo.getPosX(DistanceUnit.MM);
             y = odo.getPosY(DistanceUnit.MM);
             tele.addData("X:",x);
             tele.addData("Y:",y);
             tele.update();
-            /*
-            double dx = x - startX;
-            double dy = y - startY;
-            double traveled = Math.hypot(dx, dy);
-            double remaining = distanceMm - traveled;*/
 
             if (Math.abs(xdest-x) <= 20) {
                 break;
@@ -156,10 +132,6 @@ public class BasicAutoFunctions {
             // Handle the interruption
             Thread.currentThread().interrupt(); // Restore the interrupted status
         }
-    }
-
-    private double clamp(double value, double min, double max) {
-        return Math.max(min, Math.min(max, value));
     }
 
     private double normalizeDeg(double angle) {
