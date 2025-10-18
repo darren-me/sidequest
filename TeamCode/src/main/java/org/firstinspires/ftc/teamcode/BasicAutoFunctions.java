@@ -53,75 +53,58 @@ public class BasicAutoFunctions {
         odo.resetPosAndIMU();
     }
 
-    // Add P control to make sure it doesn't fly away
-    public void strafe(LinearOpMode opMode, Telemetry tele, double ydest, double maxPower) {
-        odo.update();
-
-        double x = odo.getPosition().getX(DistanceUnit.MM);
-        double y = odo.getPosition().getY(DistanceUnit.MM);
-        double power = Math.signum(ydest-odo.getPosition().getY(DistanceUnit.MM)) * maxPower;
-        fl.setPower(-power);
-        bl.setPower(power);
-        fr.setPower(power);
-        br.setPower(-power);
-
-        while (true) {
-            odo.update();
-            x = odo.getPosX(DistanceUnit.MM);
-            y = odo.getPosY(DistanceUnit.MM);
-
-            if (Math.abs((ydest-y))<=20) {
-                break;
-            }
-            tele.addData("X:",x);
-            tele.addData("Y:",y);
-            tele.update();
-
-
-        }
-
-        stopMotors();
+    public double adjustError(LinearOpMode opMode, double power, double error, double kp) {
+        return Math.signum(error) * (Math.abs(power) - Math.abs(error) * kp);
     }
 
-    public void driveForward(LinearOpMode opMode, Telemetry tele, double xdest, double power) {
-        odo.update();
-
-        double x = odo.getPosition().getX(DistanceUnit.MM);
-        double y = odo.getPosition().getY(DistanceUnit.MM);
-
-        double drivePower = Math.abs(power) * Math.signum(xdest-x);
-
-        fl.setPower(drivePower);
-        bl.setPower(drivePower);
-        fr.setPower(drivePower);
-        br.setPower(drivePower);
-
-        while (opMode.opModeIsActive()) {
-            odo.update();
-            x = odo.getPosX(DistanceUnit.MM);
-            y = odo.getPosY(DistanceUnit.MM);
-            tele.addData("X:", x);
-            tele.addData("Y:", y);
-            tele.update();
-
-            if (Math.abs(xdest - x) <= 20) {
-                break;
-            }
-            opMode.idle();
-        }
-        stopMotors();
-    }
-
-    public void driveForwardp(LinearOpMode opMode, Telemetry tele, double xdest, double power) {
+    public void strafe(LinearOpMode opMode, Telemetry tele, double ydest, double maxPower, double kp) {
         odo.update();
 
         while (opMode.opModeIsActive()) {
             odo.update();
             double x = odo.getPosX(DistanceUnit.MM);
             double y = odo.getPosY(DistanceUnit.MM);
-            double drivePower = Math.signum(xdest - x)*(Math.abs(power) - Math.abs(xdest - x) * kp);
+            double error = ydest - y;
+
+            double power = adjustError(opMode, maxPower, error, kp);
+
+            fl.setPower(-power);
+            bl.setPower(power);
+            fr.setPower(power);
+            br.setPower(-power);
+
+            if (Math.abs(error) <= 20) {
+                break;
+            }
+
             tele.addData("X:", x);
             tele.addData("Y:", y);
+            tele.addData("Error:", error);
+            tele.addData("Power:", power);
+            tele.update();
+
+            opMode.idle();
+        }
+
+        stopMotors();
+    }
+
+
+    public void driveForwardp(LinearOpMode opMode, Telemetry tele, double xdest, double power, double kp) {
+        odo.update();
+
+        while (opMode.opModeIsActive()) {
+            odo.update();
+            double x = odo.getPosX(DistanceUnit.MM);
+            double y = odo.getPosY(DistanceUnit.MM);
+            double error = xdest - x;
+
+            double drivePower = adjustError(opMode, power, error, kp);
+
+            tele.addData("X:", x);
+            tele.addData("Y:", y);
+            tele.addData("Error:", error);
+            tele.addData("Power:", drivePower);
             tele.update();
 
             fl.setPower(drivePower);
@@ -129,7 +112,7 @@ public class BasicAutoFunctions {
             fr.setPower(drivePower);
             br.setPower(drivePower);
 
-            if (Math.abs(xdest - x) <= 20) {
+            if (Math.abs(error) <= 20) {
                 break;
             }
             opMode.idle();
