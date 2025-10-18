@@ -20,10 +20,10 @@ public class AutoOdoTest extends LinearOpMode {
 
         if (opModeIsActive()) {
             for (int i = 1; i <= 5; i++) {
-                auto.driveForwardp(this, telemetry, 500, 0.6);
-                //auto.strafe(this, telemetry, 500, 0.6);
-                auto.driveForwardp(this, telemetry, 0, 0.6);
-                //auto.strafe(this, telemetry, 0, 0.6);
+                auto.driveForward(this, telemetry, 500, 0.6);
+                auto.strafe(this, telemetry, 500, 0.6);
+                auto.driveForward(this, telemetry, 0, 0.6);
+                auto.strafe(this, telemetry, 0, 0.6);
             }
         }
     }

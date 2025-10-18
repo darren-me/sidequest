@@ -57,7 +57,7 @@ public class BasicAutoFunctions {
         return Math.signum(error) * (Math.abs(power) - Math.abs(error) * kp);
     }
 
-    public void strafe(LinearOpMode opMode, Telemetry tele, double ydest, double maxPower, double kp) {
+    public void strafe(LinearOpMode opMode, Telemetry tele, double ydest, double maxPower) {
         odo.update();
 
         while (opMode.opModeIsActive()) {
@@ -90,7 +90,7 @@ public class BasicAutoFunctions {
     }
 
 
-    public void driveForwardp(LinearOpMode opMode, Telemetry tele, double xdest, double power, double kp) {
+    public void driveForward(LinearOpMode opMode, Telemetry tele, double xdest, double power) {
         odo.update();
 
         while (opMode.opModeIsActive()) {
