@@ -53,7 +53,7 @@ public class BasicAutoFunctions {
         odo.resetPosAndIMU();
     }
 
-// Add P control to make sure it doesn't fly away
+    // Add P control to make sure it doesn't fly away
     public void strafe(LinearOpMode opMode, Telemetry tele, double ydest, double maxPower) {
         odo.update();
 
