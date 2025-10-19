@@ -15,7 +15,7 @@ public class BasicAutoFunctions {
     private final DcMotor fl, fr, bl, br;
     public final IMU imu;
     private final GoBildaPinpointDriver odo;
-    private final double kp = 0.5;
+    private final double kp = 0.005;
 
     public BasicAutoFunctions(HardwareMap hardwareMap) {
         // --- Initialize motors ---
@@ -63,6 +63,7 @@ public class BasicAutoFunctions {
         odo.update();
 
         while (opMode.opModeIsActive()) {
+
             odo.update();
             double x = odo.getPosX(DistanceUnit.MM);
             double y = odo.getPosY(DistanceUnit.MM);
