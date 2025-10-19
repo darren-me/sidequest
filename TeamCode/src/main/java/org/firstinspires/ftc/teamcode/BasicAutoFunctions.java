@@ -129,7 +129,7 @@ public class BasicAutoFunctions {
         bl.setPower(0);
         br.setPower(0);
         try {
-            Thread.sleep(2000);
+            Thread.sleep(1000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
