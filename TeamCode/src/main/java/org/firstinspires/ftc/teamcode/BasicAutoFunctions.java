@@ -51,7 +51,7 @@ public class BasicAutoFunctions {
         odo.resetPosAndIMU();
     }
 
-    public double adjustError(LinearOpMode opMode, double maxPower, double error, double kp) {
+    public double adjustError(double maxPower, double error, double kp) {
         double p = Math.min(Math.abs(maxPower), Math.abs(error) * kp);
         double minPower = 0.1;
         if (p < minPower && Math.abs(error) > 20) p = minPower;
@@ -69,7 +69,7 @@ public class BasicAutoFunctions {
             double y = odo.getPosY(DistanceUnit.MM);
             double error = ydest - y;
 
-            double power = adjustError(opMode, maxPower, error, kp);
+            double power = adjustError(maxPower, error, kp);
 
             fl.setPower(-power);
             bl.setPower(power);
@@ -102,7 +102,7 @@ public class BasicAutoFunctions {
             double y = odo.getPosY(DistanceUnit.MM);
             double error = xdest - x;
 
-            double drivePower = adjustError(opMode, power, error, kp);
+            double drivePower = adjustError(power, error, kp);
 
             tele.addData("X:", x);
             tele.addData("Y:", y);
@@ -142,8 +142,8 @@ public class BasicAutoFunctions {
             double y = odo.getPosY(DistanceUnit.MM);
             double xError = xdest - x;
             double yError = ydest - y;
-            double xPower = adjustError(opMode, maxPower, xError, kp*0.2);
-            double yPower = adjustError(opMode, maxPower, yError, kp*0.2);
+            double xPower = adjustError(maxPower, xError, kp*0.2);
+            double yPower = adjustError(maxPower, yError, kp*0.2);
 
             fl.setPower(xPower - yPower);
             bl.setPower(xPower + yPower);
