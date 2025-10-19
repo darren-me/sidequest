@@ -159,11 +159,7 @@ public class BasicAutoFunctions {
                 tele.addData("The robot y SHOULD be at", ydest);
                 tele.addData("Robot actual location x:", x);
                 tele.addData("Robot actual location y:", y);
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
+                break;
             }
         }
         stopMotors();
