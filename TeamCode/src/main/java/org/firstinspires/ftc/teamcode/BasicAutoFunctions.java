@@ -54,7 +54,7 @@ public class BasicAutoFunctions {
     public double adjustError(double maxPower, double error, double kp) {
         double p = Math.min(Math.abs(maxPower), Math.abs(error) * kp);
         double minPower = 0.1;
-        if (p < minPower && Math.abs(error) > 20) p = minPower;
+        if (p < minPower && Math.abs(error) > 10) p = minPower;
         return Math.signum(error) * p;
     }
 
@@ -76,7 +76,7 @@ public class BasicAutoFunctions {
             fr.setPower(power);
             br.setPower(-power);
 
-            if (Math.abs(error) <= 20) {
+            if (Math.abs(error) <= 10) {
                 break;
             }
 
@@ -115,7 +115,7 @@ public class BasicAutoFunctions {
             fr.setPower(drivePower);
             br.setPower(drivePower);
 
-            if (Math.abs(error) <= 20) {
+            if (Math.abs(error) <= 10) {
                 break;
             }
             opMode.idle();
@@ -159,6 +159,7 @@ public class BasicAutoFunctions {
                 tele.addData("The robot y SHOULD be at", ydest);
                 tele.addData("Robot actual location x:", x);
                 tele.addData("Robot actual location y:", y);
+                tele.update();
                 break;
             }
         }
