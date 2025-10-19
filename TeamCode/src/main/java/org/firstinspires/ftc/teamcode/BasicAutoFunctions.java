@@ -142,13 +142,13 @@ public class BasicAutoFunctions {
             double y = odo.getPosY(DistanceUnit.MM);
             double xError = xdest - x;
             double yError = ydest - y;
-            double xPower = adjustError(opMode, maxPower, xError, kp);
-            double yPower = adjustError(opMode, maxPower, yError, kp);
+            double xPower = adjustError(opMode, maxPower, xError, kp*0.2);
+            double yPower = adjustError(opMode, maxPower, yError, kp*0.2);
 
-            fl.setPower(yPower - xPower);
-            bl.setPower(yPower + xPower);
-            fr.setPower(yPower + xPower);
-            br.setPower(yPower - xPower);
+            fl.setPower(xPower - yPower);
+            bl.setPower(xPower + yPower);
+            fr.setPower(xPower + yPower);
+            br.setPower(xPower - yPower);
 
             tele.addData("X:", Math.round(x));
             tele.addData("Y:", Math.round(y));
