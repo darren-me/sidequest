@@ -37,13 +37,13 @@ public class BasicAutoFunctions {
         // imu
         imu = hardwareMap.get(IMU.class, "imu");
 
-        RevHubOrientationOnRobot orientation = new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                RevHubOrientationOnRobot.UsbFacingDirection.FORWARD
-        );
-        IMU.Parameters params = new IMU.Parameters(orientation);
+        RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.UP;
+        RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
+        RevHubOrientationOnRobot orientationOnRobot = new RevHubOrientationOnRobot(logoDirection, usbDirection);
 
-        imu.initialize(params);
+        IMU.Parameters parameters = new IMU.Parameters(orientationOnRobot);
+
+        imu.initialize(parameters);
         imu.resetYaw();
 
         // odometry
@@ -171,7 +171,7 @@ public class BasicAutoFunctions {
         while (angle > 180) angle -= 360;
         return angle;
     }
-    public void Turn (LinearOpMode opMode, double angle, double speed) {
+    public void Turn (LinearOpMode opMode, Telemetry tele, double angle, double speed) { //turn a certain amount from start
         double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
         double targetHeading = startHeading + angle;
 
@@ -191,6 +191,8 @@ public class BasicAutoFunctions {
             } else {
                 if (remaining >= 0) break;
             }
+            tele.addData("Current Yaw: ", currentHeading);
+            tele.update();
         }
         stopMotors();
     }
