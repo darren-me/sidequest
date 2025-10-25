@@ -12,11 +12,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import com.qualcomm.robotcore.hardware.IMU;
 
 public class BasicAutoFunctions {
-    private final DcMotor fl, fr, bl, br;
+    public final DcMotor fl, fr, bl, br;
     public final IMU imu;
-    private final GoBildaPinpointDriver odo;
+    public final GoBildaPinpointDriver odo;
+    public final Telemetry tele;
 
-    public BasicAutoFunctions(HardwareMap hardwareMap) {
+    public BasicAutoFunctions(HardwareMap hardwareMap, Telemetry telemetry) {
         // --- Initialize motors ---
         fl = hardwareMap.get(DcMotor.class, "fl");
         fr = hardwareMap.get(DcMotor.class, "fr");
@@ -48,6 +49,9 @@ public class BasicAutoFunctions {
         // odometry
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
         odo.resetPosAndIMU();
+
+        // telemetry is made public to this program
+        tele = telemetry;
     }
 
     public double adjustError(double maxPower, double error, double kp) {
@@ -58,7 +62,7 @@ public class BasicAutoFunctions {
     }
 
 
-    public void strafe(LinearOpMode opMode, Telemetry tele, double ydest, double maxPower) {
+    public void strafe(LinearOpMode opMode, double ydest, double maxPower) {
         odo.update();
         final double kp = 0.005;
 
@@ -93,7 +97,7 @@ public class BasicAutoFunctions {
     }
 
 
-    public void driveForward(LinearOpMode opMode, Telemetry tele, double xdest, double power) {
+    public void driveForward(LinearOpMode opMode, double xdest, double power) {
         odo.update();
 
         final double kp = 0.005;
@@ -137,7 +141,7 @@ public class BasicAutoFunctions {
         }
     }
 
-    public void moveTo(LinearOpMode opMode, Telemetry tele, double xdest, double ydest, double maxPower) {
+    public void moveTo(LinearOpMode opMode, double xdest, double ydest, double maxPower) {
         final double kp = 0.005;
 
         while (opMode.opModeIsActive()) {
@@ -175,7 +179,7 @@ public class BasicAutoFunctions {
         while (angle > 180) angle -= 360;
         return angle;
     }
-    public void Turn (LinearOpMode opMode, Telemetry tele, double angle, double maxPower) { //turn a certain amount from start
+    public void Turn (LinearOpMode opMode, double angle, double maxPower) { //turn a certain amount from start
         final double kp = 0.005;
 
         double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
