@@ -11,7 +11,7 @@ public class AutoOdoTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        auto = new BasicAutoFunctions(hardwareMap);
+        auto = new BasicAutoFunctions(hardwareMap, telemetry);
 
         telemetry.addLine("Initialized. Waiting for start...");
         telemetry.update();
@@ -28,8 +28,8 @@ public class AutoOdoTest extends LinearOpMode {
             auto.moveTo(this, telemetry, 500, 800, 0.3);
             auto.moveTo(this, telemetry, -500, -500, 0.3);
             auto.moveTo(this, telemetry, 0, 0, 0.3);*/
-            auto.Turn(this, telemetry,90,0.5);
-            auto.Turn(this, telemetry,-90,0.5);
+            auto.Turn(this,90,0.5);
+            auto.Turn(this,-90,0.5);
         }
     }
 }
