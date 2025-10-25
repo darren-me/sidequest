@@ -18,14 +18,14 @@ public class AutoOdoTest extends LinearOpMode {
 
         waitForStart();
 
-        if (opModeIsActive()) {
-//            for (int i = 1; i <= 5; i++) {
-//                auto.driveForward(this, telemetry, 500, 0.6);
-//                auto.strafe(this, telemetry, 500, 0.6);
-//                auto.driveForward(this, telemetry, 0, 0.6);
-//                auto.strafe(this, telemetry, 0, 0.6);
-//            }
-            auto.moveTo(this, telemetry, 500, 500, 0.3);
+        if (opModeIsActive()) {/*
+            for (int i = 1; i <= 5; i++) {
+                auto.driveForward(this, telemetry, 500, 0.6);
+                auto.strafe(this, telemetry, 500, 0.6);
+                auto.driveForward(this, telemetry, 0, 0.6);
+                auto.strafe(this, telemetry, 0, 0.6);
+            }*/
+            auto.moveTo(this, telemetry, 500, 800, 0.3);
             auto.moveTo(this, telemetry, -500, -500, 0.3);
             auto.moveTo(this, telemetry, 0, 0, 0.3);
         }

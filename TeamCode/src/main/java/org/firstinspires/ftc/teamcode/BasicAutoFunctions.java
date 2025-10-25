@@ -51,10 +51,10 @@ public class BasicAutoFunctions {
         odo.resetPosAndIMU();
     }
 
-    public double adjustError(LinearOpMode opMode, double maxPower, double error, double kp) {
+    public double adjustError(double maxPower, double error, double kp) {
         double p = Math.min(Math.abs(maxPower), Math.abs(error) * kp);
         double minPower = 0.1;
-        if (p < minPower && Math.abs(error) > 20) p = minPower;
+        if (p < minPower && Math.abs(error) > 10) p = minPower;
         return Math.signum(error) * p;
     }
 
@@ -69,14 +69,14 @@ public class BasicAutoFunctions {
             double y = odo.getPosY(DistanceUnit.MM);
             double error = ydest - y;
 
-            double power = adjustError(opMode, maxPower, error, kp);
+            double power = adjustError(maxPower, error, kp);
 
             fl.setPower(-power);
             bl.setPower(power);
             fr.setPower(power);
             br.setPower(-power);
 
-            if (Math.abs(error) <= 20) {
+            if (Math.abs(error) <= 10) {
                 break;
             }
 
@@ -102,7 +102,7 @@ public class BasicAutoFunctions {
             double y = odo.getPosY(DistanceUnit.MM);
             double error = xdest - x;
 
-            double drivePower = adjustError(opMode, power, error, kp);
+            double drivePower = adjustError(power, error, kp);
 
             tele.addData("X:", x);
             tele.addData("Y:", y);
@@ -115,7 +115,7 @@ public class BasicAutoFunctions {
             fr.setPower(drivePower);
             br.setPower(drivePower);
 
-            if (Math.abs(error) <= 20) {
+            if (Math.abs(error) <= 10) {
                 break;
             }
             opMode.idle();
@@ -142,23 +142,24 @@ public class BasicAutoFunctions {
             double y = odo.getPosY(DistanceUnit.MM);
             double xError = xdest - x;
             double yError = ydest - y;
-            double xPower = adjustError(opMode, maxPower, xError, kp);
-            double yPower = adjustError(opMode, maxPower, yError, kp);
+            double xPower = adjustError(maxPower, xError, kp*0.2);
+            double yPower = adjustError(maxPower, yError, kp*0.2);
 
-            fl.setPower(yPower - xPower);
-            bl.setPower(yPower + xPower);
-            fr.setPower(yPower + xPower);
-            br.setPower(yPower - xPower);
+            fl.setPower(xPower - yPower);
+            bl.setPower(xPower + yPower);
+            fr.setPower(xPower + yPower);
+            br.setPower(xPower - yPower);
 
             tele.addData("X:", Math.round(x));
             tele.addData("Y:", Math.round(y));
             tele.update();
 
-            if (Math.abs(xError) <= 20 && Math.abs(yError) <= 20) {
+            if (Math.abs(xError) <= 5 && Math.abs(yError) <= 5) {
                 tele.addData("The robot x SHOULD be at", xdest);
                 tele.addData("The robot y SHOULD be at", ydest);
                 tele.addData("Robot actual location x:", x);
                 tele.addData("Robot actual location y:", y);
+                tele.update();
                 break;
             }
         }
