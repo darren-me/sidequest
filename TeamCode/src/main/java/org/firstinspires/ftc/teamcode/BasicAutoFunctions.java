@@ -15,7 +15,6 @@ public class BasicAutoFunctions {
     private final DcMotor fl, fr, bl, br;
     public final IMU imu;
     private final GoBildaPinpointDriver odo;
-    private final double kp = 0.005;
 
     public BasicAutoFunctions(HardwareMap hardwareMap) {
         // --- Initialize motors ---
@@ -61,6 +60,7 @@ public class BasicAutoFunctions {
 
     public void strafe(LinearOpMode opMode, Telemetry tele, double ydest, double maxPower) {
         odo.update();
+        final double kp = 0.005;
 
         while (opMode.opModeIsActive()) {
 
@@ -95,6 +95,8 @@ public class BasicAutoFunctions {
 
     public void driveForward(LinearOpMode opMode, Telemetry tele, double xdest, double power) {
         odo.update();
+
+        final double kp = 0.005;
 
         while (opMode.opModeIsActive()) {
             odo.update();
@@ -136,6 +138,8 @@ public class BasicAutoFunctions {
     }
 
     public void moveTo(LinearOpMode opMode, Telemetry tele, double xdest, double ydest, double maxPower) {
+        final double kp = 0.005;
+
         while (opMode.opModeIsActive()) {
             odo.update();
             double x = odo.getPosX(DistanceUnit.MM);
@@ -171,20 +175,25 @@ public class BasicAutoFunctions {
         while (angle > 180) angle -= 360;
         return angle;
     }
-    public void Turn (LinearOpMode opMode, Telemetry tele, double angle, double speed) { //turn a certain amount from start
+    public void Turn (LinearOpMode opMode, Telemetry tele, double angle, double maxPower) { //turn a certain amount from start
+        final double kp = 0.005;
+
         double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
         double targetHeading = startHeading + angle;
 
         double direction = Math.signum(angle);
 
-        fl.setPower(speed * direction);
-        bl.setPower(speed * direction);
-        fr.setPower(-speed * direction);
-        br.setPower(-speed * direction);
-
         while (opMode.opModeIsActive()) {
             double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
             double remaining = normalizeDeg(targetHeading - currentHeading);
+
+            double leftPower = adjustError(maxPower, remaining, kp);
+            double rightPower = leftPower * -1;
+
+            fl.setPower(leftPower * direction);
+            bl.setPower(leftPower);
+            fr.setPower(rightPower);
+            br.setPower(rightPower);
 
             if (direction > 0) {
                 if (remaining <= 0) break;
