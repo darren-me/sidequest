@@ -150,8 +150,8 @@ public class BasicAutoFunctions {
             double y = odo.getPosY(DistanceUnit.MM);
             double xError = xdest - x;
             double yError = ydest - y;
-            double xPower = adjustError(maxPower, xError, kp*0.2);
-            double yPower = adjustError(maxPower, yError, kp*0.2);
+            double xPower = adjustError(maxPower, xError, kp * 0.2);
+            double yPower = adjustError(maxPower, yError, kp * 0.2);
 
             fl.setPower(xPower - yPower);
             bl.setPower(xPower + yPower);
@@ -179,33 +179,35 @@ public class BasicAutoFunctions {
         while (angle > 180) angle -= 360;
         return angle;
     }
-    public void Turn (LinearOpMode opMode, double angle, double maxPower) { //turn a certain amount from start
+
+    public void Turn(LinearOpMode opMode, double angle, double maxPower) {
         final double kp = 0.005;
 
         double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
         double targetHeading = startHeading + angle;
-
         double direction = Math.signum(angle);
 
         while (opMode.opModeIsActive()) {
             double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
             double remaining = normalizeDeg(targetHeading - currentHeading);
 
-            double Power = adjustError(maxPower, remaining, kp) * direction;
+            double power = adjustError(maxPower, remaining, kp);
 
-            fl.setPower(Power);
-            bl.setPower(Power);
-            fr.setPower(-Power);
-            br.setPower(-Power);
+            fl.setPower(power);
+            bl.setPower(power);
+            fr.setPower(-power);
+            br.setPower(-power);
 
             if (direction > 0) {
                 if (remaining <= 0) break;
             } else {
                 if (remaining >= 0) break;
             }
-            tele.addData("Current Yaw: ", currentHeading);
+
+            tele.addData("Remaining", remaining);
             tele.update();
         }
+
         stopMotors();
     }
 }
