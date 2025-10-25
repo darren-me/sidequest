@@ -57,7 +57,7 @@ public class BasicAutoFunctions {
     public double adjustError(double maxPower, double error, double kp) {
         double p = Math.min(Math.abs(maxPower), Math.abs(error) * kp);
         double minPower = 0.1;
-        if (p < minPower && Math.abs(error) > 10) p = minPower;
+        if (p < minPower && Math.abs(error) > 3) p = minPower;
         return Math.signum(error) * p;
     }
 
@@ -100,7 +100,7 @@ public class BasicAutoFunctions {
     public void driveForward(LinearOpMode opMode, double xdest, double power) {
         odo.update();
 
-        final double kp = 0.005;
+        final double kp = 0.01;
 
         while (opMode.opModeIsActive()) {
             odo.update();
@@ -181,7 +181,7 @@ public class BasicAutoFunctions {
     }
 
     public void Turn(LinearOpMode opMode, double angle, double maxPower) {
-        final double kp = 0.005;
+        final double kp = 0.003;
 
         double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
         double targetHeading = startHeading + angle;
@@ -204,7 +204,7 @@ public class BasicAutoFunctions {
                 if (remaining >= 0) break;
             }
 
-            tele.addData("Remaining", remaining);
+            tele.addData("yaw", currentHeading);
             tele.update();
         }
 
