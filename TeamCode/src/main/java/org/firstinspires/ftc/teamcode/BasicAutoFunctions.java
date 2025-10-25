@@ -176,7 +176,7 @@ public class BasicAutoFunctions {
         return angle;
     }
     public void Turn (LinearOpMode opMode, Telemetry tele, double angle, double maxPower) { //turn a certain amount from start
-        final double kp = 0.005;
+        final double kp = 0.1;
 
         double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
         double targetHeading = startHeading + angle;
@@ -187,13 +187,13 @@ public class BasicAutoFunctions {
             double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
             double remaining = normalizeDeg(targetHeading - currentHeading);
 
-            double leftPower = adjustError(maxPower, remaining, kp);
-            double rightPower = leftPower * -1;
+            double Power = adjustError(maxPower, remaining, kp) * direction;
 
-            fl.setPower(leftPower * direction);
-            bl.setPower(leftPower);
-            fr.setPower(rightPower);
-            br.setPower(rightPower);
+            fl.setPower(Power);
+            bl.setPower(Power);
+            fr.setPower(-Power);
+            br.setPower(-Power);
+
 
             if (direction > 0) {
                 if (remaining <= 0) break;
