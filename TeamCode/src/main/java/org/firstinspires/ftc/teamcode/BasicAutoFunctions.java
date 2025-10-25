@@ -187,13 +187,12 @@ public class BasicAutoFunctions {
             double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
             double remaining = normalizeDeg(targetHeading - currentHeading);
 
-            double leftPower = adjustError(maxPower, remaining, kp);
-            double rightPower = leftPower * -1;
+            double Power = adjustError(maxPower, remaining, kp) * direction;
 
-            fl.setPower(leftPower * direction);
-            bl.setPower(leftPower);
-            fr.setPower(rightPower);
-            br.setPower(rightPower);
+            fl.setPower(Power);
+            bl.setPower(Power);
+            fr.setPower(-Power);
+            br.setPower(-Power);
 
             if (direction > 0) {
                 if (remaining <= 0) break;
