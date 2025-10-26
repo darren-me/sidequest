@@ -40,6 +40,7 @@ public class AutoScenario1 extends LinearOpMode {
             auto.moveTo(this,0,0,1);
             auto.Shoot(this);
             auto.Turn(this,45,1);
+            auto.moveTo(this,500,0,1);
         }
     }
 }
