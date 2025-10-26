@@ -55,11 +55,14 @@ public class BasicAutoFunctions {
     }
 
     public double adjustError(double maxPower, double error, double kp) {
-        double p = Math.min(Math.abs(maxPower), Math.abs(error) * kp);
-        double minPower = 0.1;
-        if (p < minPower && Math.abs(error) > 3) p = minPower;
+        // if this doesn't work I'm going to do Darren
+        double p = Math.abs(error) * kp;
+        p = Math.min(maxPower, p);
+        double minPower = 0.08;
+        if (Math.abs(p) < minPower) p = minPower;
         return Math.signum(error) * p;
     }
+
 
 
     public void strafe(LinearOpMode opMode, double ydest, double maxPower) {
@@ -142,7 +145,7 @@ public class BasicAutoFunctions {
     }
 
     public void moveTo(LinearOpMode opMode, double xdest, double ydest, double maxPower) {
-        final double kp = 0.005;
+        final double kp = 0.01;
 
         while (opMode.opModeIsActive()) {
             odo.update();
@@ -162,7 +165,7 @@ public class BasicAutoFunctions {
             tele.addData("Y:", Math.round(y));
             tele.update();
 
-            if (Math.abs(xError) <= 5 && Math.abs(yError) <= 5) {
+                if (Math.hypot(xError, yError) < 10) {
                 tele.addData("The robot x SHOULD be at", xdest);
                 tele.addData("The robot y SHOULD be at", ydest);
                 tele.addData("Robot actual location x:", x);
@@ -180,8 +183,13 @@ public class BasicAutoFunctions {
         return angle;
     }
 
+    public void Shoot(LinearOpMode opMode) {
+        // shoot here (WHY ARE WE STILL NOT DONE HURRY UP HURRY UP)
+    }
+
     public void Turn(LinearOpMode opMode, double angle, double maxPower) {
-        final double kp = 0.003;
+        final double kp = 0.01;
+        angle = -angle;
 
         double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
         double targetHeading = startHeading + angle;
@@ -190,21 +198,21 @@ public class BasicAutoFunctions {
         while (opMode.opModeIsActive()) {
             double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
             double remaining = normalizeDeg(targetHeading - currentHeading);
+            // this is prob wrong
 
             double power = adjustError(maxPower, remaining, kp);
 
-            fl.setPower(power);
-            bl.setPower(power);
-            fr.setPower(-power);
-            br.setPower(-power);
+            fl.setPower(-power);
+            bl.setPower(-power);
+            fr.setPower(power);
+            br.setPower(power);
 
-            if (direction > 0) {
-                if (remaining <= 0) break;
-            } else {
-                if (remaining >= 0) break;
+            if (Math.abs(remaining) < 5) {
+                break;
             }
 
             tele.addData("yaw", currentHeading);
+            tele.addData("remaining", remaining);
             tele.update();
         }
 
