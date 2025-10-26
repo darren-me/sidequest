@@ -19,6 +19,27 @@ public class AutoScenario1 extends LinearOpMode {
 
         waitForStart();
 
-        auto.Shoot(this);
+        if (opModeIsActive()) {
+            telemetry.clear();
+
+            auto.Turn(this,45,1);
+            auto.Shoot(this);
+            auto.Turn(this,90,1);
+            auto.moveTo(this,-500,0,1);
+            auto.moveTo(this,-500,1000,1);
+            auto.moveTo(this,0,0,1);
+            auto.Turn(this,45,1);
+            auto.Shoot(this);
+            auto.moveTo(this,-1000,0,1);
+            auto.moveTo(this,-1000,1000,1);
+            auto.moveTo(this,0,0,1);
+            auto.Shoot(this);
+            auto.Turn(this,45,1);
+            auto.moveTo(this,-1500,0,1);
+            auto.moveTo(this,-1500,1000,1);
+            auto.moveTo(this,0,0,1);
+            auto.Shoot(this);
+            auto.Turn(this,45,1);
+        }
     }
 }
