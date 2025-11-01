@@ -207,7 +207,7 @@ public class BasicAutoFunctions {
             fr.setPower(power);
             br.setPower(power);
 
-            if (Math.abs(remaining) < 0.5) {
+            if (Math.abs(remaining) < 0.2) {
                 break;
             }
 
