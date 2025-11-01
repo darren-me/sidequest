@@ -42,17 +42,45 @@ public class BasicDriveOpMode extends LinearOpMode {
         waitForStart();
         runtime.reset();
 
+        // track fastMode / if a was pressed
+        boolean fastMode = true; // Start fast
+        boolean aWasPressed = false; // For button toggle detection
+
         // run until driver presses STOP
         while (opModeIsActive()) {
             double max;
 
-            // Slowdown factor. Increase this number to scale down power sent to motor
-            double K = 3;
+            // Separate speed scales for driving and turning
+            // Toggle between fast and slow modes when A is pressed
+            if (gamepad1.a && !aWasPressed) {
+                fastMode = !fastMode;   // Switch modes
+                aWasPressed = true;     // Remember button press
+            } else if (!gamepad1.a) {
+                aWasPressed = false;    // Reset when button released
+            }
+
+            // Set speed scaling based on mode
+            double driveScale;
+            double turnScale;
+
+            if (fastMode) {
+                driveScale = 1.7;  // FAST mode
+                turnScale  = 2.0;
+            } else {
+                driveScale = 2.7;  // SLOW mode
+                turnScale  = 3.0;
+            }
+
 
             // POV Mode uses left joystick to go forward & strafe, and right joystick to rotate.
             double axial   = -gamepad1.left_stick_y;  // Pushing stick forward gives negative value
             double lateral =  gamepad1.left_stick_x;
             double yaw     =  gamepad1.right_stick_x;
+
+            // Apply different scaling to drive vs turn
+            axial   /= driveScale;
+            lateral /= driveScale;
+            yaw     /= turnScale;
 
             // Combine the joystick requests for each axis-motion to determine each wheel's power.
             // Set up a variable for each drive wheel to save the power level for telemetry.
@@ -89,16 +117,19 @@ public class BasicDriveOpMode extends LinearOpMode {
 //            rightBackPower  = gamepad1.b ? 1.0 : 0.0;  // B gamepad
 
             // Send calculated power to wheels. Again, K is the slowdown factor
-            leftFrontDrive.setPower(leftFrontPower/K);
-            rightFrontDrive.setPower(rightFrontPower/K);
-            leftBackDrive.setPower(leftBackPower/K);
-            rightBackDrive.setPower(rightBackPower/K);
+            // Send calculated power to wheels
+            leftFrontDrive.setPower(leftFrontPower);
+            rightFrontDrive.setPower(rightFrontPower);
+            leftBackDrive.setPower(leftBackPower);
+            rightBackDrive.setPower(rightBackPower);
+
 
 
             // Show status and motor power in the logging section
             telemetry.addData("Status", "Run Time: " + runtime.toString());
             telemetry.addData("Front left/Right", "%4.2f, %4.2f", leftFrontPower, rightFrontPower);
             telemetry.addData("Back  left/Right", "%4.2f, %4.2f", leftBackPower, rightBackPower);
+            telemetry.addData("Mode", fastMode ? "FAST" : "SLOW");
             telemetry.update();
         }
     }}
