@@ -188,7 +188,7 @@ public class BasicAutoFunctions {
     }
 
     public void Turn(LinearOpMode opMode, double angle, double maxPower) {
-        final double kp = 0.01;
+        final double kp = 0.02;
         angle = -angle;
 
         double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
@@ -207,7 +207,7 @@ public class BasicAutoFunctions {
             fr.setPower(power);
             br.setPower(power);
 
-            if (Math.abs(remaining) < 5) {
+            if (Math.abs(remaining) < 0.5) {
                 break;
             }
 
