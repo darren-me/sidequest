@@ -12,13 +12,14 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import com.qualcomm.robotcore.hardware.IMU;
 
 public class BasicAutoFunctions {
+    // hardware initialization
     private final DcMotor fl, fr, bl, br;
     public final IMU imu;
     private final GoBildaPinpointDriver odo;
     public final Telemetry tele;
 
     public BasicAutoFunctions(HardwareMap hardwareMap, Telemetry telemetry) {
-        // --- Initialize motors ---
+        // motor mapping
         fl = hardwareMap.get(DcMotor.class, "fl");
         fr = hardwareMap.get(DcMotor.class, "fr");
         bl = hardwareMap.get(DcMotor.class, "bl");
@@ -54,6 +55,7 @@ public class BasicAutoFunctions {
         tele = telemetry;
     }
 
+    // adjustError function: returns updated values based on parameters error and kp
     public double adjustError(double maxPower, double error, double kp) {
         // if this doesn't work I'm going to do Darren
         double p = Math.abs(error) * kp;
