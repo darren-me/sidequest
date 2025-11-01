@@ -195,7 +195,6 @@ public class BasicAutoFunctions {
 
         double startHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
         double targetHeading = startHeading + angle;
-        double direction = Math.signum(angle);
 
         while (opMode.opModeIsActive()) {
             double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
@@ -219,6 +218,30 @@ public class BasicAutoFunctions {
             tele.update();
         }
 
+        stopMotors();
+    }
+    public void TurnTo(LinearOpMode opMode, double angle, double maxPower) {
+        final double kp = 0.025;
+
+        angle = normalizeDeg(-angle);
+
+        while (opMode.opModeIsActive()) {
+            double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+            double remaining = normalizeDeg(angle - currentHeading);
+            double power = adjustError(maxPower, remaining, kp);
+
+            fl.setPower(-power);
+            bl.setPower(-power);
+            fr.setPower(power);
+            br.setPower(power);
+
+            if (Math.abs(remaining) < 0.2) {
+                break;
+            }
+
+            tele.addData("Yaw:", currentHeading);
+            tele.update();
+        }
         stopMotors();
     }
 }
