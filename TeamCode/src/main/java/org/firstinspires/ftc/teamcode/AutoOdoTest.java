@@ -32,11 +32,7 @@ public class AutoOdoTest extends LinearOpMode {
                 auto.moveTo(this,500,-500,0.8,0.035);
                 auto.moveTo(this,0,-500,0.8,0.035);
                 auto.moveTo(this,0,0,0.8,0.035);
-            }/*
-            auto.TurnTo(this, 90, 1);
-            auto.TurnTo(this, 45, 1);
-            auto.TurnTo(this, -90, 1);
-            auto.TurnTo(this,0,1);*/
+            }
         }
     }
 }
