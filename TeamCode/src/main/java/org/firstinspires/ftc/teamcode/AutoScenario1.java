@@ -6,8 +6,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous(name="Scenario 1", group="Auto scenarios")
 public class AutoScenario1 extends LinearOpMode {
-    // I cant really do anything without the robot or the field
-    // someone help me 😩😩😩
     private BasicAutoFunctions auto;
 
     @Override
@@ -21,26 +19,14 @@ public class AutoScenario1 extends LinearOpMode {
 
         if (opModeIsActive()) {
             telemetry.clear();
-
-            auto.Turn(this,45,1);
+            for (int i=0; i<3; i++) {
+                auto.Shoot(this);
+                auto.TurnTo(this,0,1);
+                auto.moveTo(this,0,-500-(i*500),1);
+                auto.moveTo(this,1000,-500-(i*500),1);
+                auto.moveTo(this,0,0,1);
+            }
             auto.Shoot(this);
-            auto.Turn(this,90,1);
-            auto.moveTo(this,-500,0,1);
-            auto.moveTo(this,-500,1000,1);
-            auto.moveTo(this,0,0,1);
-            auto.Turn(this,45,1);
-            auto.Shoot(this);
-            auto.moveTo(this,-1000,0,1);
-            auto.moveTo(this,-1000,1000,1);
-            auto.moveTo(this,0,0,1);
-            auto.Shoot(this);
-            auto.Turn(this,45,1);
-            auto.moveTo(this,-1500,0,1);
-            auto.moveTo(this,-1500,1000,1);
-            auto.moveTo(this,0,0,1);
-            auto.Shoot(this);
-            auto.Turn(this,45,1);
-            auto.moveTo(this,500,0,1);
         }
     }
 }
