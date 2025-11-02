@@ -21,10 +21,10 @@ public class AutoScenario1 extends LinearOpMode {
             telemetry.clear();
             for (int i=0; i<3; i++) {
                 auto.Shoot(this);
-                auto.TurnTo(this,0,1);
-                auto.moveTo(this,0,-500-(i*500),1);
-                auto.moveTo(this,1000,-500-(i*500),1);
-                auto.moveTo(this,0,0,1);
+                auto.TurnTo(this,0,0.8);
+                auto.moveTo(this,0,-500-(i*500),0.8, 0.03);
+                auto.moveTo(this,1000,-500-(i*500),0.8, 0.03);
+                auto.moveTo(this,0,0,0.8, 0.03);
             }
             auto.Shoot(this);
         }

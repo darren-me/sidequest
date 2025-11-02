@@ -23,14 +23,21 @@ public class AutoOdoTest extends LinearOpMode {
 //                auto.strafe(this, 500, 0.6);
 //                auto.driveForward(this,0, 0.6);
 //                auto.strafe(this,  0, 0.6);
-            }
-//            auto.moveTo(this,500, 800, 1);
-//            auto.moveTo(this,-500, -500, 1);
-//            auto.moveTo(this, 0, 0, 1);
-            auto.TurnTo(this,90,1);
+//            auto.moveTo(this,500, 800, 1,0.007);
+//            auto.moveTo(this,-500, -500, 1,0.007);
+//            auto.moveTo(this, 0, 0, 1,0.007);
+            for (int i = 0; i<4; i++) {
+                auto.TurnTo(this,0,0.8);
+                auto.moveTo(this,500,0,0.8,0.035);
+                auto.moveTo(this,500,-500,0.8,0.035);
+                auto.moveTo(this,0,-500,0.8,0.035);
+                auto.moveTo(this,0,0,0.8,0.035);
+            }/*
+            auto.TurnTo(this, 90, 1);
             auto.TurnTo(this, 45, 1);
             auto.TurnTo(this, -90, 1);
-//            auto.Turn(this,-90,1);
+            auto.TurnTo(this,0,1);*/
         }
     }
+}
 

@@ -57,10 +57,9 @@ public class BasicAutoFunctions {
 
     // adjustError function: returns updated values based on parameters error and kp
     public double adjustError(double maxPower, double error, double kp) {
-        // if this doesn't work I'm going to do Darren
         double p = Math.abs(error) * kp;
         p = Math.min(maxPower, p);
-        double minPower = 0.08;
+        double minPower = 0.1;
         if (Math.abs(p) < minPower) p = minPower;
         return Math.signum(error) * p;
     }
@@ -140,15 +139,13 @@ public class BasicAutoFunctions {
         bl.setPower(0);
         br.setPower(0);
         try {
-            Thread.sleep(1000);
+            Thread.sleep(150);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
     }
 
-    public void moveTo(LinearOpMode opMode, double xdest, double ydest, double maxPower) {
-        final double kp = 0.007;
-
+    public void moveTo(LinearOpMode opMode, double xdest, double ydest, double maxPower, double kp) {
         while (opMode.opModeIsActive()) {
             odo.update();
             double x = odo.getPosX(DistanceUnit.MM);
