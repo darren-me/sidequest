@@ -24,7 +24,7 @@ public class shootingButton extends LinearOpMode{
             //Start of shooting activation using button (Ask Ethan for which one)
             if (gamepad1.aWasPressed()){
                 shootingup.beginShoot();
-
+                //motor is constant huh cool.
             }
         }
     }
