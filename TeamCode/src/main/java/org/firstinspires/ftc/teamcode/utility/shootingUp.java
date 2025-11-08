@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode.utility;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
+import com.qualcomm.robotcore.hardware.DcMotor;
 
 //Trigger rolling effect upwards? Toggle DcMotor
 
 @TeleOp(name = "shootingTrigger", group = "Test")
 
 public final class shootingUp{
-    //public DcMotor motor;
+    public DcMotor motorUp;
     public boolean trigger = false;
 
     /*Motor hardware to be incorporated into the main code
@@ -20,10 +20,10 @@ public final class shootingUp{
 
     public void beginShoot(){
         if (!trigger){
-            //motor.setPower(1);
+            motorUp.setPower(1);
             trigger = true;
         } else{
-            //motor.setPower(0);
+            motorUp.setPower(0);
             trigger = false;
         }
     }
