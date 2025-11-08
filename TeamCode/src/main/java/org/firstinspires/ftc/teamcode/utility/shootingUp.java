@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 @TeleOp(name = "shootingTrigger", group = "Test")
 
 public final class shootingUp{
-    //private DcMotor motor;
+    //public DcMotor motor;
     public boolean trigger = false;
 
     /*Motor hardware to be incorporated into the main code
@@ -20,10 +20,10 @@ public final class shootingUp{
 
     public void beginShoot(){
         if (!trigger){
-            motor.setPower(1);
+            //motor.setPower(1);
             trigger = true;
         } else{
-            motor.setPower(0);
+            //motor.setPower(0);
             trigger = false;
         }
     }
