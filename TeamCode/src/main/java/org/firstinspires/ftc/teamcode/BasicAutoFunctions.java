@@ -55,7 +55,7 @@ public class BasicAutoFunctions {
         tele = telemetry;
     }
 
-    // adjustError function: returns updated values based on parameters error and kp
+    // adjustError: returns updated values based on parameters error and kp
     public double adjustError(double maxPower, double error, double kp) {
         double p = Math.abs(error) * kp;
         p = Math.min(maxPower, p);
@@ -65,9 +65,11 @@ public class BasicAutoFunctions {
     }
 
 
-
+    // strafe: robot strafes left/right until it reaches ydest, uses maxPower and adjustError
+    // to calculate motor power
     public void strafe(LinearOpMode opMode, double ydest, double maxPower) {
         odo.update();
+        // adjust as needed, might have to make kp a parameter for movement functions
         final double kp = 0.005;
 
         while (opMode.opModeIsActive()) {
@@ -100,8 +102,9 @@ public class BasicAutoFunctions {
         stopMotors();
     }
 
-
-    public void driveForward(LinearOpMode opMode, double xdest, double power) {
+    // driveForward: robot drives forward until it reaches xdest, uses maxPower and adjustError
+    // to calculate motor power
+    public void driveForward(LinearOpMode opMode, double xdest, double maxPower) {
         odo.update();
 
         final double kp = 0.01;
@@ -112,7 +115,7 @@ public class BasicAutoFunctions {
             double y = odo.getPosY(DistanceUnit.MM);
             double error = xdest - x;
 
-            double drivePower = adjustError(power, error, kp);
+            double drivePower = adjustError(maxPower, error, kp);
 
             tele.addData("X:", x);
             tele.addData("Y:", y);
@@ -133,6 +136,8 @@ public class BasicAutoFunctions {
         stopMotors();
     }
 
+    // stopMotors: stops all motors, then waits for a small amount of time so it loses some
+    // momentum
     private void stopMotors() {
         fl.setPower(0);
         fr.setPower(0);
@@ -145,6 +150,7 @@ public class BasicAutoFunctions {
         }
     }
 
+    // moveTo: robot moves to xdest, ydest by using adjustError function
     public void moveTo(LinearOpMode opMode, double xdest, double ydest, double maxPower, double kp) {
         while (opMode.opModeIsActive()) {
             odo.update();
@@ -176,39 +182,42 @@ public class BasicAutoFunctions {
         stopMotors();
     }
 
-    public void moveToFacingRight(LinearOpMode opMode, double ydest, double xdest, double maxPower) {
-        final double kp = 0.01;
+    // we gotta figure this out later
+//    public void moveToFacingRight(LinearOpMode opMode, double ydest, double xdest, double maxPower) {
+//        final double kp = 0.01;
+//
+//        while (opMode.opModeIsActive()) {
+//            odo.update();
+//            double x = odo.getPosY(DistanceUnit.MM);
+//            double y = -odo.getPosX(DistanceUnit.MM);
+//            double xError = xdest - x;
+//            double yError = ydest - y;
+//            double xPower = adjustError(maxPower, xError, kp * 0.2);
+//            double yPower = adjustError(maxPower, yError, kp * 0.2);
+//
+//            fl.setPower(xPower - yPower);
+//            bl.setPower(xPower + yPower);
+//            fr.setPower(xPower + yPower);
+//            br.setPower(xPower - yPower);
+//
+//            tele.addData("X:", Math.round(x));
+//            tele.addData("Y:", Math.round(y));
+//            tele.addData("Error:", Math.hypot(xError,yError));
+//            tele.update();
+//
+//            if (Math.hypot(xError, yError) < 10) {
+//                tele.addData("The robot x SHOULD be at", xdest);
+//                tele.addData("The robot y SHOULD be at", ydest);
+//                tele.addData("Robot actual location x:", x);
+//                tele.addData("Robot actual location y:", y);
+//                tele.update();
+//                break;
+//            }
+//        }
+//        stopMotors();
+//    }
 
-        while (opMode.opModeIsActive()) {
-            odo.update();
-            double x = odo.getPosY(DistanceUnit.MM);
-            double y = -odo.getPosX(DistanceUnit.MM);
-            double xError = xdest - x;
-            double yError = ydest - y;
-            double xPower = adjustError(maxPower, xError, kp * 0.2);
-            double yPower = adjustError(maxPower, yError, kp * 0.2);
-
-            fl.setPower(xPower - yPower);
-            bl.setPower(xPower + yPower);
-            fr.setPower(xPower + yPower);
-            br.setPower(xPower - yPower);
-
-            tele.addData("X:", Math.round(x));
-            tele.addData("Y:", Math.round(y));
-            tele.addData("Error:", Math.hypot(xError,yError));
-            tele.update();
-
-            if (Math.hypot(xError, yError) < 10) {
-                tele.addData("The robot x SHOULD be at", xdest);
-                tele.addData("The robot y SHOULD be at", ydest);
-                tele.addData("Robot actual location x:", x);
-                tele.addData("Robot actual location y:", y);
-                tele.update();
-                break;
-            }
-        }
-        stopMotors();
-    }
+    // normalizeDeg: Returns the adjusted angle so the value is usable
     private double normalizeDeg(double angle) {
         while (angle <= -180) angle += 360;
         while (angle > 180) angle -= 360;
@@ -219,6 +228,7 @@ public class BasicAutoFunctions {
         // shoot here (WHY ARE WE STILL NOT DONE HURRY UP HURRY UP)
     }
 
+    // Turn: turns the robot angle degrees, uses maxPower and adjustError to calculate motor power
     public void Turn(LinearOpMode opMode, double angle, double maxPower) {
         final double kp = 0.025;
         angle = -angle;
@@ -250,6 +260,9 @@ public class BasicAutoFunctions {
 
         stopMotors();
     }
+
+    // TurnTo: turns to angle instead of turning angle degrees, theres like no reason to use the
+    // other function now
     public void TurnTo(LinearOpMode opMode, double angle, double maxPower) {
         final double kp = 0.025;
 

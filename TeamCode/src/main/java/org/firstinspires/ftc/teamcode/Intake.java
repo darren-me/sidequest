@@ -37,5 +37,10 @@ public class Intake {
             intakeMotor.setPower(-power);
         }
     }
+
+    // this might not be used unless in special cases
+    public void stopMotor() {
+        intakeMotor.setPower(0);
+    }
 }
 
