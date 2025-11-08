@@ -1,8 +1,11 @@
 package org.firstinspires.ftc.teamcode;
 
+import org.firstinspires.ftc.teamcode.utility.tracker;
+
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -14,8 +17,9 @@ import com.qualcomm.robotcore.hardware.IMU;
 public class BasicAutoFunctions {
     // hardware initialization
     private final DcMotor fl, fr, bl, br;
+    //public final Servo selector;
     public final IMU imu;
-    private final GoBildaPinpointDriver odo;
+    public final GoBildaPinpointDriver odo;
     public final Telemetry tele;
 
     public BasicAutoFunctions(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -35,6 +39,9 @@ public class BasicAutoFunctions {
         bl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         br.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        // non-drivetrain motors and servos
+        //selector = hardwareMap.get(Servo.class, "turretservo"); //currently nonexistent
+
         // imu
         imu = hardwareMap.get(IMU.class, "imu");
 
@@ -53,6 +60,9 @@ public class BasicAutoFunctions {
 
         // telemetry
         tele = telemetry;
+
+        // tracker and i/o functions
+
     }
 
     // adjustError function: returns updated values based on parameters error and kp
