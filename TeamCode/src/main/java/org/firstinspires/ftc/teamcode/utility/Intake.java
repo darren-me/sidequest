@@ -1,16 +1,19 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.utility;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-public class Intake {
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+
+public class Intake extends util {
     private final DcMotor intakeMotor;
 
     private final double slow = 0.3; // adjust later
     private final double fast = 0.9;
     private boolean isFast = false;
 
-    public Intake(HardwareMap hardwareMap) {
+    public Intake(HardwareMap hardwareMap, Telemetry telemetry) {
+        super(hardwareMap,telemetry);
         intakeMotor = hardwareMap.get(DcMotor.class, "intake"); // map name
     }
 
@@ -36,6 +39,11 @@ public class Intake {
         } else {
             intakeMotor.setPower(-power);
         }
+    }
+
+    // this might not be used unless in special cases
+    public void stopMotor() {
+        intakeMotor.setPower(0);
     }
 }
 
