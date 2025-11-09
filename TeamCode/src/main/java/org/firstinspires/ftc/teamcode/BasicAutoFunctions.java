@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
-import org.firstinspires.ftc.teamcode.utility.tracker;
+import org.firstinspires.ftc.teamcode.utility.Intake;
+import org.firstinspires.ftc.teamcode.utility.BallTracker;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -17,10 +18,12 @@ import com.qualcomm.robotcore.hardware.IMU;
 public class BasicAutoFunctions {
     // hardware initialization
     private final DcMotor fl, fr, bl, br;
-    //public final Servo selector;
+    public final Servo selector;
     public final IMU imu;
     public final GoBildaPinpointDriver odo;
     public final Telemetry tele;
+    public final Intake intake;
+    public final BallTracker ballTracker;
 
     public BasicAutoFunctions(HardwareMap hardwareMap, Telemetry telemetry) {
         // motor mapping
@@ -40,7 +43,8 @@ public class BasicAutoFunctions {
         br.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // non-drivetrain motors and servos
-        //selector = hardwareMap.get(Servo.class, "turretservo"); //currently nonexistent
+        selector = hardwareMap.get(Servo.class, "selector");
+        selector.scaleRange(0.2,0.8);
 
         // imu
         imu = hardwareMap.get(IMU.class, "imu");
@@ -62,7 +66,8 @@ public class BasicAutoFunctions {
         tele = telemetry;
 
         // tracker and i/o functions
-
+        intake = new Intake(hardwareMap,tele);
+        ballTracker = new BallTracker(hardwareMap,tele);
     }
 
     // adjustError: returns updated values based on parameters error and kp
@@ -296,5 +301,38 @@ public class BasicAutoFunctions {
             tele.update();
         }
         stopMotors();
+    }
+
+    public void collect(LinearOpMode opMode) {
+        ballTracker.turnToEmpty();
+        intake.setFast();
+        intake.startIntake(true);
+        moveTo(opMode, odo.getPosX(DistanceUnit.MM) + 135, odo.getPosY(DistanceUnit.MM), 1, 0.035);
+        intake.stopMotor();
+
+    }
+    // Makes the servo turn to some place
+    // 0 is one extreme, 1 is other extreme of servo movement
+    public void testServo(LinearOpMode opmode, double angle) {
+        tele.addData("angle:",selector.getPosition());
+        tele.update();
+        selector.setDirection(Servo.Direction.FORWARD);
+        selector.setPosition(angle);
+        tele.addData("angle:",selector.getPosition());
+        tele.update();
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        selector.setDirection(Servo.Direction.REVERSE);
+        selector.setPosition(0);
+        tele.addData("angle:",selector.getPosition());
+        tele.update();
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
