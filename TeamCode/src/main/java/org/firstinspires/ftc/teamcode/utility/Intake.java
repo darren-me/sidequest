@@ -4,9 +4,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.HardwareInit;
 
 public class Intake extends util {
-    private final DcMotor intakeMotor;
 
     private final double slow = 0.3; // adjust later
     private final double fast = 0.9;
@@ -14,7 +14,6 @@ public class Intake extends util {
 
     public Intake(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap,telemetry);
-        intakeMotor = hardwareMap.get(DcMotor.class, "intake"); // map name
     }
 
     public void setFast() {
@@ -35,15 +34,15 @@ public class Intake extends util {
         }
 
         if (forward) {
-            intakeMotor.setPower(power);
+            //intakeMotor.setPower(power);
         } else {
-            intakeMotor.setPower(-power);
+            //intakeMotor.setPower(-power);
         }
     }
 
     // this might not be used unless in special cases
     public void stopMotor() {
-        intakeMotor.setPower(0);
+        //intakeMotor.setPower(0);
     }
 }
 

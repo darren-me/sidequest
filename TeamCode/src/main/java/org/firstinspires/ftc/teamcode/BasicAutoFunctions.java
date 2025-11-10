@@ -6,7 +6,9 @@ import org.firstinspires.ftc.teamcode.utility.BallTracker;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -15,55 +17,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import com.qualcomm.robotcore.hardware.IMU;
 
-public class BasicAutoFunctions {
-    // hardware initialization
-    private final DcMotor fl, fr, bl, br;
-    public final Servo selector;
-    public final IMU imu;
-    public final GoBildaPinpointDriver odo;
-    public final Telemetry tele;
+public class BasicAutoFunctions extends HardwareInit {
     public final Intake intake;
     public final BallTracker ballTracker;
 
     public BasicAutoFunctions(HardwareMap hardwareMap, Telemetry telemetry) {
-        // motor mapping
-        fl = hardwareMap.get(DcMotor.class, "fl");
-        fr = hardwareMap.get(DcMotor.class, "fr");
-        bl = hardwareMap.get(DcMotor.class, "bl");
-        br = hardwareMap.get(DcMotor.class, "br");
-
-        fl.setDirection(DcMotor.Direction.REVERSE);
-        bl.setDirection(DcMotor.Direction.REVERSE);
-        fr.setDirection(DcMotor.Direction.FORWARD);
-        br.setDirection(DcMotor.Direction.FORWARD);
-
-        fl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        fr.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        bl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        br.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        // non-drivetrain motors and servos
-        selector = hardwareMap.get(Servo.class, "selector");
-        selector.scaleRange(0.2,0.8);
-
-        // imu
-        imu = hardwareMap.get(IMU.class, "imu");
-
-        RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.UP;
-        RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
-        RevHubOrientationOnRobot orientationOnRobot = new RevHubOrientationOnRobot(logoDirection, usbDirection);
-
-        IMU.Parameters parameters = new IMU.Parameters(orientationOnRobot);
-
-        imu.initialize(parameters);
-        imu.resetYaw();
-
-        // odometry
-        odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
-        odo.resetPosAndIMU();
-
-        // telemetry
-        tele = telemetry;
+        super(hardwareMap,telemetry);
 
         // tracker and i/o functions
         intake = new Intake(hardwareMap,tele);
@@ -302,7 +261,7 @@ public class BasicAutoFunctions {
         }
         stopMotors();
     }
-
+/*
     public void collect(LinearOpMode opMode) {
         ballTracker.turnToEmpty();
         intake.setFast();
@@ -310,29 +269,31 @@ public class BasicAutoFunctions {
         moveTo(opMode, odo.getPosX(DistanceUnit.MM) + 135, odo.getPosY(DistanceUnit.MM), 1, 0.035);
         intake.stopMotor();
 
-    }
-    // Makes the servo turn to some place
-    // 0 is one extreme, 1 is other extreme of servo movement
-    public void testServo(LinearOpMode opmode, double angle) {
-        tele.addData("angle:",selector.getPosition());
+    }*/
+    // Makes the crservo turn to some place
+    public void testCRServo(LinearOpMode opmode) {
+        tele.addData("a","in testcrservo program");
         tele.update();
-        selector.setDirection(Servo.Direction.FORWARD);
-        selector.setPosition(angle);
-        tele.addData("angle:",selector.getPosition());
-        tele.update();
+        selector.setPower(0.5);/*
+        while (selectorInfo.getVoltage()<0.2     && opmode.opModeIsActive()) {
+            tele.addData("voltage:",selectorInfo.getVoltage());
+            tele.update();
+        }
         try {
             Thread.sleep(2000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        selector.setDirection(Servo.Direction.REVERSE);
-        selector.setPosition(0);
-        tele.addData("angle:",selector.getPosition());
-        tele.update();
+        selector.setPower(-0.5);
+        while (selectorInfo.getVoltage()>0.1 && opmode.opModeIsActive()) {
+            tele.addData("voltage", selectorInfo.getVoltage());
+            tele.update();
+        }
         try {
             Thread.sleep(2000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        }
+
+        }*/
     }
 }

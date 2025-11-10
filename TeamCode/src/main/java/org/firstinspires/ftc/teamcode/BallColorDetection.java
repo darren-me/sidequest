@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class BallColorDetection {
     private final NormalizedColorSensor cs;
@@ -14,7 +13,7 @@ public class BallColorDetection {
         cs = hardwareMap.get(NormalizedColorSensor.class, "test_color");
     }
 
-    public int getColor(Telemetry telemetry, int cycles, int time) {
+    public int getColor(int cycles, int time) {
         double avgR = 0;
         double avgG = 0;
         double avgB = 0;
