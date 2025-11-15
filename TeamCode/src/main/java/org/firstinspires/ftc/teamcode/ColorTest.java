@@ -16,7 +16,7 @@ public class ColorTest extends LinearOpMode {
     @Override
     public void runOpMode() {
         test_color = hardwareMap.get(NormalizedColorSensor.class, "test_color");
-        balls = new BallColorDetection(hardwareMap); // ✅ initialize
+        balls = new BallColorDetection(hardwareMap);
 
         waitForStart();
 
