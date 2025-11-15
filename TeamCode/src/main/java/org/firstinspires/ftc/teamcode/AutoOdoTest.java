@@ -34,7 +34,8 @@ public class AutoOdoTest extends LinearOpMode {
 //                auto.moveTo(this,0,-500,0.8,0.035);
 //                auto.moveTo(this,0,0,0.8,0.035);
 //                }
-                auto.testServo(this,0.5);
+            telemetry.addData("a","squaretest begin");
+            auto.testCRServo(this);
             /*
             auto.TurnTo(this, 90, 1);
             auto.TurnTo(this, 45, 1);
