@@ -21,8 +21,10 @@ public class ColorTest extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
+            long startTime = System.currentTimeMillis();
             double col = balls.getColor(20, 30);
             telemetry.addData("HELP ME", col);
+            telemetry.addData("That just took", System.currentTimeMillis() - startTime);
             telemetry.update();
         }
     }

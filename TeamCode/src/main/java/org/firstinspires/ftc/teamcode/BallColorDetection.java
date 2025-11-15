@@ -4,8 +4,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 
-import java.time.LocalDateTime;
-
 public class BallColorDetection {
     private final NormalizedColorSensor cs;
     final double greenMin = 0.4;
@@ -19,8 +17,6 @@ public class BallColorDetection {
         double avgR = 0;
         double avgG = 0;
         double avgB = 0;
-
-        LocalDateTime currentDateTime = LocalDateTime.now();
 
 
         for (int i = 0; i < cycles; i++) {
