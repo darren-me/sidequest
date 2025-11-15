@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.CRServo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.HardwareInit;
 
 import java.util.ArrayList;
 
@@ -20,22 +19,23 @@ public class BallTracker extends util {
     }
 // The alignment will be different, since intake/outtake cannot both have a ball at the same time.
 // The balls are tracked clockwise, with the point of alignment as first index in the ArrayList.
+// Index 0 will always be whatever the thing is aligned to.
 
     public void setAlignment(String align) {
         if ((align.equals("intake") || align.equals("outtake"))) {
             if (align.equals(BallTracker.alignment)) {
-                alignment = alignment;
+                alignment = align;
                 servoRotate(selector, selectorInfo, 60, 0.7);
                 int first = ballpos.remove(0);
                 ballpos.add(2, first);
             } else {
-                assert true;
+                tele.addData("Note:","already at alignment");
+                tele.update();
             }
         } else {
             tele.addData("Bad Direction:","impossible alignment");
             tele.update();
         }
-
     }
 
     public void swapAlignment() {
@@ -72,8 +72,17 @@ public class BallTracker extends util {
         }
     }
 
-    public void servoRotate(CRServo servo, AnalogInput ai, double angle, double speed) {
-        servo.setPower(Math.signum(angle)*speed);
+    public void intakeElement(int element) {
+        ballpos.add(0,element); // Sets intake slot to whatever color it is
+    }
 
+    public void outtakeElement() {
+        ballpos.set(0,0); // Sets outtake slot to empty
+    }
+
+    public void servoRotate(CRServo servo, AnalogInput ai, double angle, double speed) {
+        servo.setPower(Math.signum(angle)*speed); // Start servo movement
+        double startVoltage = ai.getVoltage();
+        double targetVoltage = startVoltage+((angle%360)*3.3);
     }
 }

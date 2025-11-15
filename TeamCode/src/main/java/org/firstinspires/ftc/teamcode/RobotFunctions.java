@@ -3,30 +3,25 @@ package org.firstinspires.ftc.teamcode;
 import org.firstinspires.ftc.teamcode.utility.Intake;
 import org.firstinspires.ftc.teamcode.utility.BallTracker;
 
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-import com.qualcomm.robotcore.hardware.IMU;
-
-public class BasicAutoFunctions extends HardwareInit {
+public class RobotFunctions extends HardwareInit {
     public final Intake intake;
     public final BallTracker ballTracker;
+    public final BallColorDetection ballColorDetection;
 
-    public BasicAutoFunctions(HardwareMap hardwareMap, Telemetry telemetry) {
+    public RobotFunctions(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap,telemetry);
 
         // tracker and i/o functions
         intake = new Intake(hardwareMap,tele);
         ballTracker = new BallTracker(hardwareMap,tele);
+        ballColorDetection = new BallColorDetection(hardwareMap);
     }
 
     // adjustError: returns updated values based on parameters error and kp
@@ -231,7 +226,6 @@ public class BasicAutoFunctions extends HardwareInit {
             tele.addData("remaining", remaining);
             tele.update();
         }
-
         stopMotors();
     }
 
@@ -261,15 +255,20 @@ public class BasicAutoFunctions extends HardwareInit {
         }
         stopMotors();
     }
-/*
+
     public void collect(LinearOpMode opMode) {
         ballTracker.turnToEmpty();
         intake.setFast();
         intake.startIntake(true);
         moveTo(opMode, odo.getPosX(DistanceUnit.MM) + 135, odo.getPosY(DistanceUnit.MM), 1, 0.035);
         intake.stopMotor();
+        ballTracker.intakeElement(ballColorDetection.getColor(10,50));
+    }
 
-    }*/
+    public void shoot() {
+        // Place shoot here for easy access
+    }
+
     // Makes the crservo turn to some place
     public void testCRServo(LinearOpMode opmode) {
         tele.addData("a","in testcrservo program");
