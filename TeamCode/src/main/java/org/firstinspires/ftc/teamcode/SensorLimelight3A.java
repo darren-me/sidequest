@@ -49,7 +49,7 @@ import java.util.List;
 /*
  * This OpMode illustrates how to use the Limelight3A Vision Sensor.
  *
- * @see <a href="https://limelightvision.io/">Limelight</a>
+ * see <a href="https://limelightvision.io/">Limelight</a>
  *
  * Notes on configuration:
  *
@@ -71,7 +71,7 @@ import java.util.List;
 
 @TeleOp(name = "Limelight3A", group = "Sensor")
 public class SensorLimelight3A extends LinearOpMode {
-
+    // initialize the variables
     private Limelight3A limelight;
     private LimeLight limeLight;
     private final double TIME_WINDOW = 1.0; // seconds
@@ -80,7 +80,7 @@ public class SensorLimelight3A extends LinearOpMode {
         public double x;
         public double y;
         public double distance;
-        public double timestamp; // seconds since program start
+        public double timestamp;
 
         public LLData(double x, double y, double distance, double timestamp) {
             this.x = x;
@@ -144,7 +144,7 @@ public class SensorLimelight3A extends LinearOpMode {
                     double avgY = (n > 0) ? sumY / n : Double.NaN;
                     double avgDistance = (n > 0) ? sumDist / n : Double.NaN;
 
-                    RobotLog.d("Limelight Data: , Time %.2f, xValue %.2f, yValue %.2f, distance %.2f", currentTime, avgX, avgY, avgDistance);
+                    RobotLog.d("Limelight Data: Time %.2f, X %.2f, Y %.2f, Distance %.2f", currentTime, avgX, avgY, avgDistance);
 
                     telemetry.addData("tx", x);
                     telemetry.addData("ty", y);
@@ -154,7 +154,7 @@ public class SensorLimelight3A extends LinearOpMode {
                 }
             } else {
                 telemetry.addData("Limelight", "No valid data");
-                RobotLog.d("Limelight,Time%.2f,NaN,NaN,NaN", currentTime);
+                RobotLog.d("Limelight,Time %.2f", currentTime);
             }
             telemetry.update();
         }
