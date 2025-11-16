@@ -11,12 +11,16 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
+
 @TeleOp(name="peepeepoopoo", group="Linear OpMode")
 public class peepeepoopoo extends LinearOpMode {
     private final ElapsedTime runtime = new ElapsedTime();
     //TouchSensor test_magnetic;
     private Servo servoTest;
     private Limelight3A limelight;
+
+    TouchSensor test_magnetic;
+
 
 
     @Override
@@ -119,20 +123,16 @@ public class peepeepoopoo extends LinearOpMode {
             // Send calculated power to wheels. Again, K is the slowdown factor
 
 
-            if (angle > 900 || angle < -900){
-                K = 14;
-            } else{
-                K = 3;
-            }
-            roto.setPower(rotopow / K);
-            /*
+
+
+
             if (test_magnetic.isPressed()) {
                 K = 14;
             } else { // Otherwise, run the motor
                 K = 3;
             }
             roto.setPower(rotopow / K);
-            */
+
             if (gamepad1.right_stick_y >= 0.5){
                 servoTest.setPosition(servoTest.getPosition()-0.001);
             } else if (gamepad1.right_stick_y <= -0.5){
