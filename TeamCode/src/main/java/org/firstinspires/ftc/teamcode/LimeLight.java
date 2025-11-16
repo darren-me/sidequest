@@ -20,7 +20,6 @@ public class LimeLight {
     public double xOffset = 0;
     public double yOffset = 0;
 
-
     public LimeLight(HardwareMap hardwareMap) {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.pipelineSwitch(0); // Pipeline 0 is for AprilTag
