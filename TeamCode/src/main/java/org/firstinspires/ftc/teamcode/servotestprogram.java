@@ -28,7 +28,10 @@ public class servotestprogram extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            ballTracker.servoRotate(servo, servoInfo,120,0.5);
+            ballTracker.initServoAnalog(servo, servoInfo);
+            ballTracker.servoRotate(servo, servoInfo,300,0.7);
+            ballTracker.servoRotate(servo, servoInfo, -300,0.7);
+            ballTracker.servoRotate(servo,servoInfo,660,0.5);
 //            servo.setPower(0.5);
 //            while (opModeIsActive()) {
 //                double voltage = servoInfo.getVoltage();
