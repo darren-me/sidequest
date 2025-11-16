@@ -4,6 +4,12 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 
+/*
+    class containing BallColorDetection, takes parameters cycles and time
+    cycles = how many times the color is taken
+    time = break in between cycles in milliseconds
+    takes the average r, g, b of the sensor and calculates ball color
+ */
 public class BallColorDetection {
     private final NormalizedColorSensor cs;
     final double greenMin = 0.5;
