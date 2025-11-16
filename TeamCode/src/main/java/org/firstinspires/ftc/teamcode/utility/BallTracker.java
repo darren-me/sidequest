@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.utility;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.CRServo;
 
@@ -81,8 +82,26 @@ public class BallTracker extends util {
     }
 
     public void servoRotate(CRServo servo, AnalogInput ai, double angle, double speed) {
-        servo.setPower(Math.signum(angle)*speed); // Start servo movement
+        DcMotorSimple.Direction direction;
+        if (Math.signum(angle) == -1) {
+            direction = DcMotorSimple.Direction.FORWARD;
+        }  else {
+            direction = DcMotorSimple.Direction.REVERSE;
+        }
+        servo.setDirection(direction);
+        servo.setPower(speed); // Start servo movement
         double startVoltage = ai.getVoltage();
-        double targetVoltage = startVoltage+((angle%360)*3.3);
+        double targetVoltage =
+                ((startVoltage + ((angle % 360) * 3.3)) % 3.3
+        );
+        double currentVoltage = startVoltage;
+        tele.addData("Voltage:", currentVoltage);
+        tele.update();
+        while (!(targetVoltage-0.05<currentVoltage && currentVoltage<targetVoltage+0.05)) {
+            currentVoltage = ai.getVoltage();
+            tele.addData("Voltage:", currentVoltage);
+            tele.update();
+        }
+        servo.setPower(0);
     }
 }

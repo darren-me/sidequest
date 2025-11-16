@@ -7,18 +7,18 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.utility.BallTracker;
 
 @Autonomous(name="ServoTest",group="Test")
 public class servotestprogram extends LinearOpMode {
-    private CRServo servo;
-    private AnalogInput servoInfo;
-
     @Override
     public void runOpMode() throws InterruptedException {
-        servo = hardwareMap.get(CRServo.class, "selector");
+        BallTracker ballTracker = new BallTracker(hardwareMap, telemetry);
+
+        CRServo servo = hardwareMap.get(CRServo.class, "selector");
         servo.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        servoInfo = hardwareMap.get(AnalogInput.class,"selectorInfo");
+        AnalogInput servoInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
 
         telemetry.addLine("Initialized. Waiting for start...");
         telemetry.addLine(servoInfo.getConnectionInfo());
@@ -28,15 +28,16 @@ public class servotestprogram extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            servo.setPower(0.5);
-            while (opModeIsActive()) {
-                double voltage = servoInfo.getVoltage();
-                telemetry.addData("voltage:",voltage);
-                telemetry.update();
-                if (voltage<1.5 && voltage>1) {
-                    servo.setPower(0);
-                }
-            }
+            ballTracker.servoRotate(servo, servoInfo,120,0.5);
+//            servo.setPower(0.5);
+//            while (opModeIsActive()) {
+//                double voltage = servoInfo.getVoltage();
+//                telemetry.addData("voltage:",voltage);
+//                telemetry.update();
+//                if (voltage<1.5 && voltage>1) {
+//                    servo.setPower(0);
+//                }
+//            }
         }
     }
 }
