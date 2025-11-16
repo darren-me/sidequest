@@ -152,7 +152,6 @@ public class SensorLimelight3A extends LinearOpMode {
                     telemetry.addData("Average Y: ", avgY);
                     telemetry.addData("Distance", avgDistance);
                 }
-
             } else {
                 telemetry.addData("Limelight", "No valid data");
                 RobotLog.d("Limelight,Time %.2f", currentTime);
