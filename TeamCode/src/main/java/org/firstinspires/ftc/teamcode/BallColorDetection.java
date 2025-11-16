@@ -42,11 +42,11 @@ public class BallColorDetection {
         }
 
         if (avgG > avgR && avgG > avgB && avgG > greenMin) {
-            return 2; // g (because darren said so)
+            return 2; // green (because darren said so)
         } else if (avgB > avgG && avgR > purpleMin && avgB > purpleMin) {
-            return 1; // p
+            return 1; // purple
         } else {
-            return 0; // n
+            return 0; // NO
         }
     }
 }
