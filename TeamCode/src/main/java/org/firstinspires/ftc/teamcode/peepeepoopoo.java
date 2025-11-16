@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import org.firstinspires.ftc.teamcode.utility.PIDFController;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -21,13 +22,34 @@ public class peepeepoopoo extends LinearOpMode {
 
     TouchSensor test_magnetic;
 
+    // PIDFController No touchy if you don't know what you're doing!
+    private static final double act_RPM = 312.0;
+    private static final double TARGET_RPM = (act_RPM/312.0) * 5600.0 * (4.0/3.0); //(actual rpm)/312 * 5600 * 4/3 ;w; more data points.
+    private static final double CPR = 28.0;
+    private static final double MAX_RPM = 5600.0;     // No-load RPM.
+
+    // PID coefficients
+    public static double kP = 0.0005;
+    public static double kI = 0.0;
+    public static double kD = 0.00;
+
+    private PIDFController pidf;
+
+    private DcMotor motor;
+
+
 
 
     @Override
     public void runOpMode() {
+        motor = hardwareMap.get(DcMotor.class, "motorTest");
+        motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         // Initialize the hardware variables. Note that the strings used here must correspond
         // to the names assigned during the robot configuration step on the DS or RC devices.
         DcMotor roto = hardwareMap.get(DcMotor.class, "turretMotor");
+
         //test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
         servoTest = hardwareMap.get(Servo.class, "servoTest");
 
@@ -43,6 +65,19 @@ public class peepeepoopoo extends LinearOpMode {
         // Reverse the direction (flip FORWARD <-> REVERSE ) of any wheel that runs backward
         // Keep testing until ALL the wheels move the robot forward when you push the left
         // joystick forward.
+
+        //PIDFController!
+        PIDFController.PIDCoefficients coeff = new PIDFController.PIDCoefficients();
+        coeff.kP = kP;
+        coeff.kI = kI;
+        coeff.kD = kD;
+
+        double kV = 1.0 / MAX_RPM;   // feedforward model
+
+        pidf = new PIDFController(coeff, kV, 0, 0);  // kA=0, kStatic=0
+
+
+
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
@@ -60,12 +95,44 @@ public class peepeepoopoo extends LinearOpMode {
 
         // Wait for the game to start (driver presses START)
         waitForStart();
+
+        double prevPos = motor.getCurrentPosition();
+        double prevTime = getRuntime();
+        double prevRpm = 0;
+
         runtime.reset();
+
+
 
         double zeroed = roto.getCurrentPosition();
 
         // run until driver presses STOP
         while (opModeIsActive()) {
+
+            //More PIDF
+            double currPos = motor.getCurrentPosition();
+            double currTime = getRuntime();
+
+            double deltaPos = currPos - prevPos;
+            double deltaTime = currTime - prevTime;
+            if (deltaTime <= 0) deltaTime = 0.001;
+
+            // some goofy hack that sets up the average to stabilize more.
+            double revolutionsFly = deltaPos / CPR;
+            double rpm = (revolutionsFly / deltaTime) * 60.0;
+            if (prevRpm != 0){
+                rpm = (rpm + prevRpm )/2.0;
+            }
+            prevRpm = rpm;
+
+            pidf.targetVelocity = TARGET_RPM;
+            double output = pidf.update(System.nanoTime(), 0.0, rpm);
+
+            // Clamp output
+            output = Math.max(-1.0, Math.min(1.0, output));
+
+            motor.setPower(output);
+
 
             LLResult result = limelight.getLatestResult();
             if (result != null) {
@@ -80,7 +147,7 @@ public class peepeepoopoo extends LinearOpMode {
             double max;
 
             // Slowdown factor. Increase this number to scale down power sent to motor
-            double K = 3;
+            double K = 3.0;
 
             // POV Mode uses left joystick to go forward & strafe, and right joystick to rotate.
             // Pushing stick forward gives negative value
@@ -143,6 +210,12 @@ public class peepeepoopoo extends LinearOpMode {
             telemetry.addData("Status", "Run Time: " + runtime.toString());
             telemetry.addData("Position", "Currpos: " + curr);
             telemetry.update();
+
+            //Final PIDF i almost forgot.
+            prevPos = currPos;
+            prevTime = currTime;
+
         }
+        motor.setPower(0);
     }
 }
