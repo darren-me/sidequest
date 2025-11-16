@@ -4,9 +4,15 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 
+/*
+    class containing BallColorDetection, takes parameters cycles and time
+    cycles = how many times the color is taken
+    time = break in between cycles in milliseconds
+    takes the average r, g, b of the sensor and calculates ball color
+ */
 public class BallColorDetection {
     private final NormalizedColorSensor cs;
-    final double greenMin = 0.4;
+    final double greenMin = 0.5;
     final double purpleMin = 0.2;
 
     public BallColorDetection(HardwareMap hardwareMap) {
@@ -42,11 +48,11 @@ public class BallColorDetection {
         }
 
         if (avgG > avgR && avgG > avgB && avgG > greenMin) {
-            return 2; // g (because darren said so)
+            return 2; // green (because darren said so)
         } else if (avgB > avgG && avgR > purpleMin && avgB > purpleMin) {
-            return 1; // p
+            return 1; // purple
         } else {
-            return 0; // n
+            return 0; // NO
         }
     }
 }
