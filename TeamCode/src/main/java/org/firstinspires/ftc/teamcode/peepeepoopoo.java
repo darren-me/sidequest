@@ -200,6 +200,15 @@ public class peepeepoopoo extends LinearOpMode {
             }
             roto.setPower(rotopow / K);
 
+            assert result != null;
+            if (result.getTx() > 3){
+                roto.setPower(0.8/K);
+            } else if (result.getTx() < -3){
+                roto.setPower(-0.8/K);
+            } else {
+                roto.setPower(0.0);
+            }
+
             if (gamepad1.right_stick_y >= 0.5){
                 servoTest.setPosition(servoTest.getPosition()-0.001);
             } else if (gamepad1.right_stick_y <= -0.5){
