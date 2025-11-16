@@ -6,11 +6,11 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 @Autonomous(name="SquareTest", group="Test")
 public class AutoOdoTest extends LinearOpMode {
 
-    private BasicAutoFunctions auto;
+    private RobotFunctions auto;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        auto = new BasicAutoFunctions(hardwareMap, telemetry);
+        auto = new RobotFunctions(hardwareMap, telemetry);
 
         telemetry.addLine("Initialized. Waiting for start...");
         telemetry.update();

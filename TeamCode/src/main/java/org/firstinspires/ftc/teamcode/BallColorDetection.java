@@ -18,6 +18,7 @@ public class BallColorDetection {
         double avgG = 0;
         double avgB = 0;
 
+
         for (int i = 0; i < cycles; i++) {
             NormalizedRGBA colors = cs.getNormalizedColors();
             avgR += colors.red;
