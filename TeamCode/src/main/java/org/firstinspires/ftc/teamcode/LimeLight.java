@@ -4,6 +4,8 @@ import android.util.Log;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.RobotLog;
+
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
 
@@ -33,15 +35,16 @@ public class LimeLight {
             botpose = result.getBotpose();
             timeStamp = System.nanoTime() * 1e-9;
 
+
             // Convert from meters to inches and apply offsets
             xPosition = (botpose.getPosition().x * 100 / 2.54) + xOffset; // meters to inches
             yPosition = (botpose.getPosition().y * 100 / 2.54) + yOffset;
             heading = Math.toRadians(botpose.getOrientation().getYaw()); // degrees to radians
 
-            Log.v("LLCam-CC", "Pose3d X=" + botpose.getPosition().x
+            RobotLog.d("LLCam-CC", "Pose3d X=" + botpose.getPosition().x
                     + " Y=" + botpose.getPosition().y
                     + " YAW=" + botpose.getOrientation().getYaw());
-            Log.v("LLCam-CC", "Pose2D X=" + xPosition
+            RobotLog.d("LLCam-CC", "Pose2D X=" + xPosition
                     + " Y=" + yPosition + " H=" + heading);
         } else {
             // Set to invalid values when no result
