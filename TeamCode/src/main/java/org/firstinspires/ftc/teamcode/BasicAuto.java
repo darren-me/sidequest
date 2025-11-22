@@ -18,7 +18,6 @@ public class BasicAuto extends LinearOpMode{
     private DcMotor backRight;
 
     GoBildaPinpointDriver odo;
-    double oldTime = 0;
 
     public void initodometry() {
         // Set motor directions
