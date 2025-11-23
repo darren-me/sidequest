@@ -72,9 +72,16 @@ public class BasicMovement extends LinearOpMode {
             }
 
             // Calculate motor powers
-            double drive = -gamepad1.left_stick_y;
-            double strafe = gamepad1.left_stick_x;
-            double turn = gamepad1.right_stick_x;
+            // Read joystick values (what the driver wants)
+            double rawDrive  = -gamepad1.left_stick_y;   // forward / back on stick
+            double rawStrafe =  gamepad1.left_stick_x;   // left / right on stick
+            double turn      =  gamepad1.right_stick_x;  // rotation
+
+            // Rotate the movement so code's "front" matches robot's real front,
+            // then flip both axes so forward<->backward and left<->right
+            double drive  = -rawStrafe;
+            double strafe = -rawDrive;
+
 
             double frontLeftPower = drive + strafe + turn;
             double frontRightPower = drive - strafe - turn;
