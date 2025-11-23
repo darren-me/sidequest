@@ -1,5 +1,9 @@
 package org.firstinspires.ftc.teamcode;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 import org.firstinspires.ftc.teamcode.utility.PIDFController;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
@@ -17,6 +21,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 
 
 @TeleOp(name="peepeepoopoo", group="Linear OpMode")
@@ -24,6 +29,14 @@ public class peepeepoopoo extends LinearOpMode {
     private final ElapsedTime runtime = new ElapsedTime();
     //TouchSensor test_magnetic;
     private Servo servoTest;
+
+    private DcMotor frontLeft;
+    private DcMotor frontRight;
+    private DcMotor backLeft;
+    private DcMotor backRight;
+
+    GoBildaPinpointDriver odo;
+    double oldTime = 0;
 
 
     // --------------------------------LimeLight Implementation -----------------
@@ -146,7 +159,110 @@ public class peepeepoopoo extends LinearOpMode {
         double zeroed = roto.getCurrentPosition();
         double startTime = getRuntime();
         // run until driver presses STOP
+
+
+        frontLeft = hardwareMap.get(DcMotor.class, "fl");
+        frontRight = hardwareMap.get(DcMotor.class, "fr");
+        backLeft = hardwareMap.get(DcMotor.class, "bl");
+        backRight = hardwareMap.get(DcMotor.class, "br");
+
+        // Set motor directions
+        frontLeft.setDirection(DcMotor.Direction.FORWARD);
+        frontRight.setDirection(DcMotor.Direction.REVERSE);
+        backLeft.setDirection(DcMotor.Direction.FORWARD);
+        backRight.setDirection(DcMotor.Direction.REVERSE);
+
+        // Only run odometry if available
+        try {
+            odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
+            odo.setOffsets(-84.0, -168.0, DistanceUnit.MM);
+            odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+            odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+            odo.resetPosAndIMU();
+
+            telemetry.addData("Status", "Initialized");
+            telemetry.addData("X offset", odo.getXOffset(DistanceUnit.MM));
+            telemetry.addData("Y offset", odo.getYOffset(DistanceUnit.MM));
+            telemetry.addData("Device Version", odo.getDeviceVersion());
+            telemetry.addData("Heading Scalar", odo.getYawScalar());
+        } catch (Exception e) {
+            telemetry.addData("Odometry", "Not Found");
+        }
+
+
         while (opModeIsActive()) {
+            if (odo != null) {
+                odo.update();
+
+                if (gamepad1.a) {
+                    odo.resetPosAndIMU();
+                }
+
+                if (gamepad1.b) {
+                    odo.recalibrateIMU();
+                }
+            }
+
+            // Calculate motor powers
+            // Read joystick values (what the driver wants)
+            double rawDrive  = -gamepad1.left_stick_y;   // forward / back on stick
+            double rawStrafe =  gamepad1.left_stick_x;   // left / right on stick
+            double turn      =  gamepad1.right_stick_x;  // rotation
+
+            // Rotate the movement so code's "front" matches robot's real front,
+            // then flip both axes so forward<->backward and left<->right
+            double drive  = -rawStrafe;
+            double strafe = -rawDrive;
+
+
+            double frontLeftPower = drive + strafe + turn;
+            double frontRightPower = drive - strafe - turn;
+            double backLeftPower = drive - strafe + turn;
+            double backRightPower = drive + strafe - turn;
+
+            // Make sure the power doesn't exceed 1
+            double maxPower = Math.max(Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
+                    Math.max(Math.abs(backLeftPower), Math.abs(backRightPower)));
+
+            if (maxPower > 1.0) {
+                frontLeftPower /= maxPower;
+                frontRightPower /= maxPower;
+                backLeftPower /= maxPower;
+                backRightPower /= maxPower;
+            }
+
+            frontLeft.setPower(frontLeftPower);
+            frontRight.setPower(frontRightPower);
+            backLeft.setPower(backLeftPower);
+            backRight.setPower(backRightPower);
+
+            double newTime = getRuntime();
+            double loopTime = newTime - oldTime;
+            double frequency = 1 / loopTime;
+            oldTime = newTime;
+
+            // Display on driver hub
+            telemetry.addData("Drive", "%.2f", drive);
+            telemetry.addData("Strafe", "%.2f", strafe);
+            telemetry.addData("Turn", "%.2f", turn);
+            telemetry.addData("FL Power", "%.2f", frontLeftPower);
+            telemetry.addData("FR Power", "%.2f", frontRightPower);
+            telemetry.addData("BL Power", "%.2f", backLeftPower);
+            telemetry.addData("BR Power", "%.2f", backRightPower);
+
+            if (odo != null) {
+                Pose2D pos = odo.getPosition();
+                String data = String.format(Locale.US, "{X: %.1f, Y: %.1f, H: %.1f}", pos.getX(DistanceUnit.MM), pos.getY(DistanceUnit.MM), pos.getHeading(AngleUnit.DEGREES));
+                telemetry.addData("Position", data);
+
+                String velocity = String.format(Locale.US,"{XVel: %.1f, YVel: %.1f, HVel: %.1f}", odo.getVelX(DistanceUnit.MM), odo.getVelY(DistanceUnit.MM), odo.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES));
+                telemetry.addData("Velocity", velocity);
+
+                telemetry.addData("Status", odo.getDeviceStatus());
+                telemetry.addData("Pinpoint Frequency", odo.getFrequency());
+            }
+
+            telemetry.addData("Loop Frequency", "%.1f Hz", frequency);
 
             //More PIDF
             double currPos = motor.getCurrentPosition();
@@ -246,11 +362,11 @@ public class peepeepoopoo extends LinearOpMode {
 
             // POV Mode uses left joystick to go forward & strafe, and right joystick to rotate.
             // Pushing stick forward gives negative value
-            double lateral = gamepad1.left_stick_x;
+            double lateralRoto = gamepad1.right_stick_x;
 
             // Combine the joystick requests for each axis-motion to determine each wheel's power.
             // Set up a variable for each drive wheel to save the power level for telemetry.
-            double rotopow = lateral;
+            double rotopow = lateralRoto;
             double curr = roto.getCurrentPosition();
 
             double cpr = 383.6; // Get the CPR from motor type
@@ -295,7 +411,7 @@ public class peepeepoopoo extends LinearOpMode {
             }
             roto.setPower(rotopow / K);
 
-            /*
+
             assert result != null;
             if (result.getTx() > 3){
                 roto.setPower(0.8/K);
@@ -305,11 +421,11 @@ public class peepeepoopoo extends LinearOpMode {
                 roto.setPower(0.0);
             }
 
-             */
 
-            if (gamepad1.right_stick_y >= 0.5){
+
+            if (gamepad2.left_stick_y >= 0.5){
                 servoTest.setPosition(servoTest.getPosition()-0.001);
-            } else if (gamepad1.right_stick_y <= -0.5){
+            } else if (gamepad2.left_stick_y <= -0.5){
                 servoTest.setPosition(servoTest.getPosition()+0.001);
             }
 
