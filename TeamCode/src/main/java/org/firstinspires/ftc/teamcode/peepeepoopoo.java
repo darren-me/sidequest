@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import org.firstinspires.ftc.teamcode.utility.PIDFController;
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -9,8 +10,13 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 
 @TeleOp(name="peepeepoopoo", group="Linear OpMode")
@@ -18,7 +24,28 @@ public class peepeepoopoo extends LinearOpMode {
     private final ElapsedTime runtime = new ElapsedTime();
     //TouchSensor test_magnetic;
     private Servo servoTest;
+
+
+    // --------------------------------LimeLight Implementation -----------------
+
+    //private Limelight3A limelight;
     private Limelight3A limelight;
+    private LimeLight limeLight;
+    private final double TIME_WINDOW = 1.0; // seconds
+    private final List<SensorLimelight3A.LLData> window = new ArrayList<>();
+    private static class LLData {
+        public double x;
+        public double y;
+        public double distance;
+        public double timestamp;
+
+        public LLData(double x, double y, double distance, double timestamp) {
+            this.x = x;
+            this.y = y;
+            this.distance = distance;
+            this.timestamp = timestamp;
+        }
+    }
 
     TouchSensor test_magnetic;
 
@@ -82,16 +109,28 @@ public class peepeepoopoo extends LinearOpMode {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
+
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limeLight = new LimeLight(hardwareMap);
+
+        limelight.pipelineSwitch(0);
+        limelight.start();
+
+        telemetry.addData(">", "Robot Ready. Press Play.");
+
+        /*
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         telemetry.setMsTransmissionInterval(11);
 
         limelight.pipelineSwitch(0);
 
-        /*
-         * Starts polling for data.
-         */
+
+         Starts polling for data.
+
         limelight.start();
+
+         */
 
         // Wait for the game to start (driver presses START)
         waitForStart();
@@ -105,7 +144,7 @@ public class peepeepoopoo extends LinearOpMode {
 
 
         double zeroed = roto.getCurrentPosition();
-
+        double startTime = getRuntime();
         // run until driver presses STOP
         while (opModeIsActive()) {
 
@@ -134,7 +173,60 @@ public class peepeepoopoo extends LinearOpMode {
             motor.setPower(output);
 
 
+            // ---------------------------Limelight system implementation
+            double currentTime = getRuntime() - startTime;
+
             LLResult result = limelight.getLatestResult();
+
+            if (result != null && result.isValid()) {
+                List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
+
+                /*
+                When downloading the robot log data into a .txt file, you should search for fiducials
+                and then the terms with x (angle), y (angle), and distance (in inches) should appear
+
+                 */
+                for (LLResultTypes.FiducialResult fr : fiducials) {
+                    double x = fr.getTargetXDegrees();
+                    double y = fr.getTargetYDegrees();
+                    double distance = limeLight.getDistance(y);
+
+                    window.add(new SensorLimelight3A.LLData(x, y, distance, currentTime));
+
+                    Iterator<SensorLimelight3A.LLData> iter = window.iterator();
+                    while (iter.hasNext()) {
+                        SensorLimelight3A.LLData d = iter.next();
+                        if (currentTime - d.timestamp > TIME_WINDOW) {
+                            iter.remove();
+                        }
+                    }
+
+                    double sumX = 0, sumY = 0, sumDist = 0;
+                    for (SensorLimelight3A.LLData d : window) {
+                        sumX += d.x;
+                        sumY += d.y;
+                        sumDist += d.distance;
+                    }
+                    int n = window.size();
+                    double avgX = (n > 0) ? sumX / n : Double.NaN;
+                    double avgY = (n > 0) ? sumY / n : Double.NaN;
+                    double avgDistance = (n > 0) ? sumDist / n : Double.NaN;
+
+                    RobotLog.d("Limelight Data: Time %.2f, X %.2f, Y %.2f, Distance %.2f", currentTime, avgX, avgY, avgDistance);
+
+                    telemetry.addData("tx", x);
+                    telemetry.addData("ty", y);
+                    telemetry.addData("Average X: ", avgX);
+                    telemetry.addData("Average Y: ", avgY);
+                    telemetry.addData("Distance", avgDistance);
+                }
+            } else {
+                telemetry.addData("Limelight", "No valid data");
+                RobotLog.d("Limelight,Time %.2f", currentTime);
+            }
+            telemetry.update();
+
+
             if (result != null) {
                 if (result.isValid()) {
                     Pose3D botpose = result.getBotpose();
@@ -143,6 +235,9 @@ public class peepeepoopoo extends LinearOpMode {
                     telemetry.addData("Botpose", botpose.toString());
                 }
             }
+
+
+            // --------------------------LimeLight Done -----------------------
 
             double max;
 
@@ -200,6 +295,7 @@ public class peepeepoopoo extends LinearOpMode {
             }
             roto.setPower(rotopow / K);
 
+            /*
             assert result != null;
             if (result.getTx() > 3){
                 roto.setPower(0.8/K);
@@ -208,6 +304,8 @@ public class peepeepoopoo extends LinearOpMode {
             } else {
                 roto.setPower(0.0);
             }
+
+             */
 
             if (gamepad1.right_stick_y >= 0.5){
                 servoTest.setPosition(servoTest.getPosition()-0.001);
