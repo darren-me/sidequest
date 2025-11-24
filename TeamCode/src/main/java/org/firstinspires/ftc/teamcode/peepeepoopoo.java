@@ -10,6 +10,7 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
@@ -29,6 +30,7 @@ import java.util.Locale;
 
 @TeleOp(name="peepeepoopoo", group="Linear OpMode")
 public class peepeepoopoo extends LinearOpMode {
+    ElapsedTime delayTimer = new ElapsedTime();
     private final ElapsedTime runtime = new ElapsedTime();
     //TouchSensor test_magnetic;
     private Servo servoTest;
@@ -84,10 +86,15 @@ public class peepeepoopoo extends LinearOpMode {
 
     private PIDFController pidf;
 
+    private CRServo selector;
     private DcMotor motor;
 
-    private BallTracker bt;
+    //private BallTracker bt;
 
+
+    boolean aPressed = false;
+    boolean waiting = false;
+    double delaySeconds = 0.5;
 
 
     @Override
@@ -95,6 +102,7 @@ public class peepeepoopoo extends LinearOpMode {
         motor = hardwareMap.get(DcMotor.class, "motorTest");
         IN = hardwareMap.get(DcMotor.class, "in");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
+
         motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -104,8 +112,8 @@ public class peepeepoopoo extends LinearOpMode {
         DcMotor transfer = hardwareMap.get(DcMotor.class, "transfer");
         test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
         servoTest = hardwareMap.get(Servo.class, "servoTest");
-
-        bt = new BallTracker(hardwareMap,telemetry);
+        selector = hardwareMap.get(CRServo.class, "selector");
+        //bt = new BallTracker(hardwareMap,telemetry);
 
 
 
@@ -189,6 +197,7 @@ public class peepeepoopoo extends LinearOpMode {
         backRight.setDirection(DcMotor.Direction.REVERSE);
 
         // Only run odometry if available
+
         try {
             odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
             odo.setOffsets(-84.0, -168.0, DistanceUnit.MM);
@@ -206,7 +215,9 @@ public class peepeepoopoo extends LinearOpMode {
         }
 
 
+
         while (opModeIsActive()) {
+
             if (odo != null) {
                 odo.update();
 
@@ -218,6 +229,8 @@ public class peepeepoopoo extends LinearOpMode {
                     odo.recalibrateIMU();
                 }
             }
+
+
 
             // Calculate motor powers
             // Read joystick values (what the driver wants)
@@ -266,6 +279,7 @@ public class peepeepoopoo extends LinearOpMode {
             telemetry.addData("BL Power", "%.2f", backLeftPower);
             telemetry.addData("BR Power", "%.2f", backRightPower);
 
+            /*
             if (odo != null) {
                 Pose2D pos = odo.getPosition();
                 String data = String.format(Locale.US, "{X: %.1f, Y: %.1f, H: %.1f}", pos.getX(DistanceUnit.MM), pos.getY(DistanceUnit.MM), pos.getHeading(AngleUnit.DEGREES));
@@ -277,6 +291,8 @@ public class peepeepoopoo extends LinearOpMode {
                // telemetry.addData("Status", odo.getDeviceStatus());
                // telemetry.addData("Pinpoint Frequency", odo.getFrequency());
             }
+
+             */
 
            // telemetry.addData("Loop Frequency", "%.1f Hz", frequency);
 
@@ -438,6 +454,15 @@ public class peepeepoopoo extends LinearOpMode {
                 roto.setPower(0.0);
             }
 
+            if (result.getTy() > (-12.0)){
+                servoTest.setPosition(0.76);
+
+                //targetRPM = (312.0 - ((312.0)*(result.getTy()+(12.0))/13.0));
+            } else{
+                servoTest.setPosition((0.4));
+
+            }
+
 
 
             if (gamepad2.left_stick_y >= 0.5){
@@ -458,13 +483,38 @@ public class peepeepoopoo extends LinearOpMode {
 
 
 
+            if (gamepad2.aWasPressed() && !aPressed) {
+                // Step 1: start action
+                aPressed = true;
+                waiting = true;
+                delayTimer.reset();
 
+                // first motor command
+                transfer.setPower(-1);
+                selector.setPower(0);
+            }
+
+            if (waiting) {
+                if (delayTimer.seconds() >= delaySeconds) {
+                    // Step 2: after delay, run next motor command
+                    transfer.setPower(0);
+                    selector.setPower(0.4);
+                    waiting = false;   // reset for next button press
+                    aPressed = false;
+                }
+            }
+
+            //pray to rngesus
+            /*
             if (gamepad2.aWasPressed()){
                 transfer.setPower(0);
-                bt.turnRight();
+                selector.setPower(0.4);
+                //bt.turnRight();
                 transfer.setPower(-1);
 
             }
+
+             */
             if (gamepad2.yWasPressed()){
                 if (input == true){
                     IN.setPower(1);
