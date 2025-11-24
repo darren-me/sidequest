@@ -15,9 +15,12 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.RobotLog;
+import com.sun.tools.javac.tree.DCTree;
+import org.firstinspires.ftc.teamcode.utility.BallTracker;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
+import java.security.KeyStore;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -30,7 +33,10 @@ public class peepeepoopoo extends LinearOpMode {
     //TouchSensor test_magnetic;
     private Servo servoTest;
 
+    private Boolean input = true;
     private DcMotor transfer;
+
+    private DcMotor IN;
 
     private DcMotor frontLeft;
     private DcMotor frontRight;
@@ -48,6 +54,7 @@ public class peepeepoopoo extends LinearOpMode {
     private LimeLight limeLight;
     private final double TIME_WINDOW = 1.0; // seconds
     private final List<SensorLimelight3A.LLData> window = new ArrayList<>();
+
     private static class LLData {
         public double x;
         public double y;
@@ -79,12 +86,15 @@ public class peepeepoopoo extends LinearOpMode {
 
     private DcMotor motor;
 
+    private BallTracker bt;
 
 
 
     @Override
     public void runOpMode() {
         motor = hardwareMap.get(DcMotor.class, "motorTest");
+        IN = hardwareMap.get(DcMotor.class, "in");
+        transfer = hardwareMap.get(DcMotor.class, "transfer");
         motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -94,6 +104,10 @@ public class peepeepoopoo extends LinearOpMode {
         DcMotor transfer = hardwareMap.get(DcMotor.class, "transfer");
         test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
         servoTest = hardwareMap.get(Servo.class, "servoTest");
+
+        bt = new BallTracker(hardwareMap,telemetry);
+
+
 
         // ####################################################################################
         // !!!            IMPORTANT Drive Information. Test your motor directions.          !!!
@@ -255,16 +269,16 @@ public class peepeepoopoo extends LinearOpMode {
             if (odo != null) {
                 Pose2D pos = odo.getPosition();
                 String data = String.format(Locale.US, "{X: %.1f, Y: %.1f, H: %.1f}", pos.getX(DistanceUnit.MM), pos.getY(DistanceUnit.MM), pos.getHeading(AngleUnit.DEGREES));
-                telemetry.addData("Position", data);
+              //  telemetry.addData("Position", data);
 
                 String velocity = String.format(Locale.US,"{XVel: %.1f, YVel: %.1f, HVel: %.1f}", odo.getVelX(DistanceUnit.MM), odo.getVelY(DistanceUnit.MM), odo.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES));
-                telemetry.addData("Velocity", velocity);
+              //  telemetry.addData("Velocity", velocity);
 
-                telemetry.addData("Status", odo.getDeviceStatus());
-                telemetry.addData("Pinpoint Frequency", odo.getFrequency());
+               // telemetry.addData("Status", odo.getDeviceStatus());
+               // telemetry.addData("Pinpoint Frequency", odo.getFrequency());
             }
 
-            telemetry.addData("Loop Frequency", "%.1f Hz", frequency);
+           // telemetry.addData("Loop Frequency", "%.1f Hz", frequency);
 
             //More PIDF
             double currPos = motor.getCurrentPosition();
@@ -295,15 +309,15 @@ public class peepeepoopoo extends LinearOpMode {
             double currentTime = getRuntime() - startTime;
 
             LLResult result = limelight.getLatestResult();
-
+            /*
             if (result != null && result.isValid()) {
                 List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
 
-                /*
+
                 When downloading the robot log data into a .txt file, you should search for fiducials
                 and then the terms with x (angle), y (angle), and distance (in inches) should appear
 
-                 */
+
                 for (LLResultTypes.FiducialResult fr : fiducials) {
                     double x = fr.getTargetXDegrees();
                     double y = fr.getTargetYDegrees();
@@ -332,25 +346,24 @@ public class peepeepoopoo extends LinearOpMode {
 
                     RobotLog.d("Limelight Data: Time %.2f, X %.2f, Y %.2f, Distance %.2f", currentTime, avgX, avgY, avgDistance);
 
-                    telemetry.addData("tx", x);
-                    telemetry.addData("ty", y);
-                    telemetry.addData("Average X: ", avgX);
-                    telemetry.addData("Average Y: ", avgY);
-                    telemetry.addData("Distance", avgDistance);
+                    //telemetry.addData("tx", x);
+                   // telemetry.addData("ty", y);
+                    //telemetry.addData("Average X: ", avgX);
+                    //telemetry.addData("Average Y: ", avgY);
+                    //telemetry.addData("Distance", avgDistance);
                 }
             } else {
-                telemetry.addData("Limelight", "No valid data");
+                //telemetry.addData("Limelight", "No valid data");
                 RobotLog.d("Limelight,Time %.2f", currentTime);
             }
-            telemetry.update();
-
+            */
 
             if (result != null) {
                 if (result.isValid()) {
                     Pose3D botpose = result.getBotpose();
-                    telemetry.addData("tx", result.getTx());
-                    telemetry.addData("ty", result.getTy());
-                    telemetry.addData("Botpose", botpose.toString());
+                    //telemetry.addData("tx", result.getTx());
+                    //telemetry.addData("ty", result.getTy());
+                    //telemetry.addData("Botpose", botpose.toString());
                 }
             }
 
@@ -364,7 +377,7 @@ public class peepeepoopoo extends LinearOpMode {
 
             // POV Mode uses left joystick to go forward & strafe, and right joystick to rotate.
             // Pushing stick forward gives negative value
-            double lateralRoto = gamepad1.right_stick_x;
+            double lateralRoto = gamepad2.right_stick_x;
 
             // Combine the joystick requests for each axis-motion to determine each wheel's power.
             // Set up a variable for each drive wheel to save the power level for telemetry.
@@ -378,9 +391,9 @@ public class peepeepoopoo extends LinearOpMode {
             double angle = revolutions * 360;
 
 // Example: Display the position on the driver station
-            telemetry.addData("Position (ticks)", curr);
-            telemetry.addData("Position (rev)", revolutions);
-            telemetry.addData("Position (degrees)", angle);
+           // telemetry.addData("Position (ticks)", curr);
+            //telemetry.addData("Position (rev)", revolutions);
+            //telemetry.addData("Position (degrees)", angle);
 
             // Normalize the values so no wheel power exceeds 100%.
             // This ensures that the robot maintains the desired motion
@@ -407,7 +420,8 @@ public class peepeepoopoo extends LinearOpMode {
 
 
             if (test_magnetic.isPressed()) {
-                K = 14;
+                telemetry.addData("True", "true!");
+                K = 20;
             } else { // Otherwise, run the motor
                 K = 3;
             }
@@ -415,25 +429,27 @@ public class peepeepoopoo extends LinearOpMode {
 
 
             assert result != null;
-            if (result.getTx() > 3){
-                roto.setPower(0.8/K);
-            } else if (result.getTx() < -3){
-                roto.setPower(-0.8/K);
-            } else {
+            if (result.getTx() > 4.5){
+                roto.setPower(-0.70/K);
+            } else if (result.getTx() < -4.5){
+                roto.setPower(0.70/K);
+            }
+            else {
                 roto.setPower(0.0);
             }
 
 
 
             if (gamepad2.left_stick_y >= 0.5){
+                telemetry.addData("Testing", "REAL");
                 servoTest.setPosition(servoTest.getPosition()-0.001);
             } else if (gamepad2.left_stick_y <= -0.5){
                 servoTest.setPosition(servoTest.getPosition()+0.001);
             }
 
             // Show status and motor power in the logging section
-            telemetry.addData("Status", "Run Time: " + runtime.toString());
-            telemetry.addData("Position", "Currpos: " + curr);
+            //telemetry.addData("Status", "Run Time: " + runtime.toString());
+            //telemetry.addData("Position", "Currpos: " + curr);
             telemetry.update();
 
             //Final PIDF i almost forgot.
@@ -441,9 +457,24 @@ public class peepeepoopoo extends LinearOpMode {
             prevTime = currTime;
 
 
+
+
             if (gamepad2.aWasPressed()){
-                transfer.setPower(1);
+                transfer.setPower(0);
+                bt.turnRight();
+                transfer.setPower(-1);
+
             }
+            if (gamepad2.yWasPressed()){
+                if (input == true){
+                    IN.setPower(1);
+                    input = false;
+                } else if (input == false) {
+                    IN.setPower((-1));
+                    input = true;
+                }
+            }
+
         }
         motor.setPower(0);
     }
