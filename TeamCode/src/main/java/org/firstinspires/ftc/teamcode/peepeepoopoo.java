@@ -30,6 +30,8 @@ public class peepeepoopoo extends LinearOpMode {
     //TouchSensor test_magnetic;
     private Servo servoTest;
 
+    private DcMotor transfer;
+
     private DcMotor frontLeft;
     private DcMotor frontRight;
     private DcMotor backLeft;
@@ -89,8 +91,8 @@ public class peepeepoopoo extends LinearOpMode {
         // Initialize the hardware variables. Note that the strings used here must correspond
         // to the names assigned during the robot configuration step on the DS or RC devices.
         DcMotor roto = hardwareMap.get(DcMotor.class, "turretMotor");
-
-        //test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
+        DcMotor transfer = hardwareMap.get(DcMotor.class, "transfer");
+        test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
         servoTest = hardwareMap.get(Servo.class, "servoTest");
 
         // ####################################################################################
@@ -438,6 +440,10 @@ public class peepeepoopoo extends LinearOpMode {
             prevPos = currPos;
             prevTime = currTime;
 
+
+            if (gamepad2.aWasPressed()){
+                transfer.setPower(1);
+            }
         }
         motor.setPower(0);
     }
