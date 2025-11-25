@@ -444,17 +444,7 @@ public class peepeepoopoo extends LinearOpMode {
             roto.setPower(rotopow / K);
 
 
-            if (result == null){
-                servoTest.setPosition(0.0);
-            } else{
-                if (result.getTy() > (-20.0)){
-                    servoTest.setPosition(0.73);
 
-                    //targetRPM = (312.0 - ((312.0)*(result.getTy()+(12.0))/13.0));
-                } else{
-                    servoTest.setPosition((0.4));
-                }
-            }
 
             assert result != null;
             if (result.getTx() > 6){
@@ -466,6 +456,13 @@ public class peepeepoopoo extends LinearOpMode {
                 roto.setPower(0.0);
             }
 
+            if (result.getTy() > (-15.5)){
+                servoTest.setPosition(0.73);
+
+                //targetRPM = (312.0 - ((312.0)*(result.getTy()+(12.0))/13.0));
+            } else{
+                servoTest.setPosition((0.4));
+            }
 
 
 
