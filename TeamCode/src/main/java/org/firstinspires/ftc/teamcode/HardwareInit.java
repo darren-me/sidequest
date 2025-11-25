@@ -7,13 +7,16 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class HardwareInit {
     // hardware initialization
     public final DcMotor fl, fr, bl, br;
-    //public final DcMotor intakeMotor;
+    public final DcMotor intakeMotor;
+    public final DcMotor roto;
+    public final Servo servoTest;
     public final CRServo selector;
     public final AnalogInput selectorInfo;
     public final IMU imu;
@@ -43,7 +46,11 @@ public class HardwareInit {
         selector = hardwareMap.get(CRServo.class, "selector");
         selector.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        //intakeMotor = hardwareMap.get(DcMotor.class, "intake"); // map name
+        servoTest = hardwareMap.get(Servo.class, "servoTest");
+
+        roto = hardwareMap.get(DcMotor.class, "turretMotor");
+
+        intakeMotor = hardwareMap.get(DcMotor.class, "intake"); // map name
 
         // imu
         imu = hardwareMap.get(IMU.class, "imu");
