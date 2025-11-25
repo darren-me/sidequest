@@ -377,8 +377,8 @@ public class peepeepoopoo extends LinearOpMode {
             if (result != null) {
                 if (result.isValid()) {
                     Pose3D botpose = result.getBotpose();
-                    //telemetry.addData("tx", result.getTx());
-                    //telemetry.addData("ty", result.getTy());
+                    telemetry.addData("tx", result.getTx());
+                    telemetry.addData("ty", result.getTy());
                     //telemetry.addData("Botpose", botpose.toString());
                 }
             }
@@ -444,24 +444,29 @@ public class peepeepoopoo extends LinearOpMode {
             roto.setPower(rotopow / K);
 
 
+            if (result == null){
+                servoTest.setPosition(0.0);
+            } else{
+                if (result.getTy() > (-20.0)){
+                    servoTest.setPosition(0.73);
+
+                    //targetRPM = (312.0 - ((312.0)*(result.getTy()+(12.0))/13.0));
+                } else{
+                    servoTest.setPosition((0.4));
+                }
+            }
+
             assert result != null;
-            if (result.getTx() > 4.5){
+            if (result.getTx() > 6){
                 roto.setPower(-0.70/K);
-            } else if (result.getTx() < -4.5){
+            } else if (result.getTx() < -6){
                 roto.setPower(0.70/K);
             }
             else {
                 roto.setPower(0.0);
             }
 
-            if (result.getTy() > (-12.0)){
-                servoTest.setPosition(0.76);
 
-                //targetRPM = (312.0 - ((312.0)*(result.getTy()+(12.0))/13.0));
-            } else{
-                servoTest.setPosition((0.4));
-
-            }
 
 
 
@@ -483,6 +488,7 @@ public class peepeepoopoo extends LinearOpMode {
 
 
 
+
             if (gamepad2.aWasPressed() && !aPressed) {
                 // Step 1: start action
                 aPressed = true;
@@ -490,15 +496,39 @@ public class peepeepoopoo extends LinearOpMode {
                 delayTimer.reset();
 
                 // first motor command
-                transfer.setPower(-1);
-                selector.setPower(0);
+                //transfer.setPower(-1);
+                selector.setPower(0.145);
+
+
             }
 
             if (waiting) {
                 if (delayTimer.seconds() >= delaySeconds) {
                     // Step 2: after delay, run next motor command
                     transfer.setPower(0);
-                    selector.setPower(0.4);
+                    selector.setPower(0);
+                    waiting = false;   // reset for next button press
+                    aPressed = false;
+                }
+            }
+            if (gamepad2.xWasPressed() && !aPressed) {
+                // Step 1: start action
+                aPressed = true;
+                waiting = true;
+                delayTimer.reset();
+
+                // first motor command
+                transfer.setPower(-1);
+                selector.setPower(0.145);
+
+
+            }
+
+            if (waiting) {
+                if (delayTimer.seconds() >= delaySeconds) {
+                    // Step 2: after delay, run next motor command
+                    transfer.setPower(0);
+                    selector.setPower(0);
                     waiting = false;   // reset for next button press
                     aPressed = false;
                 }
