@@ -21,11 +21,8 @@ public class HardwareInit {
     public final AnalogInput selectorInfo;
     public final IMU imu;
     public final GoBildaPinpointDriver odo;
-    public final Telemetry tele;
 
-    public HardwareInit(HardwareMap hardwareMap, Telemetry telemetry) {
-        tele = telemetry;
-
+    public HardwareInit(HardwareMap hardwareMap) {
         // motor mapping
         fl = hardwareMap.get(DcMotor.class, "fl");
         fr = hardwareMap.get(DcMotor.class, "fr");
@@ -59,35 +56,16 @@ public class HardwareInit {
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
         RevHubOrientationOnRobot orientationOnRobot = new RevHubOrientationOnRobot(logoDirection, usbDirection);
 
-
-        tele.addLine("pass1");
-        tele.update();
-
         IMU.Parameters parameters = new IMU.Parameters(orientationOnRobot);
-
-        tele.addLine("pass2");
-        tele.update();
 
         imu.initialize(parameters);
         imu.resetYaw();
-
-        tele.addLine("pass3");
-        tele.update();
 
         // odometry
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
         odo.resetPosAndIMU();
 
-        tele.addLine("pass4");
-        tele.update();
-
         // analog
         selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
-
-        tele.addLine("pass5");
-        tele.update();
-
-        tele.addLine("pass6");
-        tele.update();
     }
 }

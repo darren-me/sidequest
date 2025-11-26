@@ -53,6 +53,10 @@ public class FullTele extends LinearOpMode {
         backLeft.setDirection(DcMotor.Direction.FORWARD);
         backRight.setDirection(DcMotor.Direction.REVERSE);
 
+        HardwareInit hardware = new HardwareInit(hardwareMap); // hardware init class init
+
+        telemetry.addLine(hardware.br.getDeviceName()); // sample use
+
         // ODOMETRY
         try {
             odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
