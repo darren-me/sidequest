@@ -9,11 +9,12 @@ import com.qualcomm.robotcore.hardware.NormalizedRGBA;
     cycles = how many times the color is taken
     time = break in between cycles in milliseconds
     takes the average r, g, b of the sensor and calculates ball color`
+    (might need to change later based on testing)
  */
 public class BallColorDetection {
     private final NormalizedColorSensor cs;
-    final double greenMin = 0.5;
-    final double purpleMin = 0.2;
+    final double greenMin = 0.45; // change as needed NOOOOOOOOOOOOO
+    final double purpleMin = 0.25;
 
     public BallColorDetection(HardwareMap hardwareMap) {
         cs = hardwareMap.get(NormalizedColorSensor.class, "test_color");
