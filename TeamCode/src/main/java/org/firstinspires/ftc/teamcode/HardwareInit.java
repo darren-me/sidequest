@@ -11,6 +11,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+// General use hardware items, for ease of access.
+
 public class HardwareInit {
     // hardware initialization
     public final DcMotor fl, fr, bl, br;
@@ -33,8 +35,8 @@ public class HardwareInit {
         br = hardwareMap.get(DcMotor.class, "br");
 
         fl.setDirection(DcMotor.Direction.REVERSE);
-        bl.setDirection(DcMotor.Direction.REVERSE);
-        fr.setDirection(DcMotor.Direction.FORWARD);
+        bl.setDirection(DcMotor.Direction.FORWARD);
+        fr.setDirection(DcMotor.Direction.REVERSE);
         br.setDirection(DcMotor.Direction.FORWARD);
 
         fl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -59,35 +61,16 @@ public class HardwareInit {
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
         RevHubOrientationOnRobot orientationOnRobot = new RevHubOrientationOnRobot(logoDirection, usbDirection);
 
-
-        tele.addLine("pass1");
-        tele.update();
-
         IMU.Parameters parameters = new IMU.Parameters(orientationOnRobot);
-
-        tele.addLine("pass2");
-        tele.update();
 
         imu.initialize(parameters);
         imu.resetYaw();
-
-        tele.addLine("pass3");
-        tele.update();
 
         // odometry
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
         odo.resetPosAndIMU();
 
-        tele.addLine("pass4");
-        tele.update();
-
         // analog
         selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
-
-        tele.addLine("pass5");
-        tele.update();
-
-        tele.addLine("pass6");
-        tele.update();
     }
 }
