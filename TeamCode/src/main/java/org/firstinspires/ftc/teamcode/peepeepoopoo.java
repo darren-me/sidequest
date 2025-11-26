@@ -1,31 +1,121 @@
 package org.firstinspires.ftc.teamcode;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
+import org.firstinspires.ftc.teamcode.utility.PIDFController;
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.RobotLog;
+import com.sun.tools.javac.tree.DCTree;
+import org.firstinspires.ftc.teamcode.utility.BallTracker;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
+import java.security.KeyStore;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+
+
 @TeleOp(name="peepeepoopoo", group="Linear OpMode")
 public class peepeepoopoo extends LinearOpMode {
+    ElapsedTime delayTimer = new ElapsedTime();
     private final ElapsedTime runtime = new ElapsedTime();
     //TouchSensor test_magnetic;
     private Servo servoTest;
+
+    private Boolean input = true;
+    private DcMotor transfer;
+
+    private DcMotor IN;
+
+    private DcMotor frontLeft;
+    private DcMotor frontRight;
+    private DcMotor backLeft;
+    private DcMotor backRight;
+
+    GoBildaPinpointDriver odo;
+    double oldTime = 0;
+
+
+    // --------------------------------LimeLight Implementation -----------------
+
+    //private Limelight3A limelight;
     private Limelight3A limelight;
+    private LimeLight limeLight;
+    private final double TIME_WINDOW = 1.0; // seconds
+    private final List<SensorLimelight3A.LLData> window = new ArrayList<>();
+
+    private static class LLData {
+        public double x;
+        public double y;
+        public double distance;
+        public double timestamp;
+
+        public LLData(double x, double y, double distance, double timestamp) {
+            this.x = x;
+            this.y = y;
+            this.distance = distance;
+            this.timestamp = timestamp;
+        }
+    }
+
+    TouchSensor test_magnetic;
+
+    // PIDFController No touchy if you don't know what you're doing!
+    private static final double act_RPM = 312.0;
+    private static final double TARGET_RPM = (act_RPM/312.0) * 5600.0 * (4.0/3.0); //(actual rpm)/312 * 5600 * 4/3 ;w; more data points.
+    private static final double CPR = 28.0;
+    private static final double MAX_RPM = 5600.0;     // No-load RPM.
+
+    // PID coefficients
+    public static double kP = 0.0005;
+    public static double kI = 0.0;
+    public static double kD = 0.00;
+
+    private PIDFController pidf;
+
+    private CRServo selector;
+    private DcMotor motor;
+
+    //private BallTracker bt;
+
+
+    boolean aPressed = false;
+    boolean waiting = false;
+    double delaySeconds = 0.5;
 
 
     @Override
     public void runOpMode() {
+        motor = hardwareMap.get(DcMotor.class, "motorTest");
+        IN = hardwareMap.get(DcMotor.class, "in");
+        transfer = hardwareMap.get(DcMotor.class, "transfer");
+
+        motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         // Initialize the hardware variables. Note that the strings used here must correspond
         // to the names assigned during the robot configuration step on the DS or RC devices.
         DcMotor roto = hardwareMap.get(DcMotor.class, "turretMotor");
-        //test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
+        DcMotor transfer = hardwareMap.get(DcMotor.class, "transfer");
+        test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
         servoTest = hardwareMap.get(Servo.class, "servoTest");
+        selector = hardwareMap.get(CRServo.class, "selector");
+        //bt = new BallTracker(hardwareMap,telemetry);
+
+
 
         // ####################################################################################
         // !!!            IMPORTANT Drive Information. Test your motor directions.          !!!
@@ -40,51 +130,274 @@ public class peepeepoopoo extends LinearOpMode {
         // Keep testing until ALL the wheels move the robot forward when you push the left
         // joystick forward.
 
+        //PIDFController!
+        PIDFController.PIDCoefficients coeff = new PIDFController.PIDCoefficients();
+        coeff.kP = kP;
+        coeff.kI = kI;
+        coeff.kD = kD;
+
+        double kV = 1.0 / MAX_RPM;   // feedforward model
+
+        pidf = new PIDFController(coeff, kV, 0, 0);  // kA=0, kStatic=0
+
+
+
+
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
+
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limeLight = new LimeLight(hardwareMap);
+
+        limelight.pipelineSwitch(0);
+        limelight.start();
+
+        telemetry.addData(">", "Robot Ready. Press Play.");
+
+        /*
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         telemetry.setMsTransmissionInterval(11);
 
         limelight.pipelineSwitch(0);
 
-        /*
-         * Starts polling for data.
-         */
+
+         Starts polling for data.
+
         limelight.start();
+
+         */
 
         // Wait for the game to start (driver presses START)
         waitForStart();
+
+        double prevPos = motor.getCurrentPosition();
+        double prevTime = getRuntime();
+        double prevRpm = 0;
+
         runtime.reset();
 
-        double zeroed = roto.getCurrentPosition();
 
+
+        double zeroed = roto.getCurrentPosition();
+        double startTime = getRuntime();
         // run until driver presses STOP
+
+
+        frontLeft = hardwareMap.get(DcMotor.class, "fl");
+        frontRight = hardwareMap.get(DcMotor.class, "fr");
+        backLeft = hardwareMap.get(DcMotor.class, "bl");
+        backRight = hardwareMap.get(DcMotor.class, "br");
+
+        // Set motor directions
+        frontLeft.setDirection(DcMotor.Direction.FORWARD);
+        frontRight.setDirection(DcMotor.Direction.REVERSE);
+        backLeft.setDirection(DcMotor.Direction.FORWARD);
+        backRight.setDirection(DcMotor.Direction.REVERSE);
+
+        // Only run odometry if available
+
+        try {
+            odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
+            odo.setOffsets(-84.0, -168.0, DistanceUnit.MM);
+            odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+            odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+            odo.resetPosAndIMU();
+
+            telemetry.addData("Status", "Initialized");
+            telemetry.addData("X offset", odo.getXOffset(DistanceUnit.MM));
+            telemetry.addData("Y offset", odo.getYOffset(DistanceUnit.MM));
+            telemetry.addData("Device Version", odo.getDeviceVersion());
+            telemetry.addData("Heading Scalar", odo.getYawScalar());
+        } catch (Exception e) {
+            telemetry.addData("Odometry", "Not Found");
+        }
+
+
+
         while (opModeIsActive()) {
 
+            if (odo != null) {
+                odo.update();
+
+                if (gamepad1.a) {
+                    odo.resetPosAndIMU();
+                }
+
+                if (gamepad1.b) {
+                    odo.recalibrateIMU();
+                }
+            }
+
+
+
+            // Calculate motor powers
+            // Read joystick values (what the driver wants)
+            double rawDrive  = -gamepad1.left_stick_y;   // forward / back on stick
+            double rawStrafe =  gamepad1.left_stick_x;   // left / right on stick
+            double turn      =  gamepad1.right_stick_x;  // rotation
+
+            // Rotate the movement so code's "front" matches robot's real front,
+            // then flip both axes so forward<->backward and left<->right
+            double drive  = -rawStrafe;
+            double strafe = -rawDrive;
+
+
+            double frontLeftPower = drive + strafe + turn;
+            double frontRightPower = drive - strafe - turn;
+            double backLeftPower = drive - strafe + turn;
+            double backRightPower = drive + strafe - turn;
+
+            // Make sure the power doesn't exceed 1
+            double maxPower = Math.max(Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
+                    Math.max(Math.abs(backLeftPower), Math.abs(backRightPower)));
+
+            if (maxPower > 1.0) {
+                frontLeftPower /= maxPower;
+                frontRightPower /= maxPower;
+                backLeftPower /= maxPower;
+                backRightPower /= maxPower;
+            }
+
+            frontLeft.setPower(frontLeftPower);
+            frontRight.setPower(frontRightPower);
+            backLeft.setPower(backLeftPower);
+            backRight.setPower(backRightPower);
+
+            double newTime = getRuntime();
+            double loopTime = newTime - oldTime;
+            double frequency = 1 / loopTime;
+            oldTime = newTime;
+
+            // Display on driver hub
+            telemetry.addData("Drive", "%.2f", drive);
+            telemetry.addData("Strafe", "%.2f", strafe);
+            telemetry.addData("Turn", "%.2f", turn);
+            telemetry.addData("FL Power", "%.2f", frontLeftPower);
+            telemetry.addData("FR Power", "%.2f", frontRightPower);
+            telemetry.addData("BL Power", "%.2f", backLeftPower);
+            telemetry.addData("BR Power", "%.2f", backRightPower);
+
+            /*
+            if (odo != null) {
+                Pose2D pos = odo.getPosition();
+                String data = String.format(Locale.US, "{X: %.1f, Y: %.1f, H: %.1f}", pos.getX(DistanceUnit.MM), pos.getY(DistanceUnit.MM), pos.getHeading(AngleUnit.DEGREES));
+              //  telemetry.addData("Position", data);
+
+                String velocity = String.format(Locale.US,"{XVel: %.1f, YVel: %.1f, HVel: %.1f}", odo.getVelX(DistanceUnit.MM), odo.getVelY(DistanceUnit.MM), odo.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES));
+              //  telemetry.addData("Velocity", velocity);
+
+               // telemetry.addData("Status", odo.getDeviceStatus());
+               // telemetry.addData("Pinpoint Frequency", odo.getFrequency());
+            }
+
+             */
+
+           // telemetry.addData("Loop Frequency", "%.1f Hz", frequency);
+
+            //More PIDF
+            double currPos = motor.getCurrentPosition();
+            double currTime = getRuntime();
+
+            double deltaPos = currPos - prevPos;
+            double deltaTime = currTime - prevTime;
+            if (deltaTime <= 0) deltaTime = 0.001;
+
+            // some goofy hack that sets up the average to stabilize more.
+            double revolutionsFly = deltaPos / CPR;
+            double rpm = (revolutionsFly / deltaTime) * 60.0;
+            if (prevRpm != 0){
+                rpm = (rpm + prevRpm )/2.0;
+            }
+            prevRpm = rpm;
+
+            pidf.targetVelocity = TARGET_RPM;
+            double output = pidf.update(System.nanoTime(), 0.0, rpm);
+
+            // Clamp output
+            output = Math.max(-1.0, Math.min(1.0, output));
+
+            motor.setPower(output);
+
+
+            // ---------------------------Limelight system implementation
+            double currentTime = getRuntime() - startTime;
+
             LLResult result = limelight.getLatestResult();
+            /*
+            if (result != null && result.isValid()) {
+                List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
+
+
+                When downloading the robot log data into a .txt file, you should search for fiducials
+                and then the terms with x (angle), y (angle), and distance (in inches) should appear
+
+
+                for (LLResultTypes.FiducialResult fr : fiducials) {
+                    double x = fr.getTargetXDegrees();
+                    double y = fr.getTargetYDegrees();
+                    double distance = limeLight.getDistance(y);
+
+                    window.add(new SensorLimelight3A.LLData(x, y, distance, currentTime));
+
+                    Iterator<SensorLimelight3A.LLData> iter = window.iterator();
+                    while (iter.hasNext()) {
+                        SensorLimelight3A.LLData d = iter.next();
+                        if (currentTime - d.timestamp > TIME_WINDOW) {
+                            iter.remove();
+                        }
+                    }
+
+                    double sumX = 0, sumY = 0, sumDist = 0;
+                    for (SensorLimelight3A.LLData d : window) {
+                        sumX += d.x;
+                        sumY += d.y;
+                        sumDist += d.distance;
+                    }
+                    int n = window.size();
+                    double avgX = (n > 0) ? sumX / n : Double.NaN;
+                    double avgY = (n > 0) ? sumY / n : Double.NaN;
+                    double avgDistance = (n > 0) ? sumDist / n : Double.NaN;
+
+                    RobotLog.d("Limelight Data: Time %.2f, X %.2f, Y %.2f, Distance %.2f", currentTime, avgX, avgY, avgDistance);
+
+                    //telemetry.addData("tx", x);
+                   // telemetry.addData("ty", y);
+                    //telemetry.addData("Average X: ", avgX);
+                    //telemetry.addData("Average Y: ", avgY);
+                    //telemetry.addData("Distance", avgDistance);
+                }
+            } else {
+                //telemetry.addData("Limelight", "No valid data");
+                RobotLog.d("Limelight,Time %.2f", currentTime);
+            }
+            */
+
             if (result != null) {
                 if (result.isValid()) {
                     Pose3D botpose = result.getBotpose();
                     telemetry.addData("tx", result.getTx());
                     telemetry.addData("ty", result.getTy());
-                    telemetry.addData("Botpose", botpose.toString());
+                    //telemetry.addData("Botpose", botpose.toString());
                 }
             }
+
+
+            // --------------------------LimeLight Done -----------------------
 
             double max;
 
             // Slowdown factor. Increase this number to scale down power sent to motor
-            double K = 3;
+            double K = 3.0;
 
             // POV Mode uses left joystick to go forward & strafe, and right joystick to rotate.
             // Pushing stick forward gives negative value
-            double lateral = gamepad1.left_stick_x;
+            double lateralRoto = gamepad2.right_stick_x;
 
             // Combine the joystick requests for each axis-motion to determine each wheel's power.
             // Set up a variable for each drive wheel to save the power level for telemetry.
-            double rotopow = lateral;
+            double rotopow = lateralRoto;
             double curr = roto.getCurrentPosition();
 
             double cpr = 383.6; // Get the CPR from motor type
@@ -94,9 +407,9 @@ public class peepeepoopoo extends LinearOpMode {
             double angle = revolutions * 360;
 
 // Example: Display the position on the driver station
-            telemetry.addData("Position (ticks)", curr);
-            telemetry.addData("Position (rev)", revolutions);
-            telemetry.addData("Position (degrees)", angle);
+           // telemetry.addData("Position (ticks)", curr);
+            //telemetry.addData("Position (rev)", revolutions);
+            //telemetry.addData("Position (degrees)", angle);
 
             // Normalize the values so no wheel power exceeds 100%.
             // This ensures that the robot maintains the desired motion
@@ -119,30 +432,130 @@ public class peepeepoopoo extends LinearOpMode {
             // Send calculated power to wheels. Again, K is the slowdown factor
 
 
-            if (angle > 900 || angle < -900){
-                K = 14;
-            } else{
-                K = 3;
-            }
-            roto.setPower(rotopow / K);
-            /*
+
+
+
             if (test_magnetic.isPressed()) {
-                K = 14;
+                telemetry.addData("True", "true!");
+                K = 20;
             } else { // Otherwise, run the motor
                 K = 3;
             }
             roto.setPower(rotopow / K);
-            */
-            if (gamepad1.right_stick_y >= 0.5){
+
+
+            if (result == null){
+                servoTest.setPosition(0.0);
+            } else{
+                if (result.getTy() > (-20.0)){
+                    servoTest.setPosition(0.73);
+
+                    //targetRPM = (312.0 - ((312.0)*(result.getTy()+(12.0))/13.0));
+                } else{
+                    servoTest.setPosition((0.4));
+                }
+            }
+
+            assert result != null;
+            if (result.getTx() > 6){
+                roto.setPower(-0.70/K);
+            } else if (result.getTx() < -6){
+                roto.setPower(0.70/K);
+            }
+            else {
+                roto.setPower(0.0);
+            }
+
+
+
+
+
+            if (gamepad2.left_stick_y >= 0.5){
+                telemetry.addData("Testing", "REAL");
                 servoTest.setPosition(servoTest.getPosition()-0.001);
-            } else if (gamepad1.right_stick_y <= -0.5){
+            } else if (gamepad2.left_stick_y <= -0.5){
                 servoTest.setPosition(servoTest.getPosition()+0.001);
             }
 
             // Show status and motor power in the logging section
-            telemetry.addData("Status", "Run Time: " + runtime.toString());
-            telemetry.addData("Position", "Currpos: " + curr);
+            //telemetry.addData("Status", "Run Time: " + runtime.toString());
+            //telemetry.addData("Position", "Currpos: " + curr);
             telemetry.update();
+
+            //Final PIDF i almost forgot.
+            prevPos = currPos;
+            prevTime = currTime;
+
+
+
+
+            if (gamepad2.aWasPressed() && !aPressed) {
+                // Step 1: start action
+                aPressed = true;
+                waiting = true;
+                delayTimer.reset();
+
+                // first motor command
+                //transfer.setPower(-1);
+                selector.setPower(0.145);
+
+
+            }
+
+            if (waiting) {
+                if (delayTimer.seconds() >= delaySeconds) {
+                    // Step 2: after delay, run next motor command
+                    transfer.setPower(0);
+                    selector.setPower(0);
+                    waiting = false;   // reset for next button press
+                    aPressed = false;
+                }
+            }
+            if (gamepad2.xWasPressed() && !aPressed) {
+                // Step 1: start action
+                aPressed = true;
+                waiting = true;
+                delayTimer.reset();
+
+                // first motor command
+                transfer.setPower(-1);
+                selector.setPower(0.145);
+
+
+            }
+
+            if (waiting) {
+                if (delayTimer.seconds() >= delaySeconds) {
+                    // Step 2: after delay, run next motor command
+                    transfer.setPower(0);
+                    selector.setPower(0);
+                    waiting = false;   // reset for next button press
+                    aPressed = false;
+                }
+            }
+
+            //pray to rngesus
+            /*
+            if (gamepad2.aWasPressed()){
+                transfer.setPower(0);
+                selector.setPower(0.4);
+                //bt.turnRight();
+                transfer.setPower(-1);
+
+            }
+
+             */
+            if (gamepad2.yWasPressed()){
+                if (input == true){
+                    IN.setPower(1);
+                    input = false;
+                } else if (input == false) {
+                    IN.setPower((-1));
+                    input = true;
+                }
+            }
+
         }
+        motor.setPower(0);
     }
 }

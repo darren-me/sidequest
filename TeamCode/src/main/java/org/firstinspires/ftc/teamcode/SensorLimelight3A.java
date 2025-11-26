@@ -76,7 +76,7 @@ public class SensorLimelight3A extends LinearOpMode {
     private LimeLight limeLight;
     private final double TIME_WINDOW = 1.0; // seconds
     private final List<LLData> window = new ArrayList<>();
-    private static class LLData {
+    static class LLData {
         public double x;
         public double y;
         public double distance;

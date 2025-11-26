@@ -266,7 +266,10 @@ public class RobotFunctions extends HardwareInit {
     }
 
     public void shoot() {
-        // Place shoot here for easy access
+        ballTracker.outtakeElement();
+        // shoot the ball function idk
+        // push the ball up to shoot
+        // stop shoot function idk
     }
 
     // Makes the crservo turn to some place
