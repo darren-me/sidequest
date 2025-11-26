@@ -4,15 +4,13 @@ import org.firstinspires.ftc.teamcode.utility.shootingUp;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.util.RobotLog;
-import org.firstinspires.ftc.teamcode.utility.PIDFController;
 
 
 @TeleOp(name = "mainShooting", group = "Test")
 public class shootingButton extends LinearOpMode{
     private DcMotor motorUp;
     //NAME FOR WHICH MOTOR later
-    private shootingUp shootingup;
+    private shootingUp Shootingup;
 
     public void runOpMode(){
         motorUp = hardwareMap.get(DcMotor.class, "motorOut");
@@ -23,7 +21,7 @@ public class shootingButton extends LinearOpMode{
         while (opModeIsActive()){
             //Start of shooting activation using button (Ask Ethan for which one)
             if (gamepad1.aWasPressed()){
-                shootingup.beginShoot();
+                Shootingup.beginShoot();
                 //motor is constant huh cool.
             }
         }
