@@ -18,6 +18,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.RobotLog;
 import com.sun.tools.javac.tree.DCTree;
 import org.firstinspires.ftc.teamcode.utility.BallTracker;
+import org.firstinspires.ftc.teamcode.BallColorDetection;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
@@ -30,6 +31,8 @@ import java.util.Locale;
 
 @TeleOp(name="peepeepoopoo", group="Linear OpMode")
 public class peepeepoopoo extends LinearOpMode {
+    BallColorDetection cd = new BallColorDetection(hardwareMap);
+    BallTracker bt = new BallTracker(hardwareMap, telemetry);
     ElapsedTime delayTimer = new ElapsedTime();
     private final ElapsedTime runtime = new ElapsedTime();
     //TouchSensor test_magnetic;
@@ -114,6 +117,23 @@ public class peepeepoopoo extends LinearOpMode {
         servoTest = hardwareMap.get(Servo.class, "servoTest");
         selector = hardwareMap.get(CRServo.class, "selector");
         //bt = new BallTracker(hardwareMap,telemetry);
+
+        if (cd.getColor(1,0) != 0){
+            bt.intakeElement(cd.getColor(1,0));
+            waiting = true;
+            delayTimer.reset();
+            selector.setPower(0.145);
+
+            if (waiting) {
+                if (delayTimer.seconds() >= delaySeconds) {
+                    // Step 2: after delay, run next motor command
+                    selector.setPower(0);
+                    waiting = false;   // reset for next button press
+                }
+            }
+            // :pray:
+        }
+
 
 
 
@@ -544,10 +564,10 @@ public class peepeepoopoo extends LinearOpMode {
              */
             if (gamepad2.yWasPressed()){
                 if (input == true){
-                    IN.setPower(1);
+                    IN.setPower(-1);
                     input = false;
                 } else if (input == false) {
-                    IN.setPower((-1));
+                    IN.setPower((1));
                     input = true;
                 }
             }
