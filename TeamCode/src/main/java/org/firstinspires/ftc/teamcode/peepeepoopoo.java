@@ -10,6 +10,7 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -19,6 +20,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 import com.sun.tools.javac.tree.DCTree;
 import org.firstinspires.ftc.teamcode.utility.BallTracker;
 import org.firstinspires.ftc.teamcode.BallColorDetection;
+import org.firstinspires.ftc.teamcode.AxonServo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
@@ -99,9 +101,11 @@ public class peepeepoopoo extends LinearOpMode {
     boolean waiting = false;
     double delaySeconds = 0.5;
 
+    private AxonServo axonServo;
 
     @Override
     public void runOpMode() {
+        AnalogInput selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
         motor = hardwareMap.get(DcMotor.class, "motorTest");
         IN = hardwareMap.get(DcMotor.class, "in");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
@@ -118,21 +122,17 @@ public class peepeepoopoo extends LinearOpMode {
         selector = hardwareMap.get(CRServo.class, "selector");
         //bt = new BallTracker(hardwareMap,telemetry);
 
+        axonServo = new AxonServo();
+        //Waypoint1
+
         if (cd.getColor(1,0) != 0){
             bt.intakeElement(cd.getColor(1,0));
             waiting = true;
-            delayTimer.reset();
-            selector.setPower(0.145);
-
-            if (waiting) {
-                if (delayTimer.seconds() >= delaySeconds) {
-                    // Step 2: after delay, run next motor command
-                    selector.setPower(0);
-                    waiting = false;   // reset for next button press
-                }
-            }
+            //axonServo.servoRotate(selector, selectorInfo, 120, 0.7);
+            bt.turnRight();
             // :pray:
         }
+
 
 
 
@@ -505,19 +505,102 @@ public class peepeepoopoo extends LinearOpMode {
 
 
 
+            //Waypoint2
 
-            if (gamepad2.aWasPressed() && !aPressed) {
-                // Step 1: start action
-                aPressed = true;
-                waiting = true;
-                delayTimer.reset();
+            //GREENS
 
-                // first motor command
-                //transfer.setPower(-1);
-                selector.setPower(0.145);
+            if (gamepad2.aWasPressed()) {
+                if (bt.ballpos.get(1) == 2) {
+                    waiting = true;
+                    delayTimer.reset();
+                    transfer.setPower(-1);
+                    if (waiting) {
+                        if (delayTimer.seconds() >= delaySeconds) {
+                            // Step 2: after delay, run next motor command
+                            transfer.setPower(0);
+                            waiting = false;   // reset for next button press
 
+                        }
+                    }
+                    bt.outtakeElement();
+                } else if (bt.ballpos.get(0) == 2) {
+                    bt.turnRight();
+                    waiting = true;
+                    delayTimer.reset();
+                    transfer.setPower(-1);
+                    if (waiting) {
+                        if (delayTimer.seconds() >= delaySeconds) {
+                            // Step 2: after delay, run next motor command
+                            transfer.setPower(0);
+                            waiting = false;   // reset for next button press
 
+                        }
+                    }
+                    bt.outtakeElement();
+                } else if (bt.ballpos.get(2) == 2) {
+                    bt.turnLeft();
+                    waiting = true;
+                    delayTimer.reset();
+                    transfer.setPower(-1);
+                    if (waiting) {
+                        if (delayTimer.seconds() >= delaySeconds) {
+                            // Step 2: after delay, run next motor command
+                            transfer.setPower(0);
+                            waiting = false;   // reset for next button press
+
+                        }
+                    }
+                    bt.outtakeElement();
+                }
             }
+                //Purples
+            if (gamepad2.xWasPressed()) {
+                if (bt.ballpos.get(1) == 1) {
+                    waiting = true;
+                    delayTimer.reset();
+                    transfer.setPower(-1);
+                    if (waiting) {
+                        if (delayTimer.seconds() >= delaySeconds) {
+                            // Step 2: after delay, run next motor command
+                            transfer.setPower(0);
+                            waiting = false;   // reset for next button press
+
+                        }
+                    }
+                    bt.outtakeElement();
+                } else if (bt.ballpos.get(0) == 1) {
+                    bt.turnRight();
+                    waiting = true;
+                    delayTimer.reset();
+                    transfer.setPower(-1);
+                    if (waiting) {
+                        if (delayTimer.seconds() >= delaySeconds) {
+                            // Step 2: after delay, run next motor command
+                            transfer.setPower(0);
+                            waiting = false;   // reset for next button press
+                        }
+                    }
+                    bt.outtakeElement();
+                } else if (bt.ballpos.get(2) == 1) {
+                    bt.turnLeft();
+                    waiting = true;
+                    delayTimer.reset();
+                    transfer.setPower(-1);
+                    if (waiting) {
+                        if (delayTimer.seconds() >= delaySeconds) {
+                            // Step 2: after delay, run next motor command
+                            transfer.setPower(0);
+                            waiting = false;   // reset for next button press
+
+                        }
+                    }
+                    bt.outtakeElement();
+                }
+            }
+
+
+
+            /*
 
             if (waiting) {
                 if (delayTimer.seconds() >= delaySeconds) {
@@ -550,6 +633,8 @@ public class peepeepoopoo extends LinearOpMode {
                     aPressed = false;
                 }
             }
+
+            */
 
             //pray to rngesus
             /*
