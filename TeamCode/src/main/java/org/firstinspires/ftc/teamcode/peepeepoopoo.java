@@ -15,6 +15,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.RobotLog;
 import com.sun.tools.javac.tree.DCTree;
@@ -33,8 +34,7 @@ import java.util.Locale;
 
 @TeleOp(name="peepeepoopoo", group="Linear OpMode")
 public class peepeepoopoo extends LinearOpMode {
-    BallColorDetection cd = new BallColorDetection(hardwareMap);
-    BallTracker bt = new BallTracker(hardwareMap, telemetry);
+
     ElapsedTime delayTimer = new ElapsedTime();
     private final ElapsedTime runtime = new ElapsedTime();
     //TouchSensor test_magnetic;
@@ -105,9 +105,11 @@ public class peepeepoopoo extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        BallColorDetection cd = new BallColorDetection(hardwareMap);
+        BallTracker bt = new BallTracker(hardwareMap, telemetry);
         AnalogInput selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
         motor = hardwareMap.get(DcMotor.class, "motorTest");
-        IN = hardwareMap.get(DcMotor.class, "in");
+        IN = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
 
         motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -125,13 +127,7 @@ public class peepeepoopoo extends LinearOpMode {
         axonServo = new AxonServo();
         //Waypoint1
 
-        if (cd.getColor(1,0) != 0){
-            bt.intakeElement(cd.getColor(1,0));
-            waiting = true;
-            //axonServo.servoRotate(selector, selectorInfo, 120, 0.7);
-            bt.turnRight();
-            // :pray:
-        }
+
 
 
 
@@ -237,6 +233,15 @@ public class peepeepoopoo extends LinearOpMode {
 
 
         while (opModeIsActive()) {
+            /*
+            if (cd.getColor(1,1) == 0){
+                bt.intakeElement(cd.getColor(1,0));
+                //axonServo.servoRotate(selector, selectorInfo, 120, 0.7);
+                axonServo.servoRotate(selector, selectorInfo, 120,0.7);
+                // :pray:
+            }
+
+             */
 
             if (odo != null) {
                 odo.update();
@@ -338,7 +343,7 @@ public class peepeepoopoo extends LinearOpMode {
             // Clamp output
             output = Math.max(-1.0, Math.min(1.0, output));
 
-            motor.setPower(output);
+
 
 
             // ---------------------------Limelight system implementation
@@ -476,12 +481,21 @@ public class peepeepoopoo extends LinearOpMode {
                 roto.setPower(0.0);
             }
 
-            if (result.getTy() > (-15.5)){
-                servoTest.setPosition(0.73);
+            if (result.getTy() > (-15.5) ) {
+                if (result.getTy() > -9) {
+                    servoTest.setPosition(0.02);
+                    output = 0.7;
+                } else {
+                    servoTest.setPosition(0.1);
+                }
+
+
+
+
 
                 //targetRPM = (312.0 - ((312.0)*(result.getTy()+(12.0))/13.0));
             } else{
-                servoTest.setPosition((0.4));
+                servoTest.setPosition((0.04));
             }
 
 
@@ -506,7 +520,7 @@ public class peepeepoopoo extends LinearOpMode {
 
 
             //Waypoint2
-
+            /*
             //GREENS
 
             if (gamepad2.aWasPressed()) {
@@ -597,28 +611,18 @@ public class peepeepoopoo extends LinearOpMode {
                     bt.outtakeElement();
                 }
             }
+            */
 
 
 
-            /*
-
-            if (waiting) {
-                if (delayTimer.seconds() >= delaySeconds) {
-                    // Step 2: after delay, run next motor command
-                    transfer.setPower(0);
-                    selector.setPower(0);
-                    waiting = false;   // reset for next button press
-                    aPressed = false;
-                }
-            }
-            if (gamepad2.xWasPressed() && !aPressed) {
+            if (gamepad2.aWasPressed() && !aPressed) {
                 // Step 1: start action
                 aPressed = true;
                 waiting = true;
                 delayTimer.reset();
 
                 // first motor command
-                transfer.setPower(-1);
+                //transfer.setPower(-1);
                 selector.setPower(0.145);
 
 
@@ -634,7 +638,34 @@ public class peepeepoopoo extends LinearOpMode {
                 }
             }
 
-            */
+
+            if (gamepad2.xWasPressed() && !aPressed) {
+                // Step 1: start action
+                aPressed = true;
+                waiting = true;
+                delayTimer.reset();
+
+                // first motor command
+                transfer.setPower(-1);
+
+                selector.setPower(0.145);
+
+
+            }
+
+            if (waiting) {
+                if (delayTimer.seconds() >= delaySeconds) {
+                    // Step 2: after delay, run next motor command
+                    transfer.setPower(0);
+                    selector.setPower(0);
+                    waiting = false;   // reset for next button press
+                    aPressed = false;
+                }
+            }
+
+
+
+
 
             //pray to rngesus
             /*
@@ -656,7 +687,7 @@ public class peepeepoopoo extends LinearOpMode {
                     input = true;
                 }
             }
-
+            motor.setPower(output);
         }
         motor.setPower(0);
     }
