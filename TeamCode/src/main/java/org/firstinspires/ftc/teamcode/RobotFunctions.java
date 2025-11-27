@@ -265,13 +265,6 @@ public class RobotFunctions extends HardwareInit {
         ballTracker.intakeElement(ballColorDetection.getColor(10,50));
     }
 
-    public void shoot() {
-        ballTracker.outtakeElement();
-        // shoot the ball function idk
-        // push the ball up to shoot
-        // stop shoot function idk
-    }
-
     // Makes the crservo turn to some place
     public void testCRServo(LinearOpMode opmode) {
         tele.addData("a","in testcrservo program");
