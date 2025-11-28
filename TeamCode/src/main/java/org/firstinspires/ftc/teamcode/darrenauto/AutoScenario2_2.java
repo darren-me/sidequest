@@ -20,7 +20,7 @@ public class AutoScenario2_2 extends LinearOpMode{
 
         if (opModeIsActive()) {
             telemetry.clear();
-            auto.Shoot(this);
+//            auto.Shoot(this);
 
             auto.TurnTo(this, 0, 0.6);
             auto.moveTo(this, 0, 610, 0.6, 0.05);
@@ -29,7 +29,7 @@ public class AutoScenario2_2 extends LinearOpMode{
             //collect function end
             auto.moveTo(this, 0, 0, 0.6, 0.05);
 
-            auto.Shoot(this);
+//            auto.Shoot(this);
 
 
             auto.TurnTo(this, 0, 0.6);
@@ -42,7 +42,7 @@ public class AutoScenario2_2 extends LinearOpMode{
                 auto.moveTo(this, 1220, 0, 0.6, 0.05);
             }
             auto.moveTo(this,0,0,0.6,0.05);
-            auto.Shoot(this);
+//            auto.Shoot(this);
         }
     }
 }

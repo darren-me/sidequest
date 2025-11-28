@@ -126,21 +126,40 @@ public class RobotFunctions extends HardwareInit {
             odo.update();
             double x = odo.getPosX(DistanceUnit.MM);
             double y = odo.getPosY(DistanceUnit.MM);
-            double xError = xdest - x;
-            double yError = ydest - y;
-            double xPower = adjustError(maxPower, xError, kp * 0.2);
-            double yPower = adjustError(maxPower, yError, kp * 0.2);
 
-            fl.setPower(xPower - yPower);
-            bl.setPower(xPower + yPower);
-            fr.setPower(xPower + yPower);
-            br.setPower(xPower - yPower);
+            double xError = xdest - x; // strafe target - current
+            double yError = ydest - y; // forward target - current
+
+            double forward = adjustError(maxPower, yError, kp); // forward/back
+            double strafe  = adjustError(maxPower, xError, kp); // left/right
+
+            double flPower = forward + strafe; // front-left
+            double frPower = forward - strafe; // front-right
+            double blPower = forward - strafe; // back-left
+            double brPower = forward + strafe; // back-right
+
+            double max = Math.max(
+                    Math.max(Math.abs(flPower), Math.abs(frPower)),
+                    Math.max(Math.abs(blPower), Math.abs(brPower))
+            );
+            if (max > maxPower) {
+                double scale = maxPower / max;
+                flPower *= scale;
+                frPower *= scale;
+                blPower *= scale;
+                brPower *= scale;
+            }
+
+            fl.setPower(flPower);
+            bl.setPower(blPower);
+            fr.setPower(frPower);
+            br.setPower(brPower);
 
             tele.addData("X:", Math.round(x));
             tele.addData("Y:", Math.round(y));
             tele.update();
 
-            if (Math.abs(Math.hypot(xError, yError)) < 10) {
+            if (Math.hypot(xError, yError) < 10) {
                 tele.addData("The robot x SHOULD be at", xdest);
                 tele.addData("The robot y SHOULD be at", ydest);
                 tele.addData("Robot actual location x:", x);
@@ -151,6 +170,7 @@ public class RobotFunctions extends HardwareInit {
         }
         stopMotors();
     }
+
 
 
     // normalizeDeg: Returns the adjusted angle so the value is usable
