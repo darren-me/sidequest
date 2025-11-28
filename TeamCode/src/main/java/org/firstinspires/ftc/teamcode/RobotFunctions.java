@@ -10,7 +10,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-
 public class RobotFunctions extends HardwareInit {
     public final Intake intake;
     public final BallTracker ballTracker;
@@ -126,40 +125,21 @@ public class RobotFunctions extends HardwareInit {
             odo.update();
             double x = odo.getPosX(DistanceUnit.MM);
             double y = odo.getPosY(DistanceUnit.MM);
+            double xError = xdest - x;
+            double yError = ydest - y;
+            double xPower = adjustError(maxPower, xError, kp * 0.2);
+            double yPower = adjustError(maxPower, yError, kp * 0.2);
 
-            double xError = xdest - x; // strafe target - current
-            double yError = ydest - y; // forward target - current
-
-            double forward = adjustError(maxPower, yError, kp); // forward/back
-            double strafe  = adjustError(maxPower, xError, kp); // left/right
-
-            double flPower = forward + strafe; // front-left
-            double frPower = forward - strafe; // front-right
-            double blPower = forward - strafe; // back-left
-            double brPower = forward + strafe; // back-right
-
-            double max = Math.max(
-                    Math.max(Math.abs(flPower), Math.abs(frPower)),
-                    Math.max(Math.abs(blPower), Math.abs(brPower))
-            );
-            if (max > maxPower) {
-                double scale = maxPower / max;
-                flPower *= scale;
-                frPower *= scale;
-                blPower *= scale;
-                brPower *= scale;
-            }
-
-            fl.setPower(flPower);
-            bl.setPower(blPower);
-            fr.setPower(frPower);
-            br.setPower(brPower);
+            fl.setPower(xPower + yPower);
+            bl.setPower(xPower - yPower);
+            fr.setPower(xPower - yPower);
+            br.setPower(xPower + yPower);
 
             tele.addData("X:", Math.round(x));
             tele.addData("Y:", Math.round(y));
             tele.update();
 
-            if (Math.hypot(xError, yError) < 10) {
+            if (Math.abs(Math.hypot(xError, yError)) < 10) {
                 tele.addData("The robot x SHOULD be at", xdest);
                 tele.addData("The robot y SHOULD be at", ydest);
                 tele.addData("Robot actual location x:", x);
@@ -171,13 +151,50 @@ public class RobotFunctions extends HardwareInit {
         stopMotors();
     }
 
-
+    // we gotta figure this out later
+//    public void moveToFacingRight(LinearOpMode opMode, double ydest, double xdest, double maxPower) {
+//        final double kp = 0.01;
+//
+//        while (opMode.opModeIsActive()) {
+//            odo.update();
+//            double x = odo.getPosY(DistanceUnit.MM);
+//            double y = -odo.getPosX(DistanceUnit.MM);
+//            double xError = xdest - x;
+//            double yError = ydest - y;
+//            double xPower = adjustError(maxPower, xError, kp * 0.2);
+//            double yPower = adjustError(maxPower, yError, kp * 0.2);
+//
+//            fl.setPower(xPower - yPower);
+//            bl.setPower(xPower + yPower);
+//            fr.setPower(xPower + yPower);
+//            br.setPower(xPower - yPower);
+//
+//            tele.addData("X:", Math.round(x));
+//            tele.addData("Y:", Math.round(y));
+//            tele.addData("Error:", Math.hypot(xError,yError));
+//            tele.update();
+//
+//            if (Math.hypot(xError, yError) < 10) {
+//                tele.addData("The robot x SHOULD be at", xdest);
+//                tele.addData("The robot y SHOULD be at", ydest);
+//                tele.addData("Robot actual location x:", x);
+//                tele.addData("Robot actual location y:", y);
+//                tele.update();
+//                break;
+//            }
+//        }
+//        stopMotors();
+//    }
 
     // normalizeDeg: Returns the adjusted angle so the value is usable
     private double normalizeDeg(double angle) {
         while (angle <= -180) angle += 360;
         while (angle > 180) angle -= 360;
         return angle;
+    }
+
+    public void Shoot(LinearOpMode opMode) {
+        // shoot here (WHY ARE WE STILL NOT DONE HURRY UP HURRY UP)
     }
 
     // Turn: turns the robot angle degrees, uses maxPower and adjustError to calculate motor power
@@ -246,10 +263,6 @@ public class RobotFunctions extends HardwareInit {
         moveTo(opMode, odo.getPosX(DistanceUnit.MM) + 135, odo.getPosY(DistanceUnit.MM), 1, 0.035);
         intake.stopMotor();
         ballTracker.intakeElement(ballColorDetection.getColor(10,50));
-    }
-
-    public void shoot(LinearOpMode opMode) {
-
     }
 
     // Makes the crservo turn to some place
