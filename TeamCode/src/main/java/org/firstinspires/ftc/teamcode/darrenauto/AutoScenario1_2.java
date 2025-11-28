@@ -27,9 +27,9 @@ public class AutoScenario1_2 extends LinearOpMode {
             //shoot
             for (int i = 0; i<3; i++) {
                 auto.TurnTo(this, 0, 0.6);
-                auto.moveTo(this, 0, 610 + (i*610), 0.6, 0.05);
+                auto.moveTo(this, 0, 60+(i*610), 0.6, 0.05);
                 //collect function begin
-                auto.moveTo(this, 1220, 610 + (i*610), 0.6, 0.05);
+                auto.moveTo(this, 1220, 60+(i*610), 0.6, 0.05);
                 //collect function end
                 auto.moveTo(this, 0, 0, 0.6, 0.05);
                 //shoot
