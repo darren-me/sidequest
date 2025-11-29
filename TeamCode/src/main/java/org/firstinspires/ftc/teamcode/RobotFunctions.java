@@ -120,6 +120,13 @@ public class RobotFunctions extends HardwareInit {
         }
     }
 
+    public void startMotors(double power) {
+        fl.setPower(power);
+        fr.setPower(power);
+        bl.setPower(power);
+        br.setPower(power);
+    }
+
     // moveTo: robot moves to xdest, ydest by using adjustError function
     public void moveTo(LinearOpMode opMode, double xdest, double ydest, double maxPower, double kp) {
         while (opMode.opModeIsActive()) {
