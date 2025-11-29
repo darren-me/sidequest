@@ -107,7 +107,7 @@ public class RobotFunctions extends HardwareInit {
 
     // stopMotors: stops all motors, then waits for a small amount of time so it loses some
     // momentum
-    private void stopMotors() {
+    public void stopMotors() {
         fl.setPower(0);
         fr.setPower(0);
         bl.setPower(0);

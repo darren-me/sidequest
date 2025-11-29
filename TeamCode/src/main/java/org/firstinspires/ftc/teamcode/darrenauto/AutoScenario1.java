@@ -51,8 +51,16 @@ public class AutoScenario1 extends LinearOpMode {
             //if (color.getColor(100, 0) != 0) {
                 //servo.servoRotate("selector", 120);
             //}
-            if (color.getColor(100, 0) != 0) {
+            //auto.startMotors(0.3);
+            if (color.getColor(20, 0) != 0) {
                 axonServo.switchNextPosition(servo, servoInfo,1);
+                //auto.stopMotors();
+//                try {
+//                    Thread.sleep(500);
+//                } catch (InterruptedException e) {
+//                    Thread.currentThread().interrupt();
+//                }
+                //auto.startMotors(0.2);
             }
             telemetry.addData("Servo voltage", servoInfo.getVoltage());
             telemetry.update();

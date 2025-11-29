@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.HardwareInit;
 public class Intake extends util {
 
     private final double slow = 0.2; // adjust later
-    private final double fast = 0.95;
+    private final double fast = 0.8;
     private boolean isFast = true;
 
     public Intake(HardwareMap hardwareMap, Telemetry telemetry) {
