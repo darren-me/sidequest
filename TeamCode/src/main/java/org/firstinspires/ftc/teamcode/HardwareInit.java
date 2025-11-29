@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -18,12 +19,15 @@ public class HardwareInit {
     public final DcMotor fl, fr, bl, br;
     public final DcMotor intakeMotor;
     public final DcMotor roto;
+    public final DcMotor transfer;
     public final Servo servoTest;
     public final CRServo selector;
     public final AnalogInput selectorInfo;
     public final IMU imu;
     public final GoBildaPinpointDriver odo;
     public final Telemetry tele;
+    public final Limelight3A limelight;
+    public LimeLight limeLight;
 
     public HardwareInit(HardwareMap hardwareMap, Telemetry telemetry) {
         tele = telemetry;
@@ -54,6 +58,8 @@ public class HardwareInit {
 
         intakeMotor = hardwareMap.get(DcMotor.class, "intake"); // map name
 
+        transfer = hardwareMap.get(DcMotor.class, "transfer");
+
         // imu
         imu = hardwareMap.get(IMU.class, "imu");
 
@@ -72,5 +78,9 @@ public class HardwareInit {
 
         // analog
         selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
+
+        // limelight
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limeLight = new LimeLight(hardwareMap);
     }
 }
