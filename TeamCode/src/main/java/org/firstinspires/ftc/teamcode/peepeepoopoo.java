@@ -35,6 +35,7 @@ import java.util.Locale;
 @TeleOp(name="peepeepoopoo", group="Linear OpMode")
 public class peepeepoopoo extends LinearOpMode {
 
+
     ElapsedTime delayTimer = new ElapsedTime();
     private final ElapsedTime runtime = new ElapsedTime();
     //TouchSensor test_magnetic;
@@ -105,7 +106,7 @@ public class peepeepoopoo extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        BallColorDetection cd = new BallColorDetection(hardwareMap);
+        BallColorDetection color = new BallColorDetection(hardwareMap);
         BallTracker bt = new BallTracker(hardwareMap, telemetry);
         AnalogInput selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
         motor = hardwareMap.get(DcMotor.class, "motorTest");
@@ -233,6 +234,17 @@ public class peepeepoopoo extends LinearOpMode {
 
 
         while (opModeIsActive()) {
+            //waypoint1
+            if (color.getColor(20, 0) != 0) {
+                axonServo.switchNextPosition(selector, selectorInfo,1);
+                //auto.stopMotors();
+//                try {
+//                    Thread.sleep(500);
+//                } catch (InterruptedException e) {
+//                    Thread.currentThread().interrupt();
+//                }
+                //auto.startMotors(0.2);
+            }
             /*
             if (cd.getColor(1,1) == 0){
                 bt.intakeElement(cd.getColor(1,0));
@@ -623,7 +635,7 @@ public class peepeepoopoo extends LinearOpMode {
 
                 // first motor command
                 //transfer.setPower(-1);
-                selector.setPower(0.145);
+                //selector.setPower(0.145);
 
 
             }
@@ -632,7 +644,7 @@ public class peepeepoopoo extends LinearOpMode {
                 if (delayTimer.seconds() >= delaySeconds) {
                     // Step 2: after delay, run next motor command
                     transfer.setPower(0);
-                    selector.setPower(0);
+                    //selector.setPower(0);
                     waiting = false;   // reset for next button press
                     aPressed = false;
                 }
@@ -648,7 +660,7 @@ public class peepeepoopoo extends LinearOpMode {
                 // first motor command
                 transfer.setPower(-1);
 
-                selector.setPower(0.145);
+                //selector.setPower(0.145);
 
 
             }
@@ -657,7 +669,7 @@ public class peepeepoopoo extends LinearOpMode {
                 if (delayTimer.seconds() >= delaySeconds) {
                     // Step 2: after delay, run next motor command
                     transfer.setPower(0);
-                    selector.setPower(0);
+                    //selector.setPower(0);
                     waiting = false;   // reset for next button press
                     aPressed = false;
                 }
