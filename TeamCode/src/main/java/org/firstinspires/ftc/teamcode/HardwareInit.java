@@ -7,10 +7,12 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 // General use hardware items, for ease of access.
 
@@ -20,11 +22,13 @@ public class HardwareInit {
     public final DcMotor intakeMotor;
     public final DcMotor roto;
     public final DcMotor transfer;
+    public final DcMotor motor;
     public final Servo servoTest;
     public final CRServo selector;
     public final AnalogInput selectorInfo;
     public final IMU imu;
     public final GoBildaPinpointDriver odo;
+    public TouchSensor test_magnetic;
     public final Telemetry tele;
     public final Limelight3A limelight;
     public LimeLight limeLight;
@@ -60,21 +64,25 @@ public class HardwareInit {
 
         transfer = hardwareMap.get(DcMotor.class, "transfer");
 
+        motor = hardwareMap.get(DcMotor.class, "motorTest");
+
         // imu
         imu = hardwareMap.get(IMU.class, "imu");
 
-        RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.UP;
+        // aahahhahah we set this wrong because different robots CHECK THIS
+        RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD;
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
         RevHubOrientationOnRobot orientationOnRobot = new RevHubOrientationOnRobot(logoDirection, usbDirection);
 
         IMU.Parameters parameters = new IMU.Parameters(orientationOnRobot);
 
         imu.initialize(parameters);
-        imu.resetYaw();
 
         // odometry
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
+        odo.setOffsets(-169,20, DistanceUnit.MM);
         odo.resetPosAndIMU();
+        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
         // analog
         selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
@@ -82,5 +90,8 @@ public class HardwareInit {
         // limelight
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limeLight = new LimeLight(hardwareMap);
+
+        // touch sensor
+        test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
     }
 }

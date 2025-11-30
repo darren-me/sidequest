@@ -1,5 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
+import androidx.annotation.NonNull;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AxesOrder;
+import org.firstinspires.ftc.robotcore.external.navigation.AxesReference;
+import org.firstinspires.ftc.robotcore.external.navigation.Orientation;
 import org.firstinspires.ftc.teamcode.utility.Intake;
 import org.firstinspires.ftc.teamcode.utility.BallTracker;
 
@@ -28,8 +33,8 @@ public class RobotFunctions extends HardwareInit {
     public double adjustError(double maxPower, double error, double kp) {
         double p = Math.abs(error) * kp;
         p = Math.min(maxPower, p);
-        double minPower = 0.1;
-        if (Math.abs(p) < minPower) p = minPower;
+        double minPower = 0.15;
+        if ((0.03 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
         return Math.signum(error) * p;
     }
 
@@ -120,26 +125,29 @@ public class RobotFunctions extends HardwareInit {
     }
 
     // moveTo: robot moves to xdest, ydest by using adjustError function
-    public void moveTo(LinearOpMode opMode, double xdest, double ydest, double maxPower, double kp) {
+    public void moveTo(@NonNull LinearOpMode opMode, double xdest, double ydest, double maxPower, double kp) {
         while (opMode.opModeIsActive()) {
             odo.update();
             double x = odo.getPosX(DistanceUnit.MM);
             double y = odo.getPosY(DistanceUnit.MM);
             double xError = xdest - x;
             double yError = ydest - y;
-            double xPower = adjustError(maxPower, xError, kp * 0.2);
-            double yPower = adjustError(maxPower, yError, kp * 0.2);
+            double xPower = adjustError(maxPower, xError, kp);
+            double yPower = adjustError(maxPower, yError, kp);
 
-            fl.setPower(xPower + yPower);
-            bl.setPower(xPower - yPower);
-            fr.setPower(xPower - yPower);
-            br.setPower(xPower + yPower);
+            fl.setPower(xPower - yPower);
+            bl.setPower(xPower + yPower);
+            fr.setPower(xPower + yPower);
+            br.setPower(xPower - yPower);
 
             tele.addData("X:", Math.round(x));
             tele.addData("Y:", Math.round(y));
+            tele.addData("Yaw:", imu.getRobotYawPitchRollAngles().getYaw());
+            tele.addData("Pitch:", imu.getRobotYawPitchRollAngles().getPitch());
+            tele.addData("Roll:", imu.getRobotYawPitchRollAngles().getRoll());
             tele.update();
 
-            if (Math.abs(Math.hypot(xError, yError)) < 10) {
+            if (Math.abs(Math.hypot(xError, yError)) < 7) {
                 tele.addData("The robot x SHOULD be at", xdest);
                 tele.addData("The robot y SHOULD be at", ydest);
                 tele.addData("Robot actual location x:", x);
@@ -198,6 +206,7 @@ public class RobotFunctions extends HardwareInit {
     }
 
     // Turn: turns the robot angle degrees, uses maxPower and adjustError to calculate motor power
+    // THIS NEEDS IMU UPDATE FOR OLDER IMU TYPE
     public void Turn(LinearOpMode opMode, double angle, double maxPower) {
         final double kp = 0.025;
         angle = -angle;
@@ -232,7 +241,7 @@ public class RobotFunctions extends HardwareInit {
     // TurnTo: turns to angle instead of turning angle degrees, theres like no reason to use the
     // other function now
     public void TurnTo(LinearOpMode opMode, double angle, double maxPower) {
-        final double kp = 0.025;
+        final double kp = 0.5;
 
         angle = normalizeDeg(-angle);
 
@@ -246,7 +255,7 @@ public class RobotFunctions extends HardwareInit {
             fr.setPower(power);
             br.setPower(power);
 
-            if (Math.abs(remaining) < 0.2) {
+            if (Math.abs(remaining) < 1) {
                 break;
             }
 

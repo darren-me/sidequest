@@ -26,13 +26,13 @@ public class AutoScenario1_1 extends LinearOpMode {
         if (opModeIsActive()) {
             //shoot
             for (int i = 0; i<3; i++) {
-                auto.TurnTo(this, 0, 0.6);
-                auto.moveTo(this, 0, -60-(i*610), 0.6, 0.05);
+                auto.moveTo(this, 0, 1320+(i*610), 0.7, 0.004);
                 //collect function begin
-                auto.moveTo(this, 1220, -60-(i*610), 0.6, 0.05);
+                auto.moveTo(this, 1000, 1320+(i*610), 0.7, 0.004);
                 //collect function end
-                auto.moveTo(this, 0, 0, 0.6, 0.05);
+                auto.moveTo(this, 0, 1320, 0.7, 0.004);
                 //shoot
+                auto.TurnTo(this,90,0.6);
             }
         }
     }
