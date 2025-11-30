@@ -112,7 +112,7 @@ public class RobotFunctions extends HardwareInit {
 
     // stopMotors: stops all motors, then waits for a small amount of time so it loses some
     // momentum
-    private void stopMotors() {
+    public void stopMotors() {
         fl.setPower(0);
         fr.setPower(0);
         bl.setPower(0);
@@ -122,6 +122,13 @@ public class RobotFunctions extends HardwareInit {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    public void startMotors(double power) {
+        fl.setPower(power);
+        fr.setPower(power);
+        bl.setPower(power);
+        br.setPower(power);
     }
 
     // moveTo: robot moves to xdest, ydest by using adjustError function

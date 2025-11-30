@@ -5,14 +5,16 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 public class AxonServo { // Axon servo utility
+    private final double[] positions = {0.548, 1.645, 2.794};
+    private int index = 0;
+
     public void initServoAnalog(CRServo servo, AnalogInput ai) {
         // VERY important servo function, since axon servos do not start tracking voltage until  it moves
-        servoRotate(servo, ai, 5, 0.5);
-        servoRotate(servo, ai, -5, 0.5);
+        servo.setDirection(DcMotorSimple.Direction.FORWARD);
+        servo.setPower(0);
     }
 
     public void servoRotate(CRServo servo, AnalogInput ai, double angle, double speed) {
-        // Normal rotation, calculate direction and desired voltage from analog
         if (angle < 360 && angle > -360) {
             DcMotorSimple.Direction direction;
             if (Math.signum(angle) == -1) {
@@ -21,25 +23,24 @@ public class AxonServo { // Axon servo utility
                 direction = DcMotorSimple.Direction.REVERSE;
             }
             servo.setDirection(direction);
-            servo.setPower(speed); // Start servo movement
+            servo.setPower(speed);
             double startVoltage = ai.getVoltage();
             double targetVoltage =
-                    ((startVoltage + ((angle / 360) * 3.3)) % 3.3 // calculate desired voltage to reach angle
-                    );
+                    ((startVoltage + ((angle / 360) * 3.3)) % 3.3);
             double currentVoltage = startVoltage;
             while (!(targetVoltage - 0.05 < currentVoltage && currentVoltage < targetVoltage + 0.05)) {
                 currentVoltage = ai.getVoltage();
             }
             servo.setPower(0);
         } else {
-            int halfRotations = Math.toIntExact(Math.floorDiv( // idk why floor div can't take an int
+            int halfRotations = Math.toIntExact(Math.floorDiv(
                     Math.round(angle),
-                    180)); // half rotations to safely rotate how much needed
-            double extra = angle % (halfRotations * 180); // how much extra to get to desired angle after half rotations
-            for (int i = 0; i < halfRotations; i++) { // recursive function!!
-                servoRotate(servo, ai, 180, speed); // turn 180 for how many half rotations there are
+                    180));
+            double extra = angle % (halfRotations * 180);
+            for (int i = 0; i < halfRotations; i++) {
+                servoRotate(servo, ai, 180, speed);
             }
-            servoRotate(servo, ai, extra, speed); // finish the last bit of turn
+            servoRotate(servo, ai, extra, speed);
         }
         try {
             Thread.sleep(100);
@@ -47,4 +48,20 @@ public class AxonServo { // Axon servo utility
             Thread.currentThread().interrupt();
         }
     }
+
+    public void switchNextPosition(CRServo servo, AnalogInput ai, double speed) {
+        double target = positions[index];
+        double currentVoltage = ai.getVoltage();
+
+        DcMotorSimple.Direction direction = (target - currentVoltage < 0) ? DcMotorSimple.Direction.FORWARD : DcMotorSimple.Direction.REVERSE;
+        servo.setDirection(direction);
+
+        while (Math.abs(ai.getVoltage() - target) > 0.03) {
+            servo.setPower(speed);
+        }
+
+        servo.setPower(0);
+        index = (index + 1) % positions.length;
+    }
+
 }
