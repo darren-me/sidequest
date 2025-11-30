@@ -4,8 +4,10 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+
 public class AxonServo { // Axon servo utility
-    private final double[] positions = {0.548, 1.645, 2.794};
+    private final double[] positions = {0.8, 1.9, 3};
     private int index = 0;
 
     public void initServoAnalog(CRServo servo, AnalogInput ai) {
@@ -49,17 +51,19 @@ public class AxonServo { // Axon servo utility
         }
     }
 
-    public void switchNextPosition(CRServo servo, AnalogInput ai, double speed) {
+    public void switchNextPosition(CRServo servo, AnalogInput ai, Telemetry tele, double speed) {
         double target = positions[index];
         double currentVoltage = ai.getVoltage();
 
         DcMotorSimple.Direction direction = (target - currentVoltage < 0) ? DcMotorSimple.Direction.FORWARD : DcMotorSimple.Direction.REVERSE;
         servo.setDirection(direction);
 
-        while (Math.abs(ai.getVoltage() - target) > 0.03) {
+        while (Math.abs(ai.getVoltage() - target) > 0.05) {
             servo.setPower(speed);
         }
 
+        tele.addData("endvoltage", ai.getVoltage());
+        tele.update();
         servo.setPower(0);
         index = (index + 1) % positions.length;
     }
