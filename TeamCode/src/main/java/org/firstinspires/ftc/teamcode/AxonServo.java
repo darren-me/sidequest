@@ -51,6 +51,15 @@ public class AxonServo { // Axon servo utility
         }
     }
 
+    public void rotate(CRServo servo, AnalogInput ai, double voltage, double speed) {
+        DcMotorSimple.Direction direction = (ai.getVoltage() < 0) ? DcMotorSimple.Direction.FORWARD : DcMotorSimple.Direction.REVERSE;
+        servo.setDirection(direction);
+
+        while (Math.abs(ai.getVoltage() - voltage) > 0.05) {
+            servo.setPower(speed);
+        }
+    }
+
     public void switchNextPosition(CRServo servo, AnalogInput ai, Telemetry tele, double speed) {
         double target = positions[index];
         double currentVoltage = ai.getVoltage();

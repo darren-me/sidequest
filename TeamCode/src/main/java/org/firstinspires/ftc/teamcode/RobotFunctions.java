@@ -19,6 +19,7 @@ public class RobotFunctions extends HardwareInit {
     public final Intake intake;
     public final BallTracker ballTracker;
     public final BallColorDetection ballColorDetection;
+    public final AxonServo axonServo;
 
     public RobotFunctions(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap,telemetry);
@@ -27,6 +28,7 @@ public class RobotFunctions extends HardwareInit {
         intake = new Intake(hardwareMap,tele);
         ballTracker = new BallTracker(hardwareMap,tele);
         ballColorDetection = new BallColorDetection(hardwareMap);
+        axonServo = new AxonServo();
     }
 
     // adjustError: returns updated values based on parameters error and kp
@@ -272,13 +274,23 @@ public class RobotFunctions extends HardwareInit {
         stopMotors();
     }
 
-    public void collect(LinearOpMode opMode) {
+    public void beginCollect(LinearOpMode opMode, double timeout) {
         ballTracker.turnToEmpty();
         intake.setFast();
-        intake.startIntake(true);
-        moveTo(opMode, odo.getPosX(DistanceUnit.MM) + 135, odo.getPosY(DistanceUnit.MM), 1, 0.035);
+        intake.startIntake(false);
+        double turned = 0;
+        int cycles = 0;
+        while (cycles<timeout) {
+            startMotors(0.2);
+            int color = ballColorDetection.getColor(10, 0);
+            if (color != 0 & turned < 2) {
+                ballTracker.turnRight();
+                ballTracker.intakeElement(color);
+                turned++;
+            }
+            cycles++;
+        }
         intake.stopMotor();
-        ballTracker.intakeElement(ballColorDetection.getColor(10,50));
     }
 
     // Makes the crservo turn to some place
