@@ -45,7 +45,7 @@ public class AutoScenario1 extends LinearOpMode {
         AnalogInput servoInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
 
         axonServo.initServoAnalog(servo, servoInfo);
-        axonServo.switchNextPosition(servo, servoInfo, telemetry, 1);
+        axonServo.switchNextPosition(servo, servoInfo, 1);
         double turned = 0;
         while (opModeIsActive()) {
             // auto.startMotors(0.5);
@@ -54,7 +54,7 @@ public class AutoScenario1 extends LinearOpMode {
             //}
             //auto.startMotors(0.3);
             if (color.getColor(10, 0) != 0 & turned < 2) {
-                axonServo.switchNextPosition(servo, servoInfo, telemetry, 1);
+                axonServo.switchNextPosition(servo, servoInfo, 1);
                 turned++;
                 //auto.stopMotors();
 //                try {
