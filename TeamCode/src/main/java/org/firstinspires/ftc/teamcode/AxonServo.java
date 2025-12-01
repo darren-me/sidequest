@@ -65,7 +65,7 @@ public class AxonServo { // Axon servo utility
         servo.setPower(0);
     }
 
-    public void switchNextPosition(CRServo servo, AnalogInput ai, Telemetry tele, double speed) {
+    public void switchNextPosition(CRServo servo, AnalogInput ai, double speed) {
         double target = positions[index];
         double currentVoltage = ai.getVoltage();
 
@@ -76,8 +76,6 @@ public class AxonServo { // Axon servo utility
             servo.setPower(speed);
         }
 
-        tele.addData("endvoltage", ai.getVoltage());
-        tele.update();
         servo.setPower(0);
         index = (index + 1) % positions.length;
     }
