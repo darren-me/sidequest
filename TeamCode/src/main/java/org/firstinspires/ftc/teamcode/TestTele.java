@@ -143,16 +143,23 @@ public class TestTele extends LinearOpMode {
 
         double startTime = getRuntime();
 
-        // Drive motors
-        frontLeft = hardwareMap.get(DcMotor.class, "fl");
+        // ===================== DRIVE MOTORS ==========================
+        frontLeft  = hardwareMap.get(DcMotor.class, "fl");
         frontRight = hardwareMap.get(DcMotor.class, "fr");
-        backLeft = hardwareMap.get(DcMotor.class, "bl");
-        backRight = hardwareMap.get(DcMotor.class, "br");
+        backLeft   = hardwareMap.get(DcMotor.class, "bl");
+        backRight  = hardwareMap.get(DcMotor.class, "br");
 
         frontLeft.setDirection(DcMotor.Direction.FORWARD);
         frontRight.setDirection(DcMotor.Direction.REVERSE);
         backLeft.setDirection(DcMotor.Direction.FORWARD);
         backRight.setDirection(DcMotor.Direction.REVERSE);
+
+        // IMPORTANT - BRAKES
+        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        // =============================================================
 
         // Odo (if present)
         try {
@@ -199,14 +206,13 @@ public class TestTele extends LinearOpMode {
             double rawStrafe =  gamepad1.left_stick_x;   // left / right
             double rawTurn   =  gamepad1.right_stick_x;  // rotation
 
-            // DEADZONE ON ALL AXES
+            // DEADZONE
             double DEAD = 0.10;
             if (Math.abs(rawDrive)  < DEAD) rawDrive  = 0;
             if (Math.abs(rawStrafe) < DEAD) rawStrafe = 0;
             if (Math.abs(rawTurn)   < DEAD) rawTurn   = 0;
 
-            // REDUCE TURN SENSITIVITY
-            double TURN_SCALE = 0.6;      // smaller = slower turning
+            double TURN_SCALE = 0.6;
             double turn = rawTurn * TURN_SCALE;
 
             // axis swap
@@ -234,6 +240,15 @@ public class TestTele extends LinearOpMode {
             backLeftPower   *= currentScale;
             backRightPower  *= currentScale;
 
+            // "BRAKES"
+            if (drive == 0 && strafe == 0 && turn == 0) {
+                frontLeftPower  = 0;
+                frontRightPower = 0;
+                backLeftPower   = 0;
+                backRightPower  = 0;
+            }
+            // =================================
+
             // Send to motors
             frontLeft.setPower(frontLeftPower);
             frontRight.setPower(frontRightPower);
@@ -248,8 +263,7 @@ public class TestTele extends LinearOpMode {
             telemetry.addData("BL Power", "%.2f", backLeftPower);
             telemetry.addData("BR Power", "%.2f", backRightPower);
 
-            // ===================== SHOOTER PIDF ==================================
-
+            // ===================== SHOOTER PIDF, LIMELIGHT, ETC =====================
             double currPos = motor.getCurrentPosition();
             double currTime = getRuntime();
 
@@ -264,12 +278,9 @@ public class TestTele extends LinearOpMode {
             }
             prevRpm = rpm;
 
-            // Always try to reach TARGET_RPM
             pidf.targetVelocity = TARGET_RPM;
             double output = pidf.update(System.nanoTime(), 0.0, rpm);
-            output = Math.max(-1.0, Math.min(1.0, output));   // clamp
-
-            // ===================== Limelight - Turret - Tilt  =====================
+            output = Math.max(-1.0, Math.min(1.0, output));
 
             double currentTime = getRuntime() - startTime;
             LLResult result = limelight.getLatestResult();
@@ -278,12 +289,10 @@ public class TestTele extends LinearOpMode {
                 Pose3D botpose = result.getBotpose();
                 telemetry.addData("tx", result.getTx());
                 telemetry.addData("ty", result.getTy());
-                // telemetry.addData("Botpose", botpose.toString());
             } else {
                 telemetry.addData("Limelight", "No valid data");
             }
 
-            // Slowdown factor from magnetic sensor
             double K = 3.0;
             if (test_magnetic.isPressed()) {
                 telemetry.addData("Magnetic", "True!");
@@ -292,7 +301,6 @@ public class TestTele extends LinearOpMode {
                 K = 3.0;
             }
 
-            // Manual turret control from right stick
             double lateralRoto = gamepad2.right_stick_x;
             double rotopow = lateralRoto;
             double curr = roto.getCurrentPosition();
@@ -300,12 +308,9 @@ public class TestTele extends LinearOpMode {
             double cprTurret = 383.6;
             double revolutions = curr / cprTurret;
             double angle = revolutions * 360.0;
-            // telemetry.addData("Turret angle", angle);
 
-            // basic manual power (will get overridden by auto-aim if tx large)
             roto.setPower(rotopow / K);
 
-            // Auto-aim
             if (result != null) {
                 if (result.getTx() > 6) {
                     roto.setPower(-0.70 / K);
@@ -315,11 +320,10 @@ public class TestTele extends LinearOpMode {
                     roto.setPower(0.0);
                 }
 
-                // Servo tilt & shooter boost based on ty
                 if (result.getTy() > (-15.5)) {
                     if (result.getTy() > -9) {
                         servoTest.setPosition(0.02);
-                        output = 0.7;  // bump shooter power like your old code
+                        output = 0.7;
                     } else {
                         servoTest.setPosition(0.1);
                     }
@@ -328,22 +332,16 @@ public class TestTele extends LinearOpMode {
                 }
             }
 
-            // Manual fine adjust on tilt with left stick Y
             if (gamepad2.left_stick_y >= 0.5) {
                 servoTest.setPosition(servoTest.getPosition() - 0.001);
             } else if (gamepad2.left_stick_y <= -0.5) {
                 servoTest.setPosition(servoTest.getPosition() + 0.001);
             }
 
-            // ===================== Spindex / transfer ==========================
-
             if (gamepad2.aWasPressed() && !aPressed) {
-                // Step 1: start action
                 aPressed = true;
                 waiting = true;
                 delayTimer.reset();
-
-                // first command: only selector
                 selector.setPower(0.145);
             }
 
@@ -351,15 +349,12 @@ public class TestTele extends LinearOpMode {
                 aPressed = true;
                 waiting = true;
                 delayTimer.reset();
-
-                // first command: transfer + selector
                 transfer.setPower(-1);
                 selector.setPower(0.145);
             }
 
             if (waiting) {
                 if (delayTimer.seconds() >= delaySeconds) {
-                    // stop after delay
                     transfer.setPower(0);
                     selector.setPower(0);
                     waiting = false;
@@ -367,7 +362,6 @@ public class TestTele extends LinearOpMode {
                 }
             }
 
-            // Intake toggle on gamepad2 Y
             if (gamepad2.yWasPressed()) {
                 if (input) {
                     IN.setPower(-1);
@@ -378,7 +372,6 @@ public class TestTele extends LinearOpMode {
                 }
             }
 
-            // Apply shooter power at end of loop
             motor.setPower(output);
 
             telemetry.update();
@@ -390,3 +383,4 @@ public class TestTele extends LinearOpMode {
         motor.setPower(0);
     }
 }
+
