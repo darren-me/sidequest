@@ -11,7 +11,7 @@ public class AxonServo { // Axon servo utility
     private int index = 0;
 
     public void initServoAnalog(CRServo servo, AnalogInput ai) {
-        // VERY important servo function, since axon servos do not start tracking voltage until  it moves
+        // VERY important servo function, since axon servos do not start tracking voltage until it moves
         servo.setDirection(DcMotorSimple.Direction.FORWARD);
         servo.setPower(0);
     }
