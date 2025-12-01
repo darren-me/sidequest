@@ -178,9 +178,9 @@ public class TestTele extends LinearOpMode {
                 odo.update();
             }
 
-            // ===================== GAMEPAD 1 - DRIVING =====================
+            // ===================== GAMEPAD 1 - DRIVING =============================
 
-            // RB toggles normal <-> slow
+            // RB toggles normal - slow
             if (gamepad1.right_bumper && !lastRB1) {
                 baseScale = (baseScale == 1.0) ? slowScale : 1.0;
             }
@@ -194,19 +194,25 @@ public class TestTele extends LinearOpMode {
 
             currentScale = parkMode ? parkScale : baseScale;
 
-            // Joysticks
-            double rawDrive  = -gamepad1.left_stick_y;
-            double rawStrafe =  gamepad1.left_stick_x;
-            double turn      =  gamepad1.right_stick_x;
+            double rawDrive  = -gamepad1.left_stick_y;   // forward / back on stick
+            double rawStrafe =  gamepad1.left_stick_x;   // left / right on stick
+            double turn      =  gamepad1.right_stick_x;  // rotation
 
-            // Swap axes
+            double DEAD = 0.05;
+            if (Math.abs(rawDrive)  < DEAD) rawDrive  = 0;
+            if (Math.abs(rawStrafe) < DEAD) rawStrafe = 0;
+            if (Math.abs(turn)      < DEAD) turn      = 0;
+
+            // axis swap as BasicMovement
             double drive  = -rawStrafe;
             double strafe = -rawDrive;
+
 
             double frontLeftPower  = drive + strafe + turn;
             double frontRightPower = drive - strafe - turn;
             double backLeftPower   = drive - strafe + turn;
             double backRightPower  = drive + strafe - turn;
+
 
             double maxPower = Math.max(Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
                     Math.max(Math.abs(backLeftPower), Math.abs(backRightPower)));
@@ -218,15 +224,18 @@ public class TestTele extends LinearOpMode {
                 backRightPower  /= maxPower;
             }
 
+            // Apply slow/park scaling
             frontLeftPower  *= currentScale;
             frontRightPower *= currentScale;
             backLeftPower   *= currentScale;
             backRightPower  *= currentScale;
 
+            // Send to motors
             frontLeft.setPower(frontLeftPower);
             frontRight.setPower(frontRightPower);
             backLeft.setPower(backLeftPower);
             backRight.setPower(backRightPower);
+
 
 
 
