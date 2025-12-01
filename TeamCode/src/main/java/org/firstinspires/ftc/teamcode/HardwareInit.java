@@ -14,6 +14,9 @@ import com.qualcomm.robotcore.hardware.TouchSensor;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
+import java.util.ArrayList;
+import java.util.List;
+
 // General use hardware items, for ease of access.
 
 public class HardwareInit {
@@ -32,6 +35,7 @@ public class HardwareInit {
     public final Telemetry tele;
     public final Limelight3A limelight;
     public LimeLight limeLight;
+    private final List<SensorLimelight3A.LLData> window = new ArrayList<>();
 
     public HardwareInit(HardwareMap hardwareMap, Telemetry telemetry) {
         tele = telemetry;
@@ -90,6 +94,9 @@ public class HardwareInit {
         // limelight
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limeLight = new LimeLight(hardwareMap);
+
+        limelight.pipelineSwitch(0);
+        limelight.start();
 
         // touch sensor
         test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
