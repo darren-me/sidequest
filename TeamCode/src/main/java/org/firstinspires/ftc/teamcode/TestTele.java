@@ -194,25 +194,29 @@ public class TestTele extends LinearOpMode {
 
             currentScale = parkMode ? parkScale : baseScale;
 
-            double rawDrive  = -gamepad1.left_stick_y;   // forward / back on stick
-            double rawStrafe =  gamepad1.left_stick_x;   // left / right on stick
-            double turn      =  gamepad1.right_stick_x;  // rotation
+            // READ JOYSTICKS
+            double rawDrive  = -gamepad1.left_stick_y;   // forward / back
+            double rawStrafe =  gamepad1.left_stick_x;   // left / right
+            double rawTurn   =  gamepad1.right_stick_x;  // rotation
 
-            double DEAD = 0.05;
+            // DEADZONE ON ALL AXES
+            double DEAD = 0.10;
             if (Math.abs(rawDrive)  < DEAD) rawDrive  = 0;
             if (Math.abs(rawStrafe) < DEAD) rawStrafe = 0;
-            if (Math.abs(turn)      < DEAD) turn      = 0;
+            if (Math.abs(rawTurn)   < DEAD) rawTurn   = 0;
 
-            // axis swap as BasicMovement
+            // REDUCE TURN SENSITIVITY
+            double TURN_SCALE = 0.6;      // smaller = slower turning
+            double turn = rawTurn * TURN_SCALE;
+
+            // axis swap
             double drive  = -rawStrafe;
             double strafe = -rawDrive;
-
 
             double frontLeftPower  = drive + strafe + turn;
             double frontRightPower = drive - strafe - turn;
             double backLeftPower   = drive - strafe + turn;
             double backRightPower  = drive + strafe - turn;
-
 
             double maxPower = Math.max(Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
                     Math.max(Math.abs(backLeftPower), Math.abs(backRightPower)));
@@ -235,14 +239,6 @@ public class TestTele extends LinearOpMode {
             frontRight.setPower(frontRightPower);
             backLeft.setPower(backLeftPower);
             backRight.setPower(backRightPower);
-
-
-
-
-            double newTime = getRuntime();
-            double loopTime = newTime - oldTime;
-            double frequency = 1 / loopTime;
-            oldTime = newTime;
 
             telemetry.addData("Drive", "%.2f", drive);
             telemetry.addData("Strafe", "%.2f", strafe);
