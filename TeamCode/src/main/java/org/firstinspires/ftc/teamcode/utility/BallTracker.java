@@ -13,17 +13,20 @@ import java.util.ArrayList;
 // Ball position tracker goes: 0--> empty; 1--> purple; 2--> green
 
 public class BallTracker extends util {
-    public static ArrayList<Integer> ballpos = new ArrayList<>();
+    public ArrayList<Integer> ballpos = new ArrayList<>(3);
     public final AxonServo axonServo;
-    private final double[] intakePositions = {0.55, 1.65, 2.75};
-    private final double[] outtakePositions = {0,1.1,2.2};
+    private static final double[] intakePositions = {0.55, 1.65, 2.75};
+    private static final double[] outtakePositions = {0,1.1,2.2};
     private boolean intakeAlign = false; //which list (which alignment is sorter at)
     private int position = 0; // index of list for current voltage value
 
     public BallTracker(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap, telemetry);
         axonServo = new AxonServo();
-        axonServo.rotate(selector,selectorInfo,0,0.7);
+        axonServo.rotate(selector, selectorInfo, tele, 0, 1);
+        for (int i=0;i<3;i++) {
+            ballpos.add(i, 0);
+    }
     }
 // The alignment will be different, since intake/outtake cannot both have a ball at the same time.
 // The balls are tracked clockwise, with the point of alignment as first index in the ArrayList.
@@ -39,13 +42,13 @@ public class BallTracker extends util {
 
     public void swapAlignment(boolean alignIntake) { // true if you are at intake align
         if (alignIntake) {
-            if (position<2) {position ++; } else {position = 0; }
-            axonServo.rotate(selector,selectorInfo,positions(!intakeAlign)[position],0.7);
+            position = (position + 1) % 3;
+            axonServo.rotate(selector,selectorInfo, tele, positions(!intakeAlign)[position],1);
             intakeAlign = !intakeAlign;
             int first = ballpos.remove(0);
             ballpos.add(2, first);
         } else {
-            axonServo.rotate(selector,selectorInfo,positions(!intakeAlign)[position],0.7);
+            axonServo.rotate(selector,selectorInfo, tele, positions(!intakeAlign)[position],1);
             intakeAlign = !intakeAlign;
             int first = ballpos.remove(0);
             ballpos.add(2, first);
@@ -58,16 +61,17 @@ public class BallTracker extends util {
     public void turnRight() { // move all values one unit to the right by placing last element in first
         int last = ballpos.remove(2);
         ballpos.add(0,last);
-        if (position < 2) {position++; } else {position = 0; }
-        axonServo.rotate(selector,selectorInfo,positions(intakeAlign)[position],0.7);
+        position = (position + 1) % 3;
+        //axonServo.rotate(selector,selectorInfo, tele,positions(intakeAlign)[position],1);
+        axonServo.rotate(selector,selectorInfo,tele,positions(intakeAlign)[position],1);
         // sorter can rotate in proper directions
     }
 
     public void turnLeft() { // reverse of turnright
         int first = ballpos.remove(0);
         ballpos.add(2,first);
-        if (position > 0) {position--; } else {position = 2; }
-        axonServo.rotate(selector, selectorInfo, positions(intakeAlign)[position],0.7);
+        position = (position - 1) % 3;
+        axonServo.rotate(selector, selectorInfo, tele, positions(intakeAlign)[position],1);
     }
 
     public void turnToEmpty() {
