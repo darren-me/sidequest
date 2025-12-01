@@ -16,20 +16,14 @@ import org.firstinspires.ftc.teamcode.AxonServo;
 public class collect extends LinearOpMode {
     private RobotFunctions auto;
     private Intake intake;
-    private BallColorDetection color;
-    private AxonServo axonServo;
 
     GoBildaPinpointDriver odo;
     @Override
     public void runOpMode() throws InterruptedException {
         auto = new RobotFunctions(hardwareMap, telemetry);
         intake = new Intake(hardwareMap, telemetry);
-        color = new BallColorDetection(hardwareMap);
         CRServo servo = hardwareMap.get(CRServo.class, "selector");
         servo.setDirection(DcMotorSimple.Direction.FORWARD);
-
-        axonServo = new AxonServo();
-
 
         telemetry.addLine("Waiting for start...");
         telemetry.update();
@@ -40,11 +34,10 @@ public class collect extends LinearOpMode {
         intake.startIntake(false);
         AnalogInput servoInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
 
-        axonServo.initServoAnalog(servo, servoInfo);
-        axonServo.switchNextPosition(servo, servoInfo, telemetry, 1);
+        //axonServo.switchNextPosition(servo, servoInfo, telemetry, 1);
 
         if (opModeIsActive()) {
-            auto.beginCollect(this,10000);
+            auto.beginCollect(this, 1000000000);
         }
     }
 }
