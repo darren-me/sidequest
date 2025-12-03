@@ -429,31 +429,4 @@ public class RobotFunctions extends HardwareInit {
         }
         transfer.setPower(0);
     }
-
-    // Makes the crservo turn to some place
-    public void testCRServo(LinearOpMode opmode) {
-        tele.addData("a","in testcrservo program");
-        tele.update();
-        selector.setPower(0.5);/*
-        while (selectorInfo.getVoltage()<0.2     && opmode.opModeIsActive()) {
-            tele.addData("voltage:",selectorInfo.getVoltage());
-            tele.update();
-        }
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        selector.setPower(-0.5);
-        while (selectorInfo.getVoltage()>0.1 && opmode.opModeIsActive()) {
-            tele.addData("voltage", selectorInfo.getVoltage());
-            tele.update();
-        }
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-
-        }*/
-    }
 }
