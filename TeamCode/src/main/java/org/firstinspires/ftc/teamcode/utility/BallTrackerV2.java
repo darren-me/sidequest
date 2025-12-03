@@ -27,7 +27,9 @@ public class BallTrackerV2 extends util {
 
     public void turnToColor(int color) {
         position = ballpos.indexOf(color);
-        selector.setPosition(intakePositions.get(position));
+        if (intakePositions.get(position) != -1) {
+            selector.setPosition(intakePositions.get(position));
+        }
     }
 
     public void turnToNext() {
