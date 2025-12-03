@@ -27,7 +27,7 @@ public class HardwareInit {
     public final DcMotor transfer;
     public final DcMotor motor;
     public final Servo servoTest;
-    //public final CRServo selector;
+//    public final CRServo selector;
     public final Servo selector;
     public final AnalogInput selectorInfo;
     public final IMU imu;
@@ -58,8 +58,12 @@ public class HardwareInit {
         br.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // non-drivetrain motors and servos
+//        selector = hardwareMap.get(CRServo.class, "selector");
+//        selector.setDirection(CRServo.Direction.FORWARD);
+
         selector = hardwareMap.get(Servo.class, "selector");
         selector.setDirection(Servo.Direction.FORWARD);
+        selector.setPosition(0);
 
         servoTest = hardwareMap.get(Servo.class, "servoTest");
 

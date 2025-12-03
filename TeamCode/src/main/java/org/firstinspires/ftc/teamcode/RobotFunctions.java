@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import androidx.annotation.NonNull;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.teamcode.utility.BallTrackerV1;
+import org.firstinspires.ftc.teamcode.utility.BallTrackerV2;
 import org.firstinspires.ftc.teamcode.utility.Intake;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.utility.PIDFController;
 
 public class RobotFunctions extends HardwareInit {
     public final Intake intake;
-    public final BallTrackerV1 ballTrackerV1;
+    public final BallTrackerV2 ballTrackerV2;
     public final BallColorDetection ballColorDetection;
     public final AxonServo axonServo;
     public final PIDFController pidf;
@@ -38,7 +38,7 @@ public class RobotFunctions extends HardwareInit {
 
         // tracker and i/o functions
         intake = new Intake(hardwareMap,tele);
-        ballTrackerV1 = new BallTrackerV1(hardwareMap,tele);
+        ballTrackerV2 = new BallTrackerV2(hardwareMap,tele);
         ballColorDetection = new BallColorDetection(hardwareMap);
         axonServo = new AxonServo();
         //PIDFController!
@@ -295,28 +295,17 @@ public class RobotFunctions extends HardwareInit {
     }
 
     public void beginCollect(LinearOpMode opMode, long timeout) {
-        //ballTrackerV1.turnToEmpty();
         intake.setFast();
         intake.startIntake(false);
         double turned = 0;
-        long cycles = 0;
         while (turned<=2 && opMode.opModeIsActive()) {
             startMotors(0.2);
             int color = ballColorDetection.getColor(10, 0);
             if (color != 0) {
-                ballTrackerV1.intakeElement(color);
-                ballTrackerV1.turnRight();
                 turned++;
                 stopMotors();
-                try {
-                    Thread.sleep(300);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
+                ballTrackerV2.turnToNext();
             }
-            cycles++;
-            tele.addData("Tracked positions:", ballTrackerV1.ballpos);
-            tele.addData("Voltage:",selectorInfo.getVoltage());
             tele.update();
         }
         intake.stopMotor();
@@ -419,7 +408,7 @@ public class RobotFunctions extends HardwareInit {
         motor.setPower(prepareShoot(opMode));
         transfer.setPower(-0.5);
         for (int color : order) {
-            ballTrackerV1.turnToColor(color);
+            ballTrackerV2.turnToColor(color);
             transfer.setPower(-0.5);
             try {
                 Thread.sleep(750);
