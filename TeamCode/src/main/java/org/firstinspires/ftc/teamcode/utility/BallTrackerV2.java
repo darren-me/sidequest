@@ -6,12 +6,15 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.AxonServo;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Arrays;
 
 
 // Ball position tracker goes: 0--> empty; 1--> purple; 2--> green
 
 public class BallTrackerV2 extends util {
     public ArrayList<Integer> ballpos = new ArrayList<>(3);
+    List<Integer> intakePositions = List.of(1, 2, 3);
     private int position = 0; // index of list for current voltage value
     private float maxDegrees = 350; // How far the servo controlling spindexer can go
 
@@ -22,47 +25,24 @@ public class BallTrackerV2 extends util {
         }
     }
 
-// Turn right is clockwise turn; left is counterclockwise. Think of it looking at the turning
-// mechanism from above.
-
-    public void turnRight() { // move all values one unit to the right by placing last element in first
-        int last = ballpos.remove(2);
-        ballpos.add(0,last);
-        position = (position + 1) % 3;
-        //axonServo.rotate(selector,selectorInfo, tele,positions(intakeAlign)[position],1);
-        axonServo.rotate(selector,selectorInfo,tele,positions(intakeAlign)[position],1);
-        // sorter can rotate in proper directions
-    }
-
-    public void turnLeft() { // reverse of turnright
-        int first = ballpos.remove(0);
-        ballpos.add(2,first);
-        position = (position - 1) % 3;
-        axonServo.rotate(selector, selectorInfo, tele, positions(intakeAlign)[position],1);
-    }
 
     public void turnToEmpty() {
-        if (ballpos.get(1) == 0) {
-            turnLeft();
-        } else if (ballpos.get(2) == 0) {
-            turnRight();
-        } else {
-            assert true;
-        }
+        turnToColor(0);
     }
 
     public void turnToColor(int color) {
-        if (ballpos.get(1) == color) {
-            turnLeft();
-        } else if (ballpos.get(2) == color) {
-            turnRight();
-        } else {
-            assert true;
-        }
+        int colorLocation = ballpos.indexOf(color);
+        position = colorLocation;
+        selector.setPosition(intakePositions.get(position));
+    }
+
+    public void turnToNext() {
+        position++;
+        selector.setPosition(intakePositions.get(position));
     }
 
     public void intakeElement(int element) {
-        ballpos.set(0,element); // Sets intake slot to whatever color it is
+        ballpos.set(0, element); // Sets intake slot to whatever color it is
     }
 
     public void outtakeElement() {
