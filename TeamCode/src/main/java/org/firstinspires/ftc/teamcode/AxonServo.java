@@ -10,12 +10,6 @@ public class AxonServo { // Axon servo utility
     private final double[] positions = {0.55, 1.65, 2.75};
     private int index = 0;
 
-    public void initServoAnalog(CRServo servo, AnalogInput ai) {
-        // VERY important servo function, since axon servos do not start tracking voltage until it moves
-        servo.setDirection(DcMotorSimple.Direction.FORWARD);
-        servo.setPower(0);
-    }
-
     public void servoRotate(CRServo servo, AnalogInput ai, double angle, double speed) {
         if (angle < 360 && angle > -360) {
             DcMotorSimple.Direction direction;
@@ -52,7 +46,7 @@ public class AxonServo { // Axon servo utility
     }
 
     public void rotate(CRServo servo, AnalogInput ai, Telemetry tele, double voltage, double speed) {
-        DcMotorSimple.Direction direction = (ai.getVoltage() < 0) ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD;
+        DcMotorSimple.Direction direction = (voltage - ai.getVoltage() < 0) ? DcMotorSimple.Direction.FORWARD : DcMotorSimple.Direction.REVERSE;
         servo.setDirection(direction);
 
         while (Math.abs(ai.getVoltage() - voltage) > 0.05) {

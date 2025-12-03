@@ -1,12 +1,9 @@
 package org.firstinspires.ftc.teamcode;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
+import org.firstinspires.ftc.teamcode.utility.BallTrackerV1;
 import org.firstinspires.ftc.teamcode.utility.PIDFController;
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -15,21 +12,12 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.RobotLog;
-import com.sun.tools.javac.tree.DCTree;
-import org.firstinspires.ftc.teamcode.utility.BallTracker;
-import org.firstinspires.ftc.teamcode.BallColorDetection;
-import org.firstinspires.ftc.teamcode.AxonServo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
-import java.security.KeyStore;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 
 
 @TeleOp(name="peepeepoopoo", group="Linear OpMode")
@@ -94,7 +82,7 @@ public class peepeepoopoo extends LinearOpMode {
     private CRServo selector;
     private DcMotor motor;
 
-    //private BallTracker bt;
+    //private BallTrackerV1 bt;
 
 
     boolean aPressed = false;
@@ -106,7 +94,7 @@ public class peepeepoopoo extends LinearOpMode {
     @Override
     public void runOpMode() {
         BallColorDetection cd = new BallColorDetection(hardwareMap);
-        BallTracker bt = new BallTracker(hardwareMap, telemetry);
+        BallTrackerV1 bt = new BallTrackerV1(hardwareMap, telemetry);
         AnalogInput selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
         motor = hardwareMap.get(DcMotor.class, "motorTest");
         IN = hardwareMap.get(DcMotor.class, "intake");
@@ -122,7 +110,7 @@ public class peepeepoopoo extends LinearOpMode {
         test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
         servoTest = hardwareMap.get(Servo.class, "servoTest");
         selector = hardwareMap.get(CRServo.class, "selector");
-        //bt = new BallTracker(hardwareMap,telemetry);
+        //bt = new BallTrackerV1(hardwareMap,telemetry);
 
         axonServo = new AxonServo();
         //Waypoint1
