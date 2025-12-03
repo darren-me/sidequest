@@ -9,14 +9,13 @@ public class SorterTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-
         telemetry.addLine("Waiting for start...");
         telemetry.update();
 
         waitForStart();
 
         while (opModeIsActive()) {
-            ballTracker.turnToNextIntake();
+            ballTracker.turnToNext();
         }
     }
 }
