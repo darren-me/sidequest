@@ -41,5 +41,6 @@ public class BallTrackerV2 extends util {
 
     public void outtakeElement() {
         ballpos.set(0, 0); // Sets outtake slot to empty
+
     }
 }
