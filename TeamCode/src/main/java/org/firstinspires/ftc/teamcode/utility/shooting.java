@@ -19,8 +19,6 @@ public class shooting extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         auto = new RobotFunctions(hardwareMap, telemetry);
         intake = new Intake(hardwareMap, telemetry);
-        CRServo servo = hardwareMap.get(CRServo.class, "selector");
-        servo.setDirection(DcMotorSimple.Direction.FORWARD);
 
         telemetry.addLine("Waiting for start...");
         telemetry.update();

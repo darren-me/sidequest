@@ -20,6 +20,12 @@ public class BallTrackerV2 extends util {
         for (int i = 0; i < 3; i++) {
             ballpos.add(i, 0);
         }
+        for (int i = 0; i < 3; i++) {
+            intakePositions.add(i, 0.2+(i*0.4));
+        }
+        for (int i = 0; i < 3; i++) {
+            outtakePositions.add(i, (i*0.4));
+        }
     }
 
 
@@ -40,7 +46,7 @@ public class BallTrackerV2 extends util {
     }
 
     public void turnToNextOuttake() {
-        outtakePosition = (intakePosition + 1) % 3;
+        outtakePosition = (outtakePosition + 1) % 3;
         selector.setPosition(outtakePositions.get(outtakePosition));
     }
 
