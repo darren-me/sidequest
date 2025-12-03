@@ -14,7 +14,7 @@ public class BallTrackerV2 extends util {
 
     public BallTrackerV2(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap, telemetry);
-        selector.scaleRange(0,1.0); // tune second value until its an optimal value for the servo
+        selector.scaleRange(0, 1.0); // tune second value until its an optimal value for the servo
         for (int i = 0; i < 3; i++) {
             ballpos.add(i, 0);
         }
@@ -40,6 +40,6 @@ public class BallTrackerV2 extends util {
     }
 
     public void outtakeElement() {
-        ballpos.set(0,0); // Sets outtake slot to empty
+        ballpos.set(0, 0); // Sets outtake slot to empty
     }
 }
