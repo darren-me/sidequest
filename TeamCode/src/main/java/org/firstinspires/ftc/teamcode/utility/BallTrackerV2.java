@@ -31,7 +31,7 @@ public class BallTrackerV2 extends util {
     }
 
     public void turnToNext() {
-        position++;
+        position = (position + 1) % 3;
         selector.setPosition(intakePositions.get(position));
     }
 
