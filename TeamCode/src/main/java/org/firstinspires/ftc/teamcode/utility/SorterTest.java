@@ -2,9 +2,6 @@ package org.firstinspires.ftc.teamcode.utility;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.Servo;
-
-import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
 
 @Autonomous(name="SorterTest",group="testing")
 public class SorterTest extends LinearOpMode {
@@ -19,7 +16,7 @@ public class SorterTest extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            ballTracker.turnToNext();
+            ballTracker.turnToNextIntake();
         }
     }
 }

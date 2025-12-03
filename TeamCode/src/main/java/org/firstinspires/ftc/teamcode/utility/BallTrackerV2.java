@@ -5,12 +5,14 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.ArrayList;
-// Ball position tracker goes: 0--> empty; 1--> purple; 2--> green
+// Ball intakePosition tracker goes: 0--> empty; 1--> purple; 2--> green
 
 public class BallTrackerV2 extends util {
     public ArrayList<Integer> ballpos = new ArrayList<>(3);
-    private int position = 0; // index of list for current voltage value
+    private int intakePosition = 0; // index of list for current voltage value
+    private int outtakePosition = 0;
     ArrayList<Double> intakePositions = new ArrayList<>();
+    ArrayList<Double> outtakePositions = new ArrayList<>();
 
     public BallTrackerV2(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap, telemetry);
@@ -26,15 +28,20 @@ public class BallTrackerV2 extends util {
     }
 
     public void turnToColor(int color) {
-        position = ballpos.indexOf(color);
-        if (intakePositions.get(position) != -1) {
-            selector.setPosition(intakePositions.get(position));
+        if (ballpos.contains(color)) {
+            outtakePosition = ballpos.indexOf(color);
+            selector.setPosition(outtakePositions.get(outtakePosition));
         }
     }
 
-    public void turnToNext() {
-        position = (position + 1) % 3;
-        selector.setPosition(intakePositions.get(position));
+    public void turnToNextIntake() {
+        intakePosition = (intakePosition + 1) % 3;
+        selector.setPosition(intakePositions.get(intakePosition));
+    }
+
+    public void turnToNextOuttake() {
+        outtakePosition = (intakePosition + 1) % 3;
+        selector.setPosition(outtakePositions.get(outtakePosition));
     }
 
     public void intakeElement(int element) {

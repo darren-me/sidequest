@@ -304,7 +304,7 @@ public class RobotFunctions extends HardwareInit {
             if (color != 0) {
                 turned++;
                 stopMotors();
-                ballTrackerV2.turnToNext();
+                ballTrackerV2.turnToNextIntake();
             }
             tele.update();
         }
