@@ -1,29 +1,28 @@
 package org.firstinspires.ftc.teamcode.utility;
 
-import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.CRServo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.AxonServo;
 
 import java.util.ArrayList;
 
+
+// Ball tracker for continuous rotation servo (very L)
 // Ball position tracker goes: 0--> empty; 1--> purple; 2--> green
 
-public class BallTracker extends util {
+public class BallTrackerV1 extends util {
     public ArrayList<Integer> ballpos = new ArrayList<>(3);
     public final AxonServo axonServo;
-    private static final double[] intakePositions = {0.55, 1.65, 2.75};
-    private static final double[] outtakePositions = {0,1.1,2.2};
-    private boolean intakeAlign = false; //which list (which alignment is sorter at)
+    private static final double[] intakePositions = {0,1.1,2.2};
+    private static final double[] outtakePositions = {0.55,1.65,2.75};
+    private boolean intakeAlign = true; //which list (which alignment is sorter at)
     private int position = 0; // index of list for current voltage value
 
-    public BallTracker(HardwareMap hardwareMap, Telemetry telemetry) {
+    public BallTrackerV1(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap, telemetry);
         axonServo = new AxonServo();
-        axonServo.rotate(selector, selectorInfo, tele, 0, 1);
+        //axonServo.rotate(selector, selectorInfo, tele, 3.25, 1);
         for (int i=0;i<3;i++) {
             ballpos.add(i, 0);
     }
@@ -40,15 +39,24 @@ public class BallTracker extends util {
         }
     }
 
+    public boolean checkEmpty() {
+        for (int el : ballpos) {
+            if (el!=0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public void swapAlignment(boolean alignIntake) { // true if you are at intake align
         if (alignIntake) {
             position = (position + 1) % 3;
-            axonServo.rotate(selector,selectorInfo, tele, positions(!intakeAlign)[position],1);
+            //axonServo.rotate(selector,selectorInfo, tele, positions(!intakeAlign)[position],1);
             intakeAlign = !intakeAlign;
             int first = ballpos.remove(0);
             ballpos.add(2, first);
         } else {
-            axonServo.rotate(selector,selectorInfo, tele, positions(!intakeAlign)[position],1);
+            //axonServo.rotate(selector,selectorInfo, tele, positions(!intakeAlign)[position],1);
             intakeAlign = !intakeAlign;
             int first = ballpos.remove(0);
             ballpos.add(2, first);
@@ -62,8 +70,7 @@ public class BallTracker extends util {
         int last = ballpos.remove(2);
         ballpos.add(0,last);
         position = (position + 1) % 3;
-        //axonServo.rotate(selector,selectorInfo, tele,positions(intakeAlign)[position],1);
-        axonServo.rotate(selector,selectorInfo,tele,positions(intakeAlign)[position],1);
+        //axonServo.rotate(selector,selectorInfo, tele,positions(intakeAlign)[position],1);]
         // sorter can rotate in proper directions
     }
 
@@ -71,13 +78,23 @@ public class BallTracker extends util {
         int first = ballpos.remove(0);
         ballpos.add(2,first);
         position = (position - 1) % 3;
-        axonServo.rotate(selector, selectorInfo, tele, positions(intakeAlign)[position],1);
+        //axonServo.rotate(selector, selectorInfo, tele, positions(intakeAlign)[position],1);
     }
 
     public void turnToEmpty() {
         if (ballpos.get(1) == 0) {
             turnLeft();
         } else if (ballpos.get(2) == 0) {
+            turnRight();
+        } else {
+            assert true;
+        }
+    }
+
+    public void turnToColor(int color) {
+        if (ballpos.get(1) == color) {
+            turnLeft();
+        } else if (ballpos.get(2) == color) {
             turnRight();
         } else {
             assert true;

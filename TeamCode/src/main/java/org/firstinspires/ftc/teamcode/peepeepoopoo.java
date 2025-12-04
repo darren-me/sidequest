@@ -1,12 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
+import org.firstinspires.ftc.teamcode.utility.BallTrackerV1;
+import org.firstinspires.ftc.teamcode.utility.BallTrackerV2;
 import org.firstinspires.ftc.teamcode.utility.PIDFController;
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -15,26 +13,16 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.RobotLog;
-import com.sun.tools.javac.tree.DCTree;
-import org.firstinspires.ftc.teamcode.utility.BallTracker;
-import org.firstinspires.ftc.teamcode.BallColorDetection;
-import org.firstinspires.ftc.teamcode.AxonServo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
-import java.security.KeyStore;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 
 
 @TeleOp(name="peepeepoopoo", group="Linear OpMode")
 public class peepeepoopoo extends LinearOpMode {
-
 
     ElapsedTime delayTimer = new ElapsedTime();
     private final ElapsedTime runtime = new ElapsedTime();
@@ -92,22 +80,22 @@ public class peepeepoopoo extends LinearOpMode {
 
     private PIDFController pidf;
 
-    private CRServo selector;
+    private Servo selector;
     private DcMotor motor;
 
-    //private BallTracker bt;
+    //private BallTrackerV1 bt;
 
 
     boolean aPressed = false;
     boolean waiting = false;
-    double delaySeconds = 0.5;
+    double delaySeconds = 0.75;
 
     private AxonServo axonServo;
 
     @Override
     public void runOpMode() {
-        BallColorDetection color = new BallColorDetection(hardwareMap);
-        BallTracker bt = new BallTracker(hardwareMap, telemetry);
+        BallColorDetection cd = new BallColorDetection(hardwareMap);
+        BallTrackerV2 bt = new BallTrackerV2(hardwareMap, telemetry);
         AnalogInput selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
         motor = hardwareMap.get(DcMotor.class, "motorTest");
         IN = hardwareMap.get(DcMotor.class, "intake");
@@ -122,8 +110,8 @@ public class peepeepoopoo extends LinearOpMode {
         DcMotor transfer = hardwareMap.get(DcMotor.class, "transfer");
         test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
         servoTest = hardwareMap.get(Servo.class, "servoTest");
-        selector = hardwareMap.get(CRServo.class, "selector");
-        //bt = new BallTracker(hardwareMap,telemetry);
+        selector = hardwareMap.get(Servo.class, "selector");
+        //bt = new BallTrackerV1(hardwareMap,telemetry);
 
         axonServo = new AxonServo();
         //Waypoint1
@@ -234,17 +222,6 @@ public class peepeepoopoo extends LinearOpMode {
 
 
         while (opModeIsActive()) {
-            //waypoint1
-            if (color.getColor(20, 0) != 0) {
-                axonServo.switchNextPosition(selector, selectorInfo,1);
-                //auto.stopMotors();
-//                try {
-//                    Thread.sleep(500);
-//                } catch (InterruptedException e) {
-//                    Thread.currentThread().interrupt();
-//                }
-                //auto.startMotors(0.2);
-            }
             /*
             if (cd.getColor(1,1) == 0){
                 bt.intakeElement(cd.getColor(1,0));
@@ -636,7 +613,7 @@ public class peepeepoopoo extends LinearOpMode {
                 // first motor command
                 //transfer.setPower(-1);
                 //selector.setPower(0.145);
-
+                bt.turnToNextIntake();
 
             }
 
@@ -661,7 +638,7 @@ public class peepeepoopoo extends LinearOpMode {
                 transfer.setPower(-1);
 
                 //selector.setPower(0.145);
-
+                bt.turnToNextOuttake();
 
             }
 

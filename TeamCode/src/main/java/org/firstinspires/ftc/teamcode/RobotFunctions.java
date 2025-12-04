@@ -2,12 +2,9 @@ package org.firstinspires.ftc.teamcode;
 
 import androidx.annotation.NonNull;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AxesOrder;
-import org.firstinspires.ftc.robotcore.external.navigation.AxesReference;
-import org.firstinspires.ftc.robotcore.external.navigation.Orientation;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.utility.BallTrackerV2;
 import org.firstinspires.ftc.teamcode.utility.Intake;
-import org.firstinspires.ftc.teamcode.utility.BallTracker;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -20,7 +17,7 @@ import org.firstinspires.ftc.teamcode.utility.PIDFController;
 
 public class RobotFunctions extends HardwareInit {
     public final Intake intake;
-    public final BallTracker ballTracker;
+    public final BallTrackerV2 ballTrackerV2;
     public final BallColorDetection ballColorDetection;
     public final AxonServo axonServo;
     public final PIDFController pidf;
@@ -41,7 +38,7 @@ public class RobotFunctions extends HardwareInit {
 
         // tracker and i/o functions
         intake = new Intake(hardwareMap,tele);
-        ballTracker = new BallTracker(hardwareMap,tele);
+        ballTrackerV2 = new BallTrackerV2(hardwareMap,tele);
         ballColorDetection = new BallColorDetection(hardwareMap);
         axonServo = new AxonServo();
         //PIDFController!
@@ -52,8 +49,6 @@ public class RobotFunctions extends HardwareInit {
 
         double kV = 1.0 / MAX_RPM;   // feedforward model
         pidf = new PIDFController(coeff, kV, 0, 0);
-
-        axonServo.initServoAnalog(selector,selectorInfo);
     }
 
     // adjustError: returns updated values based on parameters error and kp
@@ -300,49 +295,33 @@ public class RobotFunctions extends HardwareInit {
     }
 
     public void beginCollect(LinearOpMode opMode, long timeout) {
-        //ballTracker.turnToEmpty();
         intake.setFast();
         intake.startIntake(false);
         double turned = 0;
-        long cycles = 0;
         while (turned<=2 && opMode.opModeIsActive()) {
             startMotors(0.2);
             int color = ballColorDetection.getColor(10, 0);
             if (color != 0) {
-                ballTracker.intakeElement(color);
-                ballTracker.turnRight();
                 turned++;
                 stopMotors();
-                try {
-                    Thread.sleep(300);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
+                ballTrackerV2.turnToNextIntake();
             }
-            cycles++;
-            tele.addData("Tracked positions:",ballTracker.ballpos);
-            tele.addData("Voltage:",selectorInfo.getVoltage());
             tele.update();
         }
         intake.stopMotor();
     }
 
-    public void shoot(LinearOpMode opMode) {
+    public double prepareShoot(LinearOpMode opMode) {
         double prevPos = motor.getCurrentPosition();
         double prevTime = opMode.getRuntime();
-        double oldTime = opMode.getRuntime();
         double prevRpm = 0;
-        double startTime = opMode.getRuntime();
+        double rpm = prevRpm;
+        double output = 0;
 
-        while (opMode.opModeIsActive()) {
+        while (opMode.opModeIsActive() && rpm<5600) {
             if (odo != null) {
                 odo.update();
             }
-
-            double newTime = opMode.getRuntime();
-            double loopTime = newTime - oldTime;
-            double frequency = 1 / loopTime;
-            oldTime = newTime;
 
             //More PIDF
             double currPos = motor.getCurrentPosition();
@@ -353,85 +332,45 @@ public class RobotFunctions extends HardwareInit {
             if (deltaTime <= 0) deltaTime = 0.001;
 
             // some goofy hack that sets up the average to stabilize more.
-            double revolutionsFly = deltaPos / 28;
-            double rpm = (revolutionsFly / deltaTime) * 60.0;
+            double revolutionsFly = deltaPos / CPR;
+            rpm = (revolutionsFly / deltaTime) * 60.0;
             if (prevRpm != 0){
                 rpm = (rpm + prevRpm )/2.0;
             }
             prevRpm = rpm;
 
             pidf.targetVelocity = TARGET_RPM;
-            double output = pidf.update(System.nanoTime(), 0.0, rpm);
+            output = pidf.update(System.nanoTime(), 0.0, rpm);
 
             // Clamp output
             output = Math.max(-1.0, Math.min(1.0, output));
 
-
-
-
             // ---------------------------Limelight system implementation
-            double currentTime = opMode.getRuntime() - startTime;
-
             LLResult result = limelight.getLatestResult();
 
             if (result != null) {
                 if (result.isValid()) {
                     Pose3D botpose = result.getBotpose();
-                    //telemetry.addData("Botpose", botpose.toString());
+                    tele.addData("Botpose", botpose.toString());
+                } else {
+                    tele.addData("Botpose", "invalid");
                 }
+            } else {
+                tele.addData("null? ","yes");
             }
 
 
             // --------------------------LimeLight Done -----------------------
-
-            double max;
-
             // Slowdown factor. Increase this number to scale down power sent to motor
             double K = 3.0;
-            // Combine the joystick requests for each axis-motion to determine each wheel's power.
-            // Set up a variable for each drive wheel to save the power level for telemetry.
             double rotopow = 0;
-            double curr = roto.getCurrentPosition();
 
-            double cpr = 383.6; // Get the CPR from motor type
-            double revolutions = curr / cpr;
-
-// Convert to degrees
-            double angle = revolutions * 360;
-
-// Example: Display the position on the driver station
-            // telemetry.addData("Position (ticks)", curr);
-            //telemetry.addData("Position (rev)", revolutions);
-            //telemetry.addData("Position (degrees)", angle);
-
-            // Normalize the values so no wheel power exceeds 100%.
-            // This ensures that the robot maintains the desired motion
-
-            // This is test code:
-            //
-            // Uncomment the following code to test your motor directions.
-            // Each button should make the corresponding motor run FORWARD.
-            //   1) First get all the motors to take to correct positions on the robot
-            //      by adjusting your Robot Configuration if necessary.
-            //   2) Then make sure they run in the correct direction by modifying the
-            //      the setDirection() calls above.
-            // Once the correct motors move in the correct direction re-comment this code.
-
-//            leftFrontPower  = gamepad1.x ? 1.0 : 0.0;  // X gamepad
-//            leftBackPower   = gamepad1.a ? 1 .0 : 0.0;  // A gamepad
-//            rightFrontPower = gamepad1.y ? 1.0 : 0.0;  // Y gamepad
-//            rightBackPower  = gamepad1.b ? 1.0 : 0.0;  // B gamepad
-
-            // Send calculated power to wheels. Again, K is the slowdown factor
             if (test_magnetic.isPressed()) {
                 K = 20;
             } else { // Otherwise, run the motor
                 K = 3;
             }
             roto.setPower(rotopow / K);
-
-
-
 
             assert result != null;
             if (result.getTx() > 6){
@@ -457,92 +396,26 @@ public class RobotFunctions extends HardwareInit {
             prevPos = currPos;
             prevTime = currTime;
 
-//            if (gamepad2.aWasPressed() && !aPressed) {
-//                // Step 1: start action
-//                aPressed = true;
-//                waiting = true;
-//                delayTimer.reset();
-//
-//                // first motor command
-//                //transfer.setPower(-1);
-//                selector.setPower(0.145);
-//
-//
-//            }
-//
-//            if (waiting) {
-//                if (delayTimer.seconds() >= delaySeconds) {
-//                    // Step 2: after delay, run next motor command
-//                    transfer.setPower(0);
-//                    selector.setPower(0);
-//                    waiting = false;   // reset for next button press
-//                    aPressed = false;
-//                }
-//            }
-//
-//
-//            if (gamepad2.xWasPressed() && !aPressed) {
-//                // Step 1: start action
-//                aPressed = true;
-//                waiting = true;
-//                delayTimer.reset();
-//
-//                // first motor command
-//                transfer.setPower(-1);
-//
-//                selector.setPower(0.145);
-//
-//
-//            }
-//
-//            if (waiting) {
-//                if (delayTimer.seconds() >= delaySeconds) {
-//                    // Step 2: after delay, run next motor command
-//                    transfer.setPower(0);
-//                    selector.setPower(0);
-//                    waiting = false;   // reset for next button press
-//                    aPressed = false;
-//                }
-//            }
-//
-//            if (gamepad2.yWasPressed()){
-//                if (input == true){
-//                    IN.setPower(-1);
-//                    input = false;
-//                } else if (input == false) {
-//                    IN.setPower((1));
-//                    input = true;
-//                }
-//            }
             motor.setPower(output);
+            tele.addData("test","test");
+            tele.addData("rpm",rpm);
+            tele.update();
         }
-        motor.setPower(0);
+        return output;
     }
 
-    // Makes the crservo turn to some place
-    public void testCRServo(LinearOpMode opmode) {
-        tele.addData("a","in testcrservo program");
-        tele.update();
-        selector.setPower(0.5);/*
-        while (selectorInfo.getVoltage()<0.2     && opmode.opModeIsActive()) {
-            tele.addData("voltage:",selectorInfo.getVoltage());
-            tele.update();
+    public void shoot(LinearOpMode opMode, int[] order) {
+        motor.setPower(prepareShoot(opMode));
+        transfer.setPower(-0.5);
+        for (int color : order) {
+            ballTrackerV2.turnToColor(color);
+            transfer.setPower(-0.5);
+            try {
+                Thread.sleep(750);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
         }
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        selector.setPower(-0.5);
-        while (selectorInfo.getVoltage()>0.1 && opmode.opModeIsActive()) {
-            tele.addData("voltage", selectorInfo.getVoltage());
-            tele.update();
-        }
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-
-        }*/
+        transfer.setPower(0);
     }
 }
