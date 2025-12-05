@@ -9,8 +9,6 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.RobotFunctions;
 import org.firstinspires.ftc.teamcode.utility.Intake;
-import org.firstinspires.ftc.teamcode.BallColorDetection;
-import org.firstinspires.ftc.teamcode.AxonServo;
 
 @Autonomous(name="collect", group="Auto scenarios")
 public class collect extends LinearOpMode {

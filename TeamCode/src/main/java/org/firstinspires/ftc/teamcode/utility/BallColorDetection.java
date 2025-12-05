@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.utility;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.NormalizedRGBA;
     cycles = how many times the color is taken
     time = break in between cycles in milliseconds
     takes the average r, g, b of the sensor and calculates ball color`
-    (might need to change later based on testing)
+    (might need to change later based on te sting)
  */
 public class BallColorDetection {
     private final NormalizedColorSensor cs;
