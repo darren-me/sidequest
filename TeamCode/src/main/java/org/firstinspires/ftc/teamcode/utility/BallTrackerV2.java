@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 // Ball intakePosition tracker goes: 0--> empty; 1--> purple; 2--> green
 
 public class BallTrackerV2 extends util {
@@ -22,13 +23,15 @@ public class BallTrackerV2 extends util {
         color = new BallColorDetection(hardwareMap);
         selector.scaleRange(0, 1.0); // tune second value until its an optimal value for the servo
         for (int i = 0; i < 3; i++) {
-            intakePositions.add(i, 0.2+(i*0.4));
+            intakePositions.add(i, (i*0.38));
         }
         for (int i = 0; i < 3; i++) {
-            outtakePositions.add(i, (i*0.4));
+            outtakePositions.add(i, 0.16+(i*0.38));
+        }
+        for (int i = 0; i < 3; i++) {
+            ballpos.add(i, 0);
         }
     }
-
 
     public void turnToEmpty() {
         turnToColor(0);
@@ -51,28 +54,36 @@ public class BallTrackerV2 extends util {
         selector.setPosition(outtakePositions.get(outtakePosition));
     }
 
-    public void intakeElement(int element) {
-        ballpos.set(0, element); // Sets intake slot to whatever color it is
+    public void intakeElement(int position, int element) {
+        ballpos.set(position, element); // Sets intake slot to whatever color it is
     }
 
-    public void outtakeElement() {
-        ballpos.set(0, 0); // Sets outtake slot to empty
+    public void outtakeElementPos(int position) {
+        ballpos.set(position, 0); // Sets position to empty
     }
+
+    public void outtakeElement(int element) {
+        ballpos.set(ballpos.indexOf(element), 0); // sets the first appearance of given
+        // element to empty
+    }
+
     public void getBalls(int number) {
         int collected = 0;
+        boolean found = false;
         intake.setFast();
         intake.startIntake(false);
-        while (collected != number) {
-            int col = color.getColor(10, 0);
+        while (collected < number) {
+            int col = color.getColor(2, 0);
             if (col != 0) {
                 //intakeElement(col);
-                turnToNextIntake();
-                collected++;
+                if (!found) {
+                    turnToNextIntake();
+                    collected++;
+                    found = true;
+                }
             }
-            try {
-                Thread.sleep(200);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+            if (col == 0 && found) {
+                found = false;
             }
         }
     }
