@@ -18,6 +18,6 @@ public class AutoScenario1_1 extends LinearOpMode {
 
         waitForStart();
         selector.setPosition(0);
-        bt.getBalls(3);
+        bt.getBalls(this,3);
     }
 }

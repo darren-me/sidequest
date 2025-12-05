@@ -21,19 +21,30 @@ public class AutoScenario1_2 extends LinearOpMode {
         telemetry.addLine("Waiting for start...");
         telemetry.update();
 
+        intake.setFast();
+        intake.startIntake(false);
+
+        auto.ballTrackerV2.intakeElement(0,2);
+        auto.ballTrackerV2.intakeElement(1,1);
+        auto.ballTrackerV2.intakeElement(2,1);
+
         waitForStart();
 
         if (opModeIsActive()) {
-            //shoot
-            for (int i = 0; i<3; i++) {
-                auto.TurnTo(this, 0, 0.4);
-                auto.moveTo(this, 0, -1320-(i*610), 0.4, 0.01);
-                //collect function begin
-                auto.moveTo(this, 1140, -1320-(i*610), 0.4, 0.01);
-                //collect function end
-                auto.moveTo(this, 0, -1320, 0.4, 0.01);
-                //shoot
-            }
+            auto.moveTo(this,0,-1320,0.4,0.01);
+            auto.shoot(this, new int[] {});
+
+//            for (int i = 0; i<3; i++) {
+//                if (i!=0) {
+//                    auto.moveTo(this, 0, -1320 - (i * 610), 0.4, 0.01);
+//                }
+//                auto.startMotors(0.25);
+//                auto.ballTrackerV2.getBalls(this,3);
+//                auto.moveTo(this, 1140, -1320-(i*610), 0.4, 0.01);
+//                //collect function end
+//                auto.moveTo(this, 0, -1320, 0.4, 0.01);
+//                //shoot
+//            }
         }
     }
 }

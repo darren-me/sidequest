@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.utility;
 
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -30,6 +32,12 @@ public class BallTrackerV2 extends util {
         }
         for (int i = 0; i < 3; i++) {
             ballpos.add(i, 0);
+        }
+    }
+
+    public void presetPos(int[] colors) { // ONLY to be used on preset positions (random)
+        for (int color : colors) {
+            ballpos.add(color);
         }
     }
 
@@ -67,15 +75,15 @@ public class BallTrackerV2 extends util {
         // element to empty
     }
 
-    public void getBalls(int number) {
+    public void getBalls(LinearOpMode opMode, int number) {
         int collected = 0;
         boolean found = false;
         intake.setFast();
         intake.startIntake(false);
-        while (collected < number) {
-            int col = color.getColor(2, 0);
+        while (collected < number && opMode.opModeIsActive()) {
+            int col = color.getColor(1, 0);
             if (col != 0) {
-                //intakeElement(col);
+                intakeElement(collected,1); // Filler for now so that all the balls are there
                 if (!found) {
                     turnToNextIntake();
                     collected++;
