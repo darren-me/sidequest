@@ -8,6 +8,8 @@ import org.firstinspires.ftc.teamcode.utility.Intake;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -309,6 +311,22 @@ public class RobotFunctions extends HardwareInit {
             tele.update();
         }
         intake.stopMotor();
+    }
+
+    public double calculateRPM(DcMotor motor, OpMode opMode, double cPr) {
+        // Take the motor with encoder and get deltas to calculate rpm, with regard to counts/rev
+        double prevPos = motor.getCurrentPosition();
+        double prevTime = opMode.getRuntime();
+
+        double currPos = motor.getCurrentPosition();
+        double currTime = opMode.getRuntime();
+
+        double deltaPos = currPos - prevPos;
+        double deltaTime = currTime - prevTime;
+        if (deltaTime <= 0) deltaTime = 0.001;
+
+        double revolutionsFly = deltaPos / cPr;
+        return (revolutionsFly / deltaTime) * 60.0;
     }
 
     public double prepareShoot(LinearOpMode opMode) {

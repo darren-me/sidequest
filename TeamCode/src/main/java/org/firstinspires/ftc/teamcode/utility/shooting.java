@@ -25,11 +25,7 @@ public class shooting extends LinearOpMode {
 
         waitForStart();
 
-        AnalogInput servoInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
-
-        //axonServo.switchNextPosition(servo, servoInfo, telemetry, 1);
-
-        while (opModeIsActive()) {
+        if (opModeIsActive()) {
             auto.shoot(this, new int[]{1, 1, 2});
         }
     }
