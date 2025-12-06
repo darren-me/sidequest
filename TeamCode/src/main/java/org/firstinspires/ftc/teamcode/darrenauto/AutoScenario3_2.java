@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.darrenauto;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.RobotFunctions;
+import org.firstinspires.ftc.teamcode.utility.RobotFunctions;
 
 @Autonomous(name="Scenario 3 red", group="Auto scenarios")
 public class AutoScenario3_2 extends LinearOpMode{

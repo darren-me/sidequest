@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.HardwareInit;
-import org.firstinspires.ftc.teamcode.RobotFunctions;
+import org.firstinspires.ftc.teamcode.utility.RobotFunctions;
 import org.firstinspires.ftc.teamcode.utility.Intake;
 
 @Autonomous(name="Scenario 1 red", group="Auto scenarios")

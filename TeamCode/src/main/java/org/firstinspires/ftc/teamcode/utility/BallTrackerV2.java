@@ -1,12 +1,11 @@
 package org.firstinspires.ftc.teamcode.utility;
 
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.RobotFunctions;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 // Ball intakePosition tracker goes: 0--> empty; 1--> purple; 2--> green
 
 public class BallTrackerV2 extends util {
@@ -70,13 +69,13 @@ public class BallTrackerV2 extends util {
         // element to empty
     }
 
-    public void getBalls(int number) {
+    public void getBalls(LinearOpMode opMode, int number) {
         int collected = 0;
         boolean found = false;
         intake.setFast();
         intake.startIntake(false);
         r.startMotors(0.4);
-        while (collected < number) {
+        while (collected < number && opMode.opModeIsActive()) {
             int col = color.getColor(2);
             if (col != 0) {
                 //intakeElement(col);
@@ -93,6 +92,5 @@ public class BallTrackerV2 extends util {
             }
         }
         r.stopMotors();
-        //hello bye
     }
 }

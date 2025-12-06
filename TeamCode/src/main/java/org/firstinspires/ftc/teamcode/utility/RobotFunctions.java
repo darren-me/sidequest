@@ -1,11 +1,9 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.utility;
 
 import androidx.annotation.NonNull;
 
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-import org.firstinspires.ftc.teamcode.utility.BallColorDetection;
-import org.firstinspires.ftc.teamcode.utility.BallTrackerV2;
-import org.firstinspires.ftc.teamcode.utility.Intake;
+import org.firstinspires.ftc.teamcode.AxonServo;
+import org.firstinspires.ftc.teamcode.HardwareInit;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -16,9 +14,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.utility.PIDFController;
-
-import java.util.Arrays;
 
 public class RobotFunctions extends HardwareInit {
     public final Intake intake;
