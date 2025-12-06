@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.utility;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.RobotFunctions;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,6 +15,7 @@ public class BallTrackerV2 extends util {
     private int outtakePosition = 0;
     private final Intake intake;
     private final BallColorDetection color;
+    RobotFunctions r;
     ArrayList<Double> intakePositions = new ArrayList<>();
     ArrayList<Double> outtakePositions = new ArrayList<>();
 
@@ -22,6 +24,7 @@ public class BallTrackerV2 extends util {
         intake = new Intake(hardwareMap, telemetry);
         color = new BallColorDetection(hardwareMap);
         selector.scaleRange(0, 1.0); // tune second value until its an optimal value for the servo
+        r = new RobotFunctions(hardwareMap, telemetry);
         for (int i = 0; i < 3; i++) {
             intakePositions.add(i, (i*0.38));
         }
@@ -72,11 +75,13 @@ public class BallTrackerV2 extends util {
         boolean found = false;
         intake.setFast();
         intake.startIntake(false);
+        r.startMotors(0.4);
         while (collected < number) {
-            int col = color.getColor(2, 0);
+            int col = color.getColor(2);
             if (col != 0) {
                 //intakeElement(col);
                 if (!found) {
+                    r.startMotors(0.1);
                     turnToNextIntake();
                     collected++;
                     found = true;
@@ -84,7 +89,9 @@ public class BallTrackerV2 extends util {
             }
             if (col == 0 && found) {
                 found = false;
+                r.startMotors(0.4);
             }
         }
+        r.stopMotors();
     }
 }

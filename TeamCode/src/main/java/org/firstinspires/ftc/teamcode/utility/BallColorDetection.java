@@ -20,7 +20,7 @@ public class BallColorDetection {
         cs = hardwareMap.get(NormalizedColorSensor.class, "test_color");
     }
 
-    public int getColor(int cycles, int time) {
+    public int getColor(int cycles) {
         double avgR = 0;
         double avgG = 0;
         double avgB = 0;
@@ -31,11 +31,6 @@ public class BallColorDetection {
             avgR += colors.red;
             avgG += colors.green;
             avgB += colors.blue;
-            try {
-                Thread.sleep(time);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
         }
 
         avgR /= cycles;

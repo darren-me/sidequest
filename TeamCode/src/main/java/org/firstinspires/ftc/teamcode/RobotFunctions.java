@@ -303,7 +303,7 @@ public class RobotFunctions extends HardwareInit {
         double turned = 0;
         while (turned<=2 && opMode.opModeIsActive()) {
             startMotors(0.2);
-            int color = ballColorDetection.getColor(10, 0);
+            int color = ballColorDetection.getColor(10);
             if (color != 0) {
                 turned++;
                 stopMotors();
