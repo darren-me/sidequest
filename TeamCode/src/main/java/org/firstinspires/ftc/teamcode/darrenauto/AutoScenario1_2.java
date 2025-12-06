@@ -34,17 +34,17 @@ public class AutoScenario1_2 extends LinearOpMode {
             auto.moveTo(this,0,-1320,0.4,0.01);
             auto.shoot(this, new int[] {});
 
-//            for (int i = 0; i<3; i++) {
-//                if (i!=0) {
-//                    auto.moveTo(this, 0, -1320 - (i * 610), 0.4, 0.01);
-//                }
-//                auto.startMotors(0.25);
-//                auto.ballTrackerV2.getBalls(this,3);
-//                auto.moveTo(this, 1140, -1320-(i*610), 0.4, 0.01);
-//                //collect function end
-//                auto.moveTo(this, 0, -1320, 0.4, 0.01);
-//                //shoot
-//            }
+            for (int i = 0; i<3; i++) {
+                if (i!=0) {
+                    auto.moveTo(this, 0, -1320 - (i * 610), 0.4, 0.01);
+                }
+                auto.startMotors(0.25);
+                auto.ballTrackerV2.getBalls(this,auto,3);
+                auto.moveTo(this, 1140, -1320-(i*610), 0.4, 0.01);
+                //collect function end
+                auto.moveTo(this, 0, -1320, 0.4, 0.01);
+                //shoot
+            }
         }
     }
 }

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.utility;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.robot.Robot;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
@@ -14,7 +15,6 @@ public class BallTrackerV2 extends util {
     private int outtakePosition = 0;
     private final Intake intake;
     private final BallColorDetection color;
-    RobotFunctions r;
     ArrayList<Double> intakePositions = new ArrayList<>();
     ArrayList<Double> outtakePositions = new ArrayList<>();
 
@@ -23,7 +23,6 @@ public class BallTrackerV2 extends util {
         intake = new Intake(hardwareMap, telemetry);
         color = new BallColorDetection(hardwareMap);
         selector.scaleRange(0, 1.0); // tune second value until its an optimal value for the servo
-        r = new RobotFunctions(hardwareMap, telemetry);
         for (int i = 0; i < 3; i++) {
             intakePositions.add(i, (i*0.38));
         }
@@ -69,7 +68,7 @@ public class BallTrackerV2 extends util {
         // element to empty
     }
 
-    public void getBalls(LinearOpMode opMode, int number) {
+    public void getBalls(LinearOpMode opMode, RobotFunctions r, int number) {
         int collected = 0;
         boolean found = false;
         intake.setFast();
