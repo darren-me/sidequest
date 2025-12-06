@@ -13,7 +13,7 @@ public class Intake extends util {
     private boolean isFast = true;
 
     public Intake(HardwareMap hardwareMap, Telemetry telemetry) {
-        super(hardwareMap,telemetry);
+        super(hardwareMap, telemetry);
     }
 
     public void setFast() {

@@ -3,17 +3,22 @@ package org.firstinspires.ftc.teamcode;
 import androidx.annotation.NonNull;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.utility.BallColorDetection;
 import org.firstinspires.ftc.teamcode.utility.BallTrackerV2;
 import org.firstinspires.ftc.teamcode.utility.Intake;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.utility.PIDFController;
+
+import java.util.Arrays;
 
 public class RobotFunctions extends HardwareInit {
     public final Intake intake;
@@ -311,6 +316,22 @@ public class RobotFunctions extends HardwareInit {
         intake.stopMotor();
     }
 
+    public double calculateRPM(DcMotor motor, OpMode opMode, double cPr) {
+        // Take the motor with encoder and get deltas to calculate rpm, with regard to counts/rev
+        double prevPos = motor.getCurrentPosition();
+        double prevTime = opMode.getRuntime();
+
+        double currPos = motor.getCurrentPosition();
+        double currTime = opMode.getRuntime();
+
+        double deltaPos = currPos - prevPos;
+        double deltaTime = currTime - prevTime;
+        if (deltaTime <= 0) deltaTime = 0.001;
+
+        double revolutionsFly = deltaPos / cPr;
+        return (revolutionsFly / deltaTime) * 60.0;
+    }
+
     public double prepareShoot(LinearOpMode opMode) {
         double prevPos = motor.getCurrentPosition();
         double prevTime = opMode.getRuntime();
@@ -318,7 +339,7 @@ public class RobotFunctions extends HardwareInit {
         double rpm = prevRpm;
         double output = 0;
 
-        while (opMode.opModeIsActive() && rpm<5600) {
+        while (opMode.opModeIsActive() && rpm<5200) {
             if (odo != null) {
                 odo.update();
             }
@@ -348,16 +369,17 @@ public class RobotFunctions extends HardwareInit {
             // ---------------------------Limelight system implementation
             LLResult result = limelight.getLatestResult();
 
-            if (result != null) {
-                if (result.isValid()) {
-                    Pose3D botpose = result.getBotpose();
-                    tele.addData("Botpose", botpose.toString());
-                } else {
-                    tele.addData("Botpose", "invalid");
-                }
-            } else {
-                tele.addData("null? ","yes");
-            }
+//            if (result != null) {
+//                if (result.isValid()) {
+//                    Pose3D botpose = result.getBotpose();
+//                    tele.addData("Botpose", botpose.toString());
+//                } else {
+//                    tele.addData("Botpose", "invalid");
+//                }
+//            } else {
+//                tele.addData("null? ","yes");
+//            }
+            // Uncomment if any problems appear
 
 
             // --------------------------LimeLight Done -----------------------
@@ -397,25 +419,40 @@ public class RobotFunctions extends HardwareInit {
             prevTime = currTime;
 
             motor.setPower(output);
-            tele.addData("test","test");
             tele.addData("rpm",rpm);
             tele.update();
         }
+        ballTrackerV2.turnToNextOuttake();
+        transfer.setPower(-1);
         return output;
     }
 
     public void shoot(LinearOpMode opMode, int[] order) {
-        motor.setPower(prepareShoot(opMode));
-        transfer.setPower(-0.5);
-        for (int color : order) {
-            ballTrackerV2.turnToColor(color);
-            transfer.setPower(-0.5);
-            try {
-                Thread.sleep(750);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+        if (order.length != 0) { // empty order means shoot whatever is available
+            for (int color : order) {
+                motor.setPower(prepareShoot(opMode));
+                ballTrackerV2.turnToColor(color);
+                transfer.setPower(-1);
+                ballTrackerV2.outtakeElement(color);
+                try {
+                    Thread.sleep(750);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                transfer.setPower(0);
+            }
+            transfer.setPower(0);
+        } else {
+            for (int i = 0; i < 3; i++) {
+                motor.setPower(prepareShoot(opMode));
+                try {
+                    Thread.sleep(750);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                transfer.setPower(0);
             }
         }
-        transfer.setPower(0);
+        motor.setPower(0);
     }
 }

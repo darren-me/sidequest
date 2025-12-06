@@ -23,13 +23,15 @@ public class shooting extends LinearOpMode {
         telemetry.addLine("Waiting for start...");
         telemetry.update();
 
+        intake.startIntake(false);
+
+        auto.ballTrackerV2.intakeElement(0,2);
+        auto.ballTrackerV2.intakeElement(1,1);
+        auto.ballTrackerV2.intakeElement(2,1);
+
         waitForStart();
 
-        AnalogInput servoInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
-
-        //axonServo.switchNextPosition(servo, servoInfo, telemetry, 1);
-
-        while (opModeIsActive()) {
+        if (opModeIsActive()) {
             auto.shoot(this, new int[]{1, 1, 2});
         }
     }
