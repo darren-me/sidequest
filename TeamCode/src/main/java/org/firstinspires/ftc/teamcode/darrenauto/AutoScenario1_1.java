@@ -23,6 +23,7 @@ public class AutoScenario1_1 extends LinearOpMode {
 
         waitForStart();
         selector.setPosition(0);
+        robotFunctions.startMotors(0.2);
         bt.getBalls(this,robotFunctions,3);
     }
 }

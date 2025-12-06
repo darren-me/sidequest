@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.robot.Robot;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.ArrayList;
+import com.qualcomm.robotcore.hardware.PwmControl;
 // Ball intakePosition tracker goes: 0--> empty; 1--> purple; 2--> green
 
 public class BallTrackerV2 extends util {
@@ -48,11 +49,13 @@ public class BallTrackerV2 extends util {
     public void turnToNextIntake() {
         intakePosition = (intakePosition + 1) % 3;
         selector.setPosition(intakePositions.get(intakePosition));
+        //((PwmControl) selector).setPwmDisable();
     }
 
     public void turnToNextOuttake() {
         outtakePosition = (outtakePosition + 1) % 3;
         selector.setPosition(outtakePositions.get(outtakePosition));
+        //((PwmControl) selector).setPwmDisable();
     }
 
     public void intakeElement(int position, int element) {
@@ -73,13 +76,11 @@ public class BallTrackerV2 extends util {
         boolean found = false;
         intake.setFast();
         intake.startIntake(false);
-        r.startMotors(0.4);
         while (collected < number && opMode.opModeIsActive()) {
             int col = color.getColor(2);
             if (col != 0) {
                 //intakeElement(col);
                 if (!found) {
-                    r.startMotors(0.1);
                     turnToNextIntake();
                     collected++;
                     found = true;
@@ -87,7 +88,6 @@ public class BallTrackerV2 extends util {
             }
             if (col == 0 && found) {
                 found = false;
-                r.startMotors(0.4);
             }
         }
         r.stopMotors();
