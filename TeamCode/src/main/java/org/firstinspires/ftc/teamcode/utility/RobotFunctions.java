@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -55,8 +56,8 @@ public class RobotFunctions extends HardwareInit {
     public double adjustError(double maxPower, double error, double kp) {
         double p = Math.abs(error) * kp;
         p = Math.min(maxPower, p);
-        double minPower = 0.15;
-        if ((0.03 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
+        double minPower = 0.2;
+        if ((0.01 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
         return Math.signum(error) * p;
     }
 
@@ -140,7 +141,7 @@ public class RobotFunctions extends HardwareInit {
         bl.setPower(0);
         br.setPower(0);
         try {
-            Thread.sleep(500);
+            Thread.sleep(250);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -230,12 +231,7 @@ public class RobotFunctions extends HardwareInit {
         return angle;
     }
 
-    public void Shoot(LinearOpMode opMode) {
-        // shoot here (WHY ARE WE STILL NOT DONE HURRY UP HURRY UP)
-    }
-
     // Turn: turns the robot angle degrees, uses maxPower and adjustError to calculate motor power
-    // THIS NEEDS IMU UPDATE FOR OLDER IMU TYPE
     public void Turn(LinearOpMode opMode, double angle, double maxPower) {
         final double kp = 0.025;
         angle = -angle;
@@ -270,7 +266,7 @@ public class RobotFunctions extends HardwareInit {
     // TurnTo: turns to angle instead of turning angle degrees, theres like no reason to use the
     // other function now
     public void TurnTo(LinearOpMode opMode, double angle, double maxPower) {
-        final double kp = 0.5;
+        final double kp = 0.7;
 
         angle = normalizeDeg(-angle);
 
@@ -334,7 +330,7 @@ public class RobotFunctions extends HardwareInit {
         double rpm = prevRpm;
         double output = 0;
 
-        while (opMode.opModeIsActive() && rpm<5200) {
+        while (opMode.opModeIsActive() && rpm<4800) {
             if (odo != null) {
                 odo.update();
             }
@@ -364,6 +360,9 @@ public class RobotFunctions extends HardwareInit {
             // ---------------------------Limelight system implementation
             LLResult result = limelight.getLatestResult();
 
+            if (!result.isValid()) {
+                servoTest.setPosition(0.1);
+            }
 //            if (result != null) {
 //                if (result.isValid()) {
 //                    Pose3D botpose = result.getBotpose();
@@ -402,9 +401,9 @@ public class RobotFunctions extends HardwareInit {
             if (result.getTy() > (-15.5) ) {
                 if (result.getTy() > -9) {
                     servoTest.setPosition(0.02);
-                    output = 0.7;
+                    //output=0.7;
                 } else {
-                    servoTest.setPosition(0.1);
+                    servoTest.setPosition(0.08);
                 }
             } else {
                 servoTest.setPosition((0.04));
@@ -430,7 +429,7 @@ public class RobotFunctions extends HardwareInit {
                 transfer.setPower(-1);
                 ballTrackerV2.outtakeElement(color);
                 try {
-                    Thread.sleep(750);
+                    Thread.sleep(800);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
@@ -440,8 +439,9 @@ public class RobotFunctions extends HardwareInit {
         } else {
             for (int i = 0; i < 3; i++) {
                 motor.setPower(prepareShoot(opMode));
+                transfer.setPower(-1);
                 try {
-                    Thread.sleep(750);
+                    Thread.sleep(800);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }

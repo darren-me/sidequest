@@ -69,12 +69,15 @@ public class BallTrackerV2 extends util {
     }
 
     public void getBalls(LinearOpMode opMode, RobotFunctions r, int number) {
+        selector.setPosition(0);
         int collected = 0;
         boolean found = false;
+        tele.addData("IM HERE","yay");
+        tele.update();
         intake.setFast();
         intake.startIntake(false);
-        r.startMotors(0.4);
-        while (collected < number && opMode.opModeIsActive()) {
+        r.startMotors(0.3);
+        while (collected <= number && opMode.opModeIsActive()) {
             int col = color.getColor(2);
             if (col != 0) {
                 //intakeElement(col);
@@ -87,7 +90,7 @@ public class BallTrackerV2 extends util {
             }
             if (col == 0 && found) {
                 found = false;
-                r.startMotors(0.4);
+                r.startMotors(0.3);
             }
         }
         r.stopMotors();

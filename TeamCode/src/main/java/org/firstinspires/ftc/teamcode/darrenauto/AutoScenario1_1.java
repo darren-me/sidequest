@@ -1,28 +1,50 @@
 package org.firstinspires.ftc.teamcode.darrenauto;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.robot.Robot;
 
-import org.firstinspires.ftc.teamcode.utility.BallTrackerV2;
+import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
+import org.firstinspires.ftc.teamcode.utility.Intake;
 import org.firstinspires.ftc.teamcode.utility.RobotFunctions;
 
-@Autonomous(name = "NO TOUCHY PLEASE", group = "Tuning")
+@Autonomous(name="Scenario 1 blue", group="Auto scenarios")
 public class AutoScenario1_1 extends LinearOpMode {
 
-    BallTrackerV2 bt;
-    RobotFunctions robotFunctions;
+    GoBildaPinpointDriver odo;
     @Override
     public void runOpMode() throws InterruptedException {
+        RobotFunctions auto = new RobotFunctions(hardwareMap, telemetry);
+        Intake intake = new Intake(hardwareMap, telemetry);
 
-        Servo selector = hardwareMap.get(Servo.class, "selector");
-        bt = new BallTrackerV2(hardwareMap, telemetry);
-        robotFunctions = new RobotFunctions(hardwareMap,telemetry);
+        telemetry.addLine("Waiting for start...");
+        telemetry.update();
 
+        intake.setFast();
+        intake.startIntake(false);
+
+        auto.ballTrackerV2.intakeElement(0,2);
+        auto.ballTrackerV2.intakeElement(1,1);
+        auto.ballTrackerV2.intakeElement(2,1);
+        auto.ballTrackerV2.turnToNextOuttake();
 
         waitForStart();
-        selector.setPosition(0);
-        bt.getBalls(this,robotFunctions,3);
+
+        if (opModeIsActive()) {
+            auto.moveTo(this,0,1250,0.4,0.007);
+            auto.shoot(this, new int[] {});
+
+            for (int i = 0; i<3; i++) {
+                //auto.TurnTo(this,0,0.75);
+                if (i!=0) {
+                    auto.moveTo(this, 0, 1250 + (i * 610), 0.4, 0.007);
+                }
+                auto.startMotors(0.25);
+                auto.moveTo(this, 400, +1250+(i*610), 0.4, 0.007);
+                auto.ballTrackerV2.getBalls(this,auto,3);
+                //auto.moveTo(this, 1140, -1250-(i*610), 0.4, 0.01);
+                auto.moveTo(this, 0, 1250, 0.4, 0.007);
+                auto.shoot(this, new int[] {});
+            }
+        }
     }
 }
