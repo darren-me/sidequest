@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.utility.BallColorDetection;
-import org.firstinspires.ftc.teamcode.utility.BallTrackerV1;
+//import org.firstinspires.ftc.teamcode.utility.BallTrackerV1;
 import org.firstinspires.ftc.teamcode.utility.BallTrackerV2;
 import org.firstinspires.ftc.teamcode.utility.PIDFController;
 import com.qualcomm.hardware.limelightvision.LLResult;
@@ -10,6 +10,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.TouchSensor;
@@ -196,10 +197,10 @@ public class peepeepoopoo extends LinearOpMode {
         backRight = hardwareMap.get(DcMotor.class, "br");
 
         // Set motor directions
-        frontLeft.setDirection(DcMotor.Direction.FORWARD);
+        frontLeft.setDirection(DcMotor.Direction.REVERSE);
         frontRight.setDirection(DcMotor.Direction.REVERSE);
         backLeft.setDirection(DcMotor.Direction.FORWARD);
-        backRight.setDirection(DcMotor.Direction.REVERSE);
+        backRight.setDirection(DcMotor.Direction.FORWARD);
 
         // Only run odometry if available
 
@@ -467,15 +468,21 @@ public class peepeepoopoo extends LinearOpMode {
                 roto.setPower(0.70/K);
             }
             else {
-                roto.setPower(0.0);
+                double lateral = gamepad2.left_stick_x;
+
+                // Combine the joystick requests for each axis-motion to determine each wheel's power.
+                // Set up a variable for each drive wheel to save the power level for telemetry.
+
+                roto.setPower(lateral/5);
             }
 
-            if (result.getTy() > (-15.5) ) {
-                if (result.getTy() > -9) {
+            if (result.getTy() > (-13.5) ) {
+                if (result.getTy() > -7.5 && result.getTy() < -1.0) {
                     servoTest.setPosition(0.02);
-                    output = 0.7;
+                    output = 0.75;
                 } else {
-                    servoTest.setPosition(0.1);
+                    servoTest.setPosition(0.08);
+
                 }
 
 
@@ -483,7 +490,7 @@ public class peepeepoopoo extends LinearOpMode {
 
 
                 //targetRPM = (312.0 - ((312.0)*(result.getTy()+(12.0))/13.0));
-            } else{
+            } else if (result.getTy() < -14.5 && result.getTy() > -21.5){
                 servoTest.setPosition((0.04));
             }
 
@@ -669,10 +676,10 @@ public class peepeepoopoo extends LinearOpMode {
              */
             if (gamepad2.yWasPressed()){
                 if (input == true){
-                    IN.setPower(-1);
+                    IN.setPower(-0.7);
                     input = false;
                 } else if (input == false) {
-                    IN.setPower((1));
+                    IN.setPower((0.7));
                     input = true;
                 }
             }
