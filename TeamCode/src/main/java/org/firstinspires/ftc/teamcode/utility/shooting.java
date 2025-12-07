@@ -2,12 +2,8 @@ package org.firstinspires.ftc.teamcode.utility;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
-import org.firstinspires.ftc.teamcode.RobotFunctions;
 
 @Autonomous(name="shootingTest",group="testing")
 public class shooting extends LinearOpMode {

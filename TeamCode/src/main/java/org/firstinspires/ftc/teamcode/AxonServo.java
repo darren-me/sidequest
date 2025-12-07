@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.RobotFunctions;
+import org.firstinspires.ftc.teamcode.utility.RobotFunctions;
 
 public class AxonServo { // Axon servo utility
     private final double[] positions = {0.55, 1.65, 2.75};

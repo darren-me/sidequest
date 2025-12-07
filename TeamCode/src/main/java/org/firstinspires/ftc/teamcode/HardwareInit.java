@@ -27,7 +27,7 @@ public class HardwareInit {
     public final DcMotor transfer;
     public final DcMotor motor;
     public final Servo servoTest;
-//    public final CRServo selector;
+    //    public final CRServo selector;
     public final Servo selector;
     public final AnalogInput selectorInfo;
     public final IMU imu;

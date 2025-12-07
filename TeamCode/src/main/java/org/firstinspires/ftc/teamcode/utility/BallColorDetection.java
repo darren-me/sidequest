@@ -5,11 +5,11 @@ import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 
 /**
-    class containing BallColorDetection, takes parameters cycles and time
-    cycles = how many times the color is taken
-    time = break in between cycles in milliseconds
-    takes the average r, g, b of the sensor and calculates ball color`
-    (might need to change later based on te sting)
+ class containing BallColorDetection, takes parameters cycles and time
+ cycles = how many times the color is taken
+ time = break in between cycles in milliseconds
+ takes the average r, g, b of the sensor and calculates ball color`
+ (might need to change later based on te sting)
  */
 public class BallColorDetection {
     private final NormalizedColorSensor cs;
@@ -20,7 +20,7 @@ public class BallColorDetection {
         cs = hardwareMap.get(NormalizedColorSensor.class, "test_color");
     }
 
-    public int getColor(int cycles, int time) {
+    public int getColor(int cycles) {
         double avgR = 0;
         double avgG = 0;
         double avgB = 0;
@@ -31,11 +31,6 @@ public class BallColorDetection {
             avgR += colors.red;
             avgG += colors.green;
             avgB += colors.blue;
-            try {
-                Thread.sleep(time);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
         }
 
         avgR /= cycles;
