@@ -34,6 +34,8 @@ public class RobotFunctions extends HardwareInit {
     public static double kI = 0.0;
     public static double kD = 0.00;
 
+    public static double startVoltage;
+
     public RobotFunctions(HardwareMap hardwareMap, Telemetry telemetry) {
         super(hardwareMap,telemetry);
 
@@ -50,14 +52,17 @@ public class RobotFunctions extends HardwareInit {
 
         double kV = 1.0 / MAX_RPM;   // feedforward model
         pidf = new PIDFController(coeff, kV, 0, 0);
+
+        startVoltage = voltageSensor.getVoltage();
+
     }
 
     // adjustError: returns updated values based on parameters error and kp
     public double adjustError(double maxPower, double error, double kp) {
         double p = Math.abs(error) * kp;
         p = Math.min(maxPower, p);
-        double minPower = 0.2;
-        if ((0.01 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
+        double minPower = 0.3;
+        if ((0.005 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
         return Math.signum(error) * p;
     }
 
@@ -141,7 +146,7 @@ public class RobotFunctions extends HardwareInit {
         bl.setPower(0);
         br.setPower(0);
         try {
-            Thread.sleep(250);
+            Thread.sleep(100);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -166,9 +171,9 @@ public class RobotFunctions extends HardwareInit {
             double yPower = adjustError(maxPower, yError, kp);
 
             fl.setPower(xPower - yPower);
-            bl.setPower(xPower + yPower);
+            bl.setPower((xPower + yPower)*0.94);
             fr.setPower(xPower + yPower);
-            br.setPower(xPower - yPower);
+            br.setPower((xPower - yPower)*0.94);
 
             tele.addData("X:", Math.round(x));
             tele.addData("Y:", Math.round(y));
@@ -266,9 +271,9 @@ public class RobotFunctions extends HardwareInit {
     // TurnTo: turns to angle instead of turning angle degrees, theres like no reason to use the
     // other function now
     public void TurnTo(LinearOpMode opMode, double angle, double maxPower) {
-        final double kp = 0.7;
+        final double kp = 0.04;
 
-        angle = normalizeDeg(-angle);
+        angle = normalizeDeg(angle);
 
         while (opMode.opModeIsActive()) {
             double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
@@ -280,7 +285,7 @@ public class RobotFunctions extends HardwareInit {
             fr.setPower(power);
             br.setPower(power);
 
-            if (Math.abs(remaining) < 1) {
+            if (Math.abs(remaining) < 3) {
                 break;
             }
 
@@ -330,7 +335,7 @@ public class RobotFunctions extends HardwareInit {
         double rpm = prevRpm;
         double output = 0;
 
-        while (opMode.opModeIsActive() && rpm<4800) {
+        while (opMode.opModeIsActive() && rpm<(-300*startVoltage+9350)) {
             if (odo != null) {
                 odo.update();
             }
@@ -353,6 +358,8 @@ public class RobotFunctions extends HardwareInit {
 
             pidf.targetVelocity = TARGET_RPM;
             output = pidf.update(System.nanoTime(), 0.0, rpm);
+
+            output *= 1.15;
 
             // Clamp output
             output = Math.max(-1.0, Math.min(1.0, output));
@@ -403,7 +410,7 @@ public class RobotFunctions extends HardwareInit {
                     servoTest.setPosition(0.02);
                     //output=0.7;
                 } else {
-                    servoTest.setPosition(0.08);
+                    servoTest.setPosition(0.1);
                 }
             } else {
                 servoTest.setPosition((0.04));
@@ -417,7 +424,6 @@ public class RobotFunctions extends HardwareInit {
             tele.update();
         }
         ballTrackerV2.turnToNextOuttake();
-        transfer.setPower(-1);
         return output;
     }
 
@@ -441,7 +447,7 @@ public class RobotFunctions extends HardwareInit {
                 motor.setPower(prepareShoot(opMode));
                 transfer.setPower(-1);
                 try {
-                    Thread.sleep(800);
+                    Thread.sleep(600);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }

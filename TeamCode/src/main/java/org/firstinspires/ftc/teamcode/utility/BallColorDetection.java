@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 
+import org.firstinspires.ftc.teamcode.HardwareInit;
+
 /**
  class containing BallColorDetection, takes parameters cycles and time
  cycles = how many times the color is taken
@@ -24,7 +26,6 @@ public class BallColorDetection {
         double avgR = 0;
         double avgG = 0;
         double avgB = 0;
-
 
         for (int i = 0; i < cycles; i++) {
             NormalizedRGBA colors = cs.getNormalizedColors();

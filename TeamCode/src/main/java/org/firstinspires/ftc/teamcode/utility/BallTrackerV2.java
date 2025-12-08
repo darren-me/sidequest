@@ -3,18 +3,21 @@ package org.firstinspires.ftc.teamcode.utility;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.robot.Robot;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.ArrayList;
+import java.util.concurrent.TimeUnit;
 // Ball intakePosition tracker goes: 0--> empty; 1--> purple; 2--> green
 
 public class BallTrackerV2 extends util {
     public ArrayList<Integer> ballpos = new ArrayList<>(3);
     private int intakePosition = 0; // index of list for current voltage value
-    private int outtakePosition = 0;
+    private int outtakePosition = -1;
     private final Intake intake;
     private final BallColorDetection color;
+    private final ElapsedTime elapsedTime;
     ArrayList<Double> intakePositions = new ArrayList<>();
     ArrayList<Double> outtakePositions = new ArrayList<>();
 
@@ -32,6 +35,8 @@ public class BallTrackerV2 extends util {
         for (int i = 0; i < 3; i++) {
             ballpos.add(i, 0);
         }
+        elapsedTime = new ElapsedTime();
+        elapsedTime.reset();
     }
 
     public void turnToEmpty() {
@@ -69,6 +74,7 @@ public class BallTrackerV2 extends util {
     }
 
     public void getBalls(LinearOpMode opMode, RobotFunctions r, int number) {
+        final double timeout_Sec = 4;
         selector.setPosition(0);
         int collected = 0;
         boolean found = false;
@@ -76,13 +82,14 @@ public class BallTrackerV2 extends util {
         tele.update();
         intake.setFast();
         intake.startIntake(false);
-        r.startMotors(0.3);
-        while (collected <= number && opMode.opModeIsActive()) {
+        //r.startMotors(0.25);
+        double startTime = elapsedTime.time(TimeUnit.MILLISECONDS);
+        while ((collected < number && opMode.opModeIsActive()) && (elapsedTime.time(TimeUnit.MILLISECONDS)-startTime) < (1000 * timeout_Sec)) {
             int col = color.getColor(2);
             if (col != 0) {
                 //intakeElement(col);
                 if (!found) {
-                    r.startMotors(0.1);
+                    //r.startMotors(0.1);
                     turnToNextIntake();
                     collected++;
                     found = true;
@@ -90,8 +97,11 @@ public class BallTrackerV2 extends util {
             }
             if (col == 0 && found) {
                 found = false;
-                r.startMotors(0.3);
+                //r.startMotors(0.3);
             }
+            tele.addData("Remaining in millis:",(elapsedTime.time(TimeUnit.MILLISECONDS)-startTime));
+            tele.addData("found?",found);
+            tele.update();
         }
         r.stopMotors();
     }
