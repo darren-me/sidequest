@@ -146,7 +146,7 @@ public class RobotFunctions extends HardwareInit {
         bl.setPower(0);
         br.setPower(0);
         try {
-            Thread.sleep(100);
+            Thread.sleep(50);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -327,7 +327,6 @@ public class RobotFunctions extends HardwareInit {
         double revolutionsFly = deltaPos / cPr;
         return (revolutionsFly / deltaTime) * 60.0;
     }
-
     public double prepareShoot(LinearOpMode opMode) {
         double prevPos = motor.getCurrentPosition();
         double prevTime = opMode.getRuntime();
@@ -368,7 +367,7 @@ public class RobotFunctions extends HardwareInit {
             LLResult result = limelight.getLatestResult();
 
             if (!result.isValid()) {
-                servoTest.setPosition(0.1);
+                //servoTest.setPosition(0.1);
             }
 //            if (result != null) {
 //                if (result.isValid()) {
@@ -395,7 +394,6 @@ public class RobotFunctions extends HardwareInit {
             }
             roto.setPower(rotopow / K);
 
-            assert result != null;
             if (result.getTx() > 5){
                 roto.setPower(-0.70/K);
             } else if (result.getTx() < -5){
@@ -408,7 +406,6 @@ public class RobotFunctions extends HardwareInit {
             if (result.getTy() > (-15.5) ) {
                 if (result.getTy() > -9) {
                     servoTest.setPosition(0.02);
-                    //output=0.7;
                 } else {
                     servoTest.setPosition(0.1);
                 }
@@ -447,13 +444,26 @@ public class RobotFunctions extends HardwareInit {
                 motor.setPower(prepareShoot(opMode));
                 transfer.setPower(-1);
                 try {
-                    Thread.sleep(600);
+                    Thread.sleep(500);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
                 transfer.setPower(0);
             }
         }
-        motor.setPower(0);
+        motor.setPower(0.7);
+    }
+
+// Shoot with adjustable rpm target for long/short range
+    public void shootFar(LinearOpMode opMode, int rpmIncrease) {
+        for (int i = 0; i < 3; i++) {
+            motor.setPower(1);
+            transfer.setPower(-1);
+            opMode.sleep(800);
+            ballTrackerV2.turnToNextOuttake();
+            opMode.sleep(600);
+            transfer.setPower(0);
+        }
+        //motor.setPower(0);
     }
 }

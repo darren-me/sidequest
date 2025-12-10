@@ -28,7 +28,7 @@ public class shooting extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            auto.TurnTo(this,90,0.75);
+            auto.servoTest.setPosition(0);
         }
     }
 }
