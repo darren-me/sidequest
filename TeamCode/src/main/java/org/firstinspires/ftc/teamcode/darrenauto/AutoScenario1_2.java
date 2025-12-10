@@ -29,7 +29,7 @@ public class AutoScenario1_2 extends LinearOpMode {
         auto.ballTrackerV2.intakeElement(1,1);
         auto.ballTrackerV2.intakeElement(2,1);
 
-        double kP = 0.001;
+        double kP = 0.0011;
         double speed = 0.9;
 
         auto.motor.setPower(0.7);
@@ -41,7 +41,7 @@ public class AutoScenario1_2 extends LinearOpMode {
             auto.shoot(this, new int[] {});
 
             for (int i = 0; i<3; i++) {
-                auto.TurnTo(this,i*10,0.75);
+                auto.TurnTo(this,0,0.75);
                 if (i!=0) {
                     auto.moveTo(this, 0, -1285 - (i * 610), speed, kP);
                 }
@@ -49,9 +49,6 @@ public class AutoScenario1_2 extends LinearOpMode {
                 auto.startMotors(0.3);
                 //this.sleep(350);
                 auto.ballTrackerV2.getBalls(this,auto,3);
-//                if (i==0) {
-//                    auto.moveTo(this, 900, -1400, speed, kP);
-//                }
                 auto.startMotors(-0.5);
                 this.sleep(500);
                 auto.moveTo(this, 0, -1250, speed, kP);

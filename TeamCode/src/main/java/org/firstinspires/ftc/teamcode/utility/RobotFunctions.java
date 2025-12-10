@@ -61,7 +61,7 @@ public class RobotFunctions extends HardwareInit {
     public double adjustError(double maxPower, double error, double kp) {
         double p = Math.abs(error) * kp;
         p = Math.min(maxPower, p);
-        double minPower = 0.3;
+        double minPower = 0.2;
         if ((0.005 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
         return Math.signum(error) * p;
     }
@@ -171,9 +171,9 @@ public class RobotFunctions extends HardwareInit {
             double yPower = adjustError(maxPower, yError, kp);
 
             fl.setPower(xPower - yPower);
-            bl.setPower((xPower + yPower)*0.94);
+            bl.setPower((xPower + yPower)*0.95);
             fr.setPower(xPower + yPower);
-            br.setPower((xPower - yPower)*0.94);
+            br.setPower((xPower - yPower)*0.95);
 
             tele.addData("X:", Math.round(x));
             tele.addData("Y:", Math.round(y));
@@ -285,7 +285,7 @@ public class RobotFunctions extends HardwareInit {
             fr.setPower(power);
             br.setPower(power);
 
-            if (Math.abs(remaining) < 3) {
+            if (Math.abs(remaining) < 1) {
                 break;
             }
 
@@ -335,7 +335,7 @@ public class RobotFunctions extends HardwareInit {
         double rpm = prevRpm;
         double output = 0;
 
-        while (opMode.opModeIsActive() && rpm<(-300*startVoltage+9350)) {
+        while (opMode.opModeIsActive() && rpm<(-325*startVoltage+9600)) {
             if (odo != null) {
                 odo.update();
             }
@@ -396,9 +396,9 @@ public class RobotFunctions extends HardwareInit {
             roto.setPower(rotopow / K);
 
             assert result != null;
-            if (result.getTx() > 6){
+            if (result.getTx() > 5){
                 roto.setPower(-0.70/K);
-            } else if (result.getTx() < -6){
+            } else if (result.getTx() < -5){
                 roto.setPower(0.70/K);
             }
             else {
@@ -435,7 +435,7 @@ public class RobotFunctions extends HardwareInit {
                 transfer.setPower(-1);
                 ballTrackerV2.outtakeElement(color);
                 try {
-                    Thread.sleep(800);
+                    Thread.sleep(400);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
