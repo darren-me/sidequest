@@ -34,7 +34,7 @@ public class AutoScenario2_1 extends LinearOpMode{
 
         if (opModeIsActive()) {
             telemetry.clear();
-            auto.moveTo(this,-150,-500,speed,kP);
+            auto.moveTo(this,-100,-500,speed,kP);
             auto.shootFar(this,1000);
             auto.moveTo(this,0,0,speed,kP);
             while (opModeIsActive()) {
@@ -42,7 +42,8 @@ public class AutoScenario2_1 extends LinearOpMode{
                 auto.startMotors(0.3);
                 this.sleep(400);
                 auto.ballTrackerV2.getBalls(this,auto,3);
-                auto.moveTo(this,0,-500,speed,kP);
+                auto.moveTo(this,-100,-450,speed,kP);
+                auto.TurnTo(this,0,0.75);
                 auto.shootFar(this,1000);
                 auto.moveTo(this,0,0,speed,kP);
             }

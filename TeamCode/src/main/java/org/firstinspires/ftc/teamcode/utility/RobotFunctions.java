@@ -333,8 +333,9 @@ public class RobotFunctions extends HardwareInit {
         double prevRpm = 0;
         double rpm = prevRpm;
         double output = 0;
+        double target = -300*startVoltage + 8900;
 
-        while (opMode.opModeIsActive() && rpm<(-325*startVoltage+9600)) {
+        while (opMode.opModeIsActive() && rpm<(target)) {
             if (odo != null) {
                 odo.update();
             }
@@ -355,7 +356,7 @@ public class RobotFunctions extends HardwareInit {
             }
             prevRpm = rpm;
 
-            pidf.targetVelocity = TARGET_RPM;
+            pidf.targetVelocity = (act_RPM/312.0) * (target) * (4.0/3.0);
             output = pidf.update(System.nanoTime(), 0.0, rpm);
 
             output *= 1.15;
@@ -390,7 +391,7 @@ public class RobotFunctions extends HardwareInit {
             if (test_magnetic.isPressed()) {
                 K = 20;
             } else { // Otherwise, run the motor
-                K = 3;
+                K = 4;
             }
             roto.setPower(rotopow / K);
 
@@ -421,6 +422,7 @@ public class RobotFunctions extends HardwareInit {
             tele.update();
         }
         ballTrackerV2.turnToNextOuttake();
+        roto.setPower(0);
         return output;
     }
 

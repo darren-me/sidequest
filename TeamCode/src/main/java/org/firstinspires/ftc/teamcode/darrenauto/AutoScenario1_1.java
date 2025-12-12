@@ -34,22 +34,29 @@ public class AutoScenario1_1 extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            auto.moveTo(this,0,1220,speed,kP);
+            auto.moveTo(this,0,1250,speed,kP);
             auto.shoot(this, new int[] {});
 
             for (int i = 0; i<3; i++) {
                 auto.TurnTo(this,0,0.75);
                 if (i!=0) {
-                    auto.moveTo(this, 0, 1285 + (i * 610), speed, kP);
+                    auto.moveTo(this, 0, 1320 + (i * 610), speed, kP);
                 }
                 auto.selector.setPosition(0);
+                auto.TurnTo(this,5,0.75);
                 auto.startMotors(0.35);
-                //this.sleep(350);
+                this.sleep(500);
                 auto.ballTrackerV2.getBalls(this,auto,3);
                 auto.startMotors(-0.5);
                 this.sleep(500);
-                auto.moveTo(this, 0, 1250, speed, kP);
-                auto.shoot(this, new int[] {});
+                auto.TurnTo(this,0,0.75);
+                if (this.getRuntime()<25000) {
+                    auto.moveTo(this, 0, 1250, speed, kP);
+                    auto.TurnTo(this,0,0.75);
+                    auto.shoot(this, new int[] {});
+                } else {
+                    auto.moveTo(this,0,450,speed,kP);
+                }
             }
         }
     }

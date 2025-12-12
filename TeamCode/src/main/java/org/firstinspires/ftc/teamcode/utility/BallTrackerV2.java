@@ -50,6 +50,11 @@ public class BallTrackerV2 extends util {
         }
     }
 
+    public void turnToStartIntake() {
+        intakePosition = 0;
+        selector.setPosition(0);
+    }
+
     public void turnToNextIntake() {
         intakePosition = (intakePosition + 1) % 3;
         selector.setPosition(intakePositions.get(intakePosition));
@@ -74,8 +79,8 @@ public class BallTrackerV2 extends util {
     }
 
     public void getBalls(LinearOpMode opMode, RobotFunctions r, int number) {
-        final double timeout_Sec = 4;
-        selector.setPosition(0);
+        final double timeout_Sec = 3;
+        this.turnToStartIntake();
         int collected = 0;
         boolean found = false;
         tele.addData("IM HERE","yay");
