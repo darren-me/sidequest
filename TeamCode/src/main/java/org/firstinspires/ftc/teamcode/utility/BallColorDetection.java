@@ -4,8 +4,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 
-import org.firstinspires.ftc.teamcode.HardwareInit;
-
 /**
  class containing BallColorDetection, takes parameters cycles and time
  cycles = how many times the color is taken
@@ -14,7 +12,7 @@ import org.firstinspires.ftc.teamcode.HardwareInit;
  */
 public class BallColorDetection {
     private final NormalizedColorSensor cs;
-    final double greenMin = 0.5; // change as needed NOOOOOOOOOOOOO
+    final double greenMin = 0.5; // change as needed NOOO
     final double purpleMin = 0.2;
 
     public BallColorDetection(HardwareMap hardwareMap) {
