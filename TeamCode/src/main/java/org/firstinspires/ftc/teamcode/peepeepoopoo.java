@@ -197,10 +197,10 @@ public class peepeepoopoo extends LinearOpMode {
         backRight = hardwareMap.get(DcMotor.class, "br");
 
         // Set motor directions
-        frontLeft.setDirection(DcMotor.Direction.REVERSE);
+        frontLeft.setDirection(DcMotor.Direction.FORWARD);
         frontRight.setDirection(DcMotor.Direction.REVERSE);
         backLeft.setDirection(DcMotor.Direction.FORWARD);
-        backRight.setDirection(DcMotor.Direction.FORWARD);
+        backRight.setDirection(DcMotor.Direction.REVERSE);
 
         // Only run odometry if available
 
@@ -255,8 +255,8 @@ public class peepeepoopoo extends LinearOpMode {
 
             // Rotate the movement so code's "front" matches robot's real front,
             // then flip both axes so forward<->backward and left<->right
-            double drive  = -rawStrafe;
-            double strafe = -rawDrive;
+            double drive  = rawDrive;
+            double strafe = rawStrafe;
 
 
             double frontLeftPower = drive + strafe + turn;
@@ -476,10 +476,11 @@ public class peepeepoopoo extends LinearOpMode {
                 roto.setPower(lateral/5);
             }
 
-            if (result.getTy() > (-13.5) ) {
-                if (result.getTy() > -7.5 && result.getTy() < -1.0) {
+            if (result.getTy() > (-15.5) ) {
+                if (result.getTy() > -4.0) {
                     servoTest.setPosition(0.02);
-                    output = 0.75;
+                    output = 0.0;
+                    //output = 0.75;
                 } else {
                     servoTest.setPosition(0.08);
 
