@@ -9,7 +9,6 @@ import org.firstinspires.ftc.teamcode.HardwareInit;
 /**
  class containing BallColorDetection, takes parameters cycles and time
  cycles = how many times the color is taken
- time = break in between cycles in milliseconds
  takes the average r, g, b of the sensor and calculates ball color
  (might need to change later based on te sting)
  */
