@@ -1,12 +1,13 @@
 package org.firstinspires.ftc.teamcode.utility;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.robot.Robot;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 // Ball intakePosition tracker goes: 0--> empty; 1--> purple; 2--> green
 
 public class BallTrackerV2 extends util {
@@ -31,6 +32,12 @@ public class BallTrackerV2 extends util {
         }
         for (int i = 0; i < 3; i++) {
             ballpos.add(i, 0);
+        }
+    }
+
+    public void presetPos(int[] colors) { // ONLY to be used on preset positions (random)
+        for (int color : colors) {
+            ballpos.add(color);
         }
     }
 
@@ -68,21 +75,16 @@ public class BallTrackerV2 extends util {
         // element to empty
     }
 
-    public void getBalls(LinearOpMode opMode, RobotFunctions r, int number) {
-        selector.setPosition(0);
+    public void getBalls(LinearOpMode opMode, int number) {
         int collected = 0;
         boolean found = false;
-        tele.addData("IM HERE","yay");
-        tele.update();
         intake.setFast();
         intake.startIntake(false);
-        r.startMotors(0.3);
-        while (collected <= number && opMode.opModeIsActive()) {
-            int col = color.getColor(2);
+        while (collected < number && opMode.opModeIsActive()) {
+            int col = color.getColor(5);
             if (col != 0) {
-                //intakeElement(col);
+                intakeElement(collected,1); // Filler for now so that all the balls are there
                 if (!found) {
-                    r.startMotors(0.1);
                     turnToNextIntake();
                     collected++;
                     found = true;
@@ -90,9 +92,7 @@ public class BallTrackerV2 extends util {
             }
             if (col == 0 && found) {
                 found = false;
-                r.startMotors(0.3);
             }
         }
-        r.stopMotors();
     }
 }
