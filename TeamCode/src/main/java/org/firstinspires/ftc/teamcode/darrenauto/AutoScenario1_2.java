@@ -2,8 +2,6 @@ package org.firstinspires.ftc.teamcode.darrenauto;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.HardwareInit;
@@ -28,11 +26,10 @@ public class AutoScenario1_2 extends LinearOpMode {
         auto.ballTrackerV2.intakeElement(0,2);
         auto.ballTrackerV2.intakeElement(1,1);
         auto.ballTrackerV2.intakeElement(2,1);
+        auto.ballTrackerV2.turnToNextOuttake();
 
-        double kP = 0.0011;
-        double speed = 0.9;
-
-        auto.motor.setPower(0.7);
+        double kP = 0.0035;
+        double speed = 0.8;
 
         waitForStart();
 
@@ -43,23 +40,16 @@ public class AutoScenario1_2 extends LinearOpMode {
             for (int i = 0; i<3; i++) {
                 auto.TurnTo(this,0,0.75);
                 if (i!=0) {
-                    auto.moveTo(this, 0, -1320 - (i * 610), speed, kP);
+                    auto.moveTo(this, 0, -1250 - (i * 610), speed, kP);
                 }
                 auto.selector.setPosition(0);
-                auto.TurnTo(this,-5,0.75);
-                auto.startMotors(0.35);
-                this.sleep(500);
+                auto.moveTo(this, 350, -1250-(i*610), speed, kP);
                 auto.ballTrackerV2.getBalls(this,auto,3);
-                auto.startMotors(-0.5);
-                this.sleep(500);
-                auto.TurnTo(this,0,0.75);
-                if (this.getRuntime()<25000) {
-                    auto.moveTo(this, 0, -1250, speed, kP);
-                    auto.TurnTo(this,0,0.75);
-                    auto.shoot(this, new int[] {});
-                } else {
-                    auto.moveTo(this,0,-450,speed,kP);
+                if (i==0) {
+                    auto.moveTo(this, 950, -1400, speed, kP);
                 }
+                auto.moveTo(this, 0, -1250, speed, kP);
+                auto.shoot(this, new int[] {});
             }
         }
     }

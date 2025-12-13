@@ -21,6 +21,6 @@ public class gogoe extends LinearOpMode {
 
         waitForStart();
         selector.setPosition(0);
-        bt.getBalls(this,robotFunctions,3);
+        //bt.getBalls(this,robotFunctions,3);
     }
 }
