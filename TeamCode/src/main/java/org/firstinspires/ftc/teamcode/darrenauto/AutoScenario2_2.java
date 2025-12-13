@@ -5,8 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.utility.RobotFunctions;
 
-@Autonomous(name="Scenario 3 red", group="Auto scenarios")
-public class AutoScenario3_2 extends LinearOpMode{
+@Autonomous(name="Scenario 2 red", group="Auto scenarios")
+public class AutoScenario2_2 extends LinearOpMode{
 
     @Override
     public void runOpMode() throws InterruptedException {

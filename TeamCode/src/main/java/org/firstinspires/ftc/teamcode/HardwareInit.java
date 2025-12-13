@@ -7,9 +7,11 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.TouchSensor;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -37,6 +39,8 @@ public class HardwareInit {
     public final Limelight3A limelight;
     public LimeLight limeLight;
     private final List<SensorLimelight3A.LLData> window = new ArrayList<>();
+    public final NormalizedColorSensor cs;
+    public final VoltageSensor voltageSensor;
 
     public HardwareInit(HardwareMap hardwareMap, Telemetry telemetry) {
         tele = telemetry;
@@ -47,10 +51,10 @@ public class HardwareInit {
         bl = hardwareMap.get(DcMotor.class, "bl");
         br = hardwareMap.get(DcMotor.class, "br");
 
-        fl.setDirection(DcMotor.Direction.REVERSE);
+        fl.setDirection(DcMotor.Direction.FORWARD);
         bl.setDirection(DcMotor.Direction.FORWARD);
         fr.setDirection(DcMotor.Direction.REVERSE);
-        br.setDirection(DcMotor.Direction.FORWARD);
+        br.setDirection(DcMotor.Direction.REVERSE);
 
         fl.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         fr.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -79,6 +83,7 @@ public class HardwareInit {
         imu = hardwareMap.get(IMU.class, "imu");
 
         // aahahhahah we set this wrong because different robots CHECK THIS
+        // also clockwise (from above) is reduce angle
         RevHubOrientationOnRobot.LogoFacingDirection logoDirection = RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD;
         RevHubOrientationOnRobot.UsbFacingDirection usbDirection = RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
         RevHubOrientationOnRobot orientationOnRobot = new RevHubOrientationOnRobot(logoDirection, usbDirection);
@@ -86,6 +91,8 @@ public class HardwareInit {
         IMU.Parameters parameters = new IMU.Parameters(orientationOnRobot);
 
         imu.initialize(parameters);
+
+        imu.resetYaw();
 
         // odometry
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
@@ -105,5 +112,11 @@ public class HardwareInit {
 
         // touch sensor
         test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
+
+        // color sensor
+        cs = hardwareMap.get(NormalizedColorSensor.class, "test_color");
+
+        // voltage sensor
+        voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
 }

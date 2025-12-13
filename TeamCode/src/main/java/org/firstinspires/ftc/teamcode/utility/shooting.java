@@ -27,8 +27,8 @@ public class shooting extends LinearOpMode {
 
         waitForStart();
 
-        if (opModeIsActive()) {
-            auto.shoot(this, new int[]{1, 1, 2});
+        while (opModeIsActive()) {
+            auto.servoTest.setPosition(0);
         }
     }
 }
