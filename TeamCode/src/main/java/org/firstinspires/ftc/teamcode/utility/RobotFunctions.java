@@ -298,7 +298,7 @@ public class RobotFunctions extends HardwareInit {
         double prevRpm = 0;
         double rpm = prevRpm;
         double output = 0;
-        double target = -300*startVoltage + 9100; // test 300 9100, current equation bounds 4900 5600
+        double target = 5500; // test 300 9100, current equation bounds 4900 5600
         LLResult result = limelight.getLatestResult();
 
         while (opMode.opModeIsActive() && (rpm<(target) || (result.getTx() > 3 || result.getTx() < -3))) {
@@ -369,8 +369,6 @@ public class RobotFunctions extends HardwareInit {
             else {
                 roto.setPower(0.0);
             }
-
-            servoTest.setPosition(0.06);
 
             prevPos = currPos;
             prevTime = currTime;
