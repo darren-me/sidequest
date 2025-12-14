@@ -30,7 +30,7 @@ public class peepeepoopoo extends LinearOpMode {
     ElapsedTime tagTimer = new ElapsedTime();
     private ElapsedTime pauseTimer = new ElapsedTime();
     private boolean pauseActive = false;
-    private final double PAUSE_DURATION = 0.4; // seconds to pause before running transfer
+    private final double PAUSE_DURATION = 0.5; // seconds to pause before running transfer
 
     boolean tagSeen = false;
     boolean holdSpeed = false;
@@ -81,7 +81,7 @@ public class peepeepoopoo extends LinearOpMode {
     private static final double act_RPM = 312.0;
     private static final double TARGET_RPM = (act_RPM/312.0) * 5600.0 * (4.0/3.0); //(actual rpm)/312 * 5600 * 4/3 ;w; more data points.
     private static final double CPR = 28.0;
-    private static final double MAX_RPM = 5600.0;     // No-load RPM.
+    private static final double MAX_RPM = 6440.0; //5600     // No-load RPM.
 
     // PID coefficients
     public static double kP = 0.0005;
@@ -338,7 +338,7 @@ public class peepeepoopoo extends LinearOpMode {
             prevRpm = rpm;
 
             pidf.targetVelocity = TARGET_RPM;
-            double output = pidf.update(System.nanoTime(), 0.0, rpm);
+            double output = pidf.update(System.nanoTime(), motor.getCurrentPosition(), rpm);
 
             // Clamp output
             output = Math.max(-1.0, Math.min(1.0, output));
@@ -472,9 +472,9 @@ public class peepeepoopoo extends LinearOpMode {
 
 
             assert result != null;
-            if (result.getTx() > 6){
+            if (result.getTx() > 3){
                 roto.setPower(-0.70/K);
-            } else if (result.getTx() < -6){
+            } else if (result.getTx() < -3){
                 roto.setPower(0.70/K);
             }
             else {
@@ -742,7 +742,7 @@ public class peepeepoopoo extends LinearOpMode {
             if (gamepad2.yWasPressed()){
                 IN.setPower(-0.7);
             }
-            motor.setPower(1.0);
+            motor.setPower(output);
 
             if (gamepad2.dpadUpWasPressed()){
                 servoTest.setPosition(0.087);
