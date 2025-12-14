@@ -61,7 +61,7 @@ public class RobotFunctions extends HardwareInit {
     public double adjustError(double maxPower, double error, double kp) {
         double p = Math.abs(error) * kp;
         p = Math.min(maxPower, p);
-        double minPower = 0.2;
+        double minPower = 0.25;
         if ((0.005 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
         return Math.signum(error) * p;
     }
@@ -194,41 +194,6 @@ public class RobotFunctions extends HardwareInit {
         stopMotors();
     }
 
-    // we gotta figure this out later
-//    public void moveToFacingRight(LinearOpMode opMode, double ydest, double xdest, double maxPower) {
-//        final double kp = 0.01;
-//
-//        while (opMode.opModeIsActive()) {
-//            odo.update();
-//            double x = odo.getPosY(DistanceUnit.MM);
-//            double y = -odo.getPosX(DistanceUnit.MM);
-//            double xError = xdest - x;
-//            double yError = ydest - y;
-//            double xPower = adjustError(maxPower, xError, kp * 0.2);
-//            double yPower = adjustError(maxPower, yError, kp * 0.2);
-//
-//            fl.setPower(xPower - yPower);
-//            bl.setPower(xPower + yPower);
-//            fr.setPower(xPower + yPower);
-//            br.setPower(xPower - yPower);
-//
-//            tele.addData("X:", Math.round(x));
-//            tele.addData("Y:", Math.round(y));
-//            tele.addData("Error:", Math.hypot(xError,yError));
-//            tele.update();
-//
-//            if (Math.hypot(xError, yError) < 10) {
-//                tele.addData("The robot x SHOULD be at", xdest);
-//                tele.addData("The robot y SHOULD be at", ydest);
-//                tele.addData("Robot actual location x:", x);
-//                tele.addData("Robot actual location y:", y);
-//                tele.update();
-//                break;
-//            }
-//        }
-//        stopMotors();
-//    }
-
     // normalizeDeg: Returns the adjusted angle so the value is usable
     private double normalizeDeg(double angle) {
         while (angle <= -180) angle += 360;
@@ -333,9 +298,10 @@ public class RobotFunctions extends HardwareInit {
         double prevRpm = 0;
         double rpm = prevRpm;
         double output = 0;
-        double target = -300*startVoltage + 8900;
+        double target = -350*startVoltage + 9700;
+        LLResult result = limelight.getLatestResult();
 
-        while (opMode.opModeIsActive() && rpm<(target)) {
+        while (opMode.opModeIsActive() && (rpm<(target) || (result.getTx() > 3 || result.getTx() < -3))) {
             if (odo != null) {
                 odo.update();
             }
@@ -365,7 +331,7 @@ public class RobotFunctions extends HardwareInit {
             output = Math.max(-1.0, Math.min(1.0, output));
 
             // ---------------------------Limelight system implementation
-            LLResult result = limelight.getLatestResult();
+            result = limelight.getLatestResult();
 
             if (!result.isValid()) {
                 //servoTest.setPosition(0.1);
@@ -386,6 +352,51 @@ public class RobotFunctions extends HardwareInit {
             // --------------------------LimeLight Done -----------------------
             // Slowdown factor. Increase this number to scale down power sent to motor
             double K = 3.0;
+            //double rotopow = 0;
+
+            if (test_magnetic.isPressed()) {
+                K = 20;
+            } else { // Otherwise, run the motor
+                K = 4;
+            }
+            //roto.setPower(rotopow / K);
+
+            if (result.getTx() > 3){
+                roto.setPower(-0.70/K);
+            } else if (result.getTx() < -3){
+                roto.setPower(0.70/K);
+            }
+            else {
+                roto.setPower(0.0);
+            }
+
+            servoTest.setPosition(0.06);
+
+            prevPos = currPos;
+            prevTime = currTime;
+
+            motor.setPower(output);
+            tele.addData("rpm",rpm);
+            tele.addData("Tx:",result.getTx());
+            tele.addData("Ty:",result.getTy());
+            tele.update();
+        }
+        ballTrackerV2.turnToNextOuttake();
+        roto.setPower(0);
+        return output;
+    }
+
+    public void calibrate(LinearOpMode opMode) {
+        LLResult result = limelight.getLatestResult();
+
+        while (opMode.opModeIsActive() && (result.getTx() > 2 || result.getTx() < -2)) {
+
+            // ---------------------------Limelight system implementation
+            result = limelight.getLatestResult();
+
+            // --------------------------LimeLight Done -----------------------
+            // Slowdown factor. Increase this number to scale down power sent to motor
+            double K = 3.0;
             double rotopow = 0;
 
             if (test_magnetic.isPressed()) {
@@ -395,35 +406,16 @@ public class RobotFunctions extends HardwareInit {
             }
             roto.setPower(rotopow / K);
 
-            if (result.getTx() > 5){
+            if (result.getTx() > 2){
                 roto.setPower(-0.70/K);
-            } else if (result.getTx() < -5){
+            } else if (result.getTx() < -2){
                 roto.setPower(0.70/K);
             }
             else {
                 roto.setPower(0.0);
             }
-
-            if (result.getTy() > (-15.5) ) {
-                if (result.getTy() > -9) {
-                    servoTest.setPosition(0.02);
-                } else {
-                    servoTest.setPosition(0.1);
-                }
-            } else {
-                servoTest.setPosition((0.04));
-            }
-
-            prevPos = currPos;
-            prevTime = currTime;
-
-            motor.setPower(output);
-            tele.addData("rpm",rpm);
-            tele.update();
         }
-        ballTrackerV2.turnToNextOuttake();
         roto.setPower(0);
-        return output;
     }
 
     public void shoot(LinearOpMode opMode, int[] order) {
@@ -459,7 +451,8 @@ public class RobotFunctions extends HardwareInit {
 // Shoot with adjustable rpm target for long/short range
     public void shootFar(LinearOpMode opMode, int rpmIncrease) {
         for (int i = 0; i < 3; i++) {
-            motor.setPower(1);
+            calibrate(opMode);
+            motor.setPower(0.97);
             transfer.setPower(-1);
             opMode.sleep(800);
             ballTrackerV2.turnToNextOuttake();
