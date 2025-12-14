@@ -19,9 +19,6 @@ public class AutoScenario1_1 extends LinearOpMode {
         telemetry.addLine("Waiting for start...");
         telemetry.update();
 
-        intake.setFast();
-        intake.startIntake(false);
-
         auto.ballTrackerV2.intakeElement(0,2);
         auto.ballTrackerV2.intakeElement(1,1);
         auto.ballTrackerV2.intakeElement(2,1);
@@ -32,6 +29,9 @@ public class AutoScenario1_1 extends LinearOpMode {
         auto.motor.setPower(0.7);
 
         waitForStart();
+
+        intake.setFast();
+        intake.startIntake(false);
 
         if (opModeIsActive()) {
             auto.moveTo(this,0,1250,speed,kP);
