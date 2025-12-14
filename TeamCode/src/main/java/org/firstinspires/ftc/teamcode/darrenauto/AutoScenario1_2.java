@@ -26,12 +26,12 @@ public class AutoScenario1_2 extends LinearOpMode {
         auto.ballTrackerV2.intakeElement(1,1);
         auto.ballTrackerV2.intakeElement(2,1);
 
-        double kP = 0.0011;
+        double kP = 0.001;
         double speed = 0.9;
 
-        auto.motor.setPower(0.7);
-
         waitForStart();
+
+        auto.motor.setPower(0.7);
 
         intake.setFast();
         intake.startIntake(false);

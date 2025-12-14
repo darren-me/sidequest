@@ -298,7 +298,7 @@ public class RobotFunctions extends HardwareInit {
         double prevRpm = 0;
         double rpm = prevRpm;
         double output = 0;
-        double target = -350*startVoltage + 9700;
+        double target = -300*startVoltage + 9100; // test 300 9100, current equation bounds 4900 5600
         LLResult result = limelight.getLatestResult();
 
         while (opMode.opModeIsActive() && (rpm<(target) || (result.getTx() > 3 || result.getTx() < -3))) {
@@ -323,7 +323,7 @@ public class RobotFunctions extends HardwareInit {
             prevRpm = rpm;
 
             pidf.targetVelocity = (act_RPM/312.0) * (target) * (4.0/3.0);
-            output = pidf.update(System.nanoTime(), 0.0, rpm);
+            output = pidf.update(System.nanoTime(), motor.getCurrentPosition(), rpm);
 
             output *= 1.15;
 
@@ -452,7 +452,7 @@ public class RobotFunctions extends HardwareInit {
     public void shootFar(LinearOpMode opMode, int rpmIncrease) {
         for (int i = 0; i < 3; i++) {
             calibrate(opMode);
-            motor.setPower(0.97);
+            motor.setPower(0.98);
             transfer.setPower(-1);
             opMode.sleep(800);
             ballTrackerV2.turnToNextOuttake();
