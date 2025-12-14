@@ -14,10 +14,10 @@ public class SorterTest extends LinearOpMode {
 
         waitForStart();
 
-        if (opModeIsActive()) {
-            telemetry.addLine("stub");
-            telemetry.update();
-        }
+        //while (opModeIsActive()) {
+
+            //ballTracker.turnToNext();
+        //}
     }
 }
 
