@@ -100,6 +100,7 @@ public class peepeepoopoo extends LinearOpMode {
     boolean waiting = false;
     double delaySeconds = 0.75;
 
+    int counter = 0;
     private AxonServo axonServo;
 
     @Override
@@ -542,9 +543,9 @@ public class peepeepoopoo extends LinearOpMode {
 
             if (gamepad2.left_stick_y >= 0.5){
                 telemetry.addData("Testing", "REAL");
-                servoTest.setPosition(servoTest.getPosition()-0.001);
+                servoTest.setPosition(servoTest.getPosition()-0.005);
             } else if (gamepad2.left_stick_y <= -0.5){
-                servoTest.setPosition(servoTest.getPosition()+0.001);
+                servoTest.setPosition(servoTest.getPosition()+0.005);
             }
 
             // Show status and motor power in the logging section
@@ -653,7 +654,6 @@ public class peepeepoopoo extends LinearOpMode {
             */
 
 
-
             if (gamepad2.aWasPressed() && !aPressed) {
                 // Step 1: start action
                 aPressed = true;
@@ -706,6 +706,7 @@ public class peepeepoopoo extends LinearOpMode {
             if (pauseActive) {
                 if (pauseTimer.seconds() >= PAUSE_DURATION) {
                     transfer.setPower(-1); // feed one ball
+                    counter--;
                     pauseActive = false;   // pause over, allow next press
                 } else {
                     transfer.setPower(0);  // keep motor off during pause
