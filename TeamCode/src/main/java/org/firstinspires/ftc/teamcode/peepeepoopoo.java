@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import org.firstinspires.ftc.teamcode.utility.BallColorDetection;
 //import org.firstinspires.ftc.teamcode.utility.BallTrackerV1;
 import org.firstinspires.ftc.teamcode.utility.BallTrackerV2;
@@ -26,7 +27,9 @@ import java.util.List;
 public class peepeepoopoo extends LinearOpMode {
 
     ElapsedTime delayTimer = new ElapsedTime();
+    ElapsedTime downtime = new ElapsedTime();
     private final ElapsedTime runtime = new ElapsedTime();
+
     //TouchSensor test_magnetic;
     private Servo servoTest;
 
@@ -70,7 +73,7 @@ public class peepeepoopoo extends LinearOpMode {
 
     // PIDFController No touchy if you don't know what you're doing!
     private static final double act_RPM = 312.0;
-    private static final double TARGET_RPM = (act_RPM/312.0) * 5600.0 * (4.0/3.0); //(actual rpm)/312 * 5600 * 4/3 ;w; more data points.
+    private static double TARGET_RPM = (act_RPM/312.0) * 5600.0 * (4.0/3.0); //(actual rpm)/312 * 5600 * 4/3 ;w; more data points.
     private static final double CPR = 28.0;
     private static final double MAX_RPM = 5600.0;     // No-load RPM.
 
@@ -84,17 +87,23 @@ public class peepeepoopoo extends LinearOpMode {
     private Servo selector;
     private DcMotor motor;
 
+    public VoltageSensor voltageSensor;
+
+    public static double startVoltage;
     //private BallTrackerV1 bt;
 
 
     boolean aPressed = false;
+    boolean delayed = false;
     boolean waiting = false;
     double delaySeconds = 0.75;
+    double downtimeSeconds = 0.4;
 
     private AxonServo axonServo;
 
     @Override
     public void runOpMode() {
+        voltageSensor =  hardwareMap.get(VoltageSensor.class, "Control Hub");
         BallColorDetection cd = new BallColorDetection(hardwareMap);
         BallTrackerV2 bt = new BallTrackerV2(hardwareMap, telemetry);
         AnalogInput selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
@@ -144,9 +153,13 @@ public class peepeepoopoo extends LinearOpMode {
 
         double kV = 1.0 / MAX_RPM;   // feedforward model
 
+
+
         pidf = new PIDFController(coeff, kV, 0, 0);  // kA=0, kStatic=0
 
+        startVoltage = voltageSensor.getVoltage();
 
+        TARGET_RPM = (act_RPM/312.0) * (5600 + (300 * (14-startVoltage))) * (4.0/3.0);
 
 
         telemetry.addData("Status", "Initialized");
@@ -329,9 +342,10 @@ public class peepeepoopoo extends LinearOpMode {
 
             pidf.targetVelocity = TARGET_RPM;
             double output = pidf.update(System.nanoTime(), 0.0, rpm);
-
             // Clamp output
             output = Math.max(-1.0, Math.min(1.0, output));
+
+            output *= 1.15;
 
 
 
@@ -475,11 +489,11 @@ public class peepeepoopoo extends LinearOpMode {
 
                 roto.setPower(lateral/5);
             }
-
+            /*
             if (result.getTy() > (-15.5) ) {
                 if (result.getTy() > -4.0) {
                     servoTest.setPosition(0.02);
-                    output = 0.0;
+
                     //output = 0.75;
                 } else {
                     servoTest.setPosition(0.08);
@@ -494,7 +508,9 @@ public class peepeepoopoo extends LinearOpMode {
             } else if (result.getTy() < -14.5 && result.getTy() > -21.5){
                 servoTest.setPosition((0.04));
             }
+            */
 
+            servoTest.setPosition(0.08);
 
 
 
@@ -639,21 +655,35 @@ public class peepeepoopoo extends LinearOpMode {
             if (gamepad2.xWasPressed() && !aPressed) {
                 // Step 1: start action
                 aPressed = true;
+                delayed = true;
                 waiting = true;
                 delayTimer.reset();
+                downtime.reset();
 
                 // first motor command
-                transfer.setPower(-1);
+                IN.setPower(0);
+                transfer.setPower(0);
+
 
                 //selector.setPower(0.145);
                 bt.turnToNextOuttake();
 
+            }
+            if (delayed) {
+                if (downtime.seconds() >= downtimeSeconds) {
+                    // Step 2: after delay, run next motor command
+                    transfer.setPower(-1);
+                    //selector.setPower(0);
+                    delayed = false;   // reset for next button press
+                    aPressed = false;
+                }
             }
 
             if (waiting) {
                 if (delayTimer.seconds() >= delaySeconds) {
                     // Step 2: after delay, run next motor command
                     transfer.setPower(0);
+                    IN.setPower(-1);
                     //selector.setPower(0);
                     waiting = false;   // reset for next button press
                     aPressed = false;
