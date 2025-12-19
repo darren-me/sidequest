@@ -73,7 +73,7 @@ public class BallTrackerV2 extends util {
     }
 
     public void getBalls(LinearOpMode opMode, RobotFunctions r, int number) {
-        final double timeout_Sec = 3;
+        final double timeout_Sec = 3.5;
         this.turnToStartIntake();
         int collected = 0;
         boolean found = false;

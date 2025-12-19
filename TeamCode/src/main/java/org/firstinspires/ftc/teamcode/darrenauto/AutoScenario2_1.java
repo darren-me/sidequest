@@ -17,35 +17,41 @@ public class AutoScenario2_1 extends LinearOpMode{
         telemetry.addLine("Waiting for start...");
         telemetry.update();
 
-        intake.setFast();
-        intake.startIntake(false);
-
         auto.ballTrackerV2.intakeElement(0,2);
         auto.ballTrackerV2.intakeElement(1,1);
         auto.ballTrackerV2.intakeElement(2,1);
 
-        double kP = 0.002;
+        double kP = 0.0011;
         double speed = 0.7;
-
-        auto.servoTest.setPosition(0.07);
-        auto.motor.setPower(0.7);
 
         waitForStart();
 
+        auto.servoTest.setPosition(0.04);
+        auto.motor.setPower(0.98);
+
+        intake.setFast();
+        intake.startIntake(false);
+
         if (opModeIsActive()) {
             telemetry.clear();
-            auto.moveTo(this,-100,-500,speed,kP);
+            auto.moveTo(this,-100,-450,speed,kP);
+            auto.TurnTo(this,0,0.75);
             auto.shootFar(this,1000);
-            auto.moveTo(this,0,0,speed,kP);
-            while (opModeIsActive()) {
-                auto.TurnTo(this,0,0.7);
+            auto.moveTo(this,100,-180,speed,kP);
+            for (int i = 0; i < 3; i++) {
+                auto.TurnTo(this,10,0.7);
                 auto.startMotors(0.3);
-                this.sleep(400);
+                this.sleep(1000);
                 auto.ballTrackerV2.getBalls(this,auto,3);
-                auto.moveTo(this,-100,-450,speed,kP);
-                auto.TurnTo(this,0,0.75);
-                auto.shootFar(this,1000);
-                auto.moveTo(this,0,0,speed,kP);
+                if (i!=1) {
+                    auto.moveTo(this,-100,-450,speed,kP);
+                    auto.TurnTo(this,0,0.75);
+                    auto.shootFar(this, 1000);
+                    auto.moveTo(this, 100, -180, speed, kP);
+                } else {
+                    auto.moveTo(this,200,-800,speed,kP);
+                    break;
+                }
             }
         }
     }
