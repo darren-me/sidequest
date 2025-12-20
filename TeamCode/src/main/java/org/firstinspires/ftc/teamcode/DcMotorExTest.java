@@ -24,8 +24,7 @@ public class DcMotorExTest extends LinearOpMode {
 
         // Optional: Set zero power behavior (BRAKE stops immediately, FLOAT drifts)
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        telemetry.addData("Status", "Initialized. Press Play to Start.");
+        telemetry.addData("Status", "Initialized.");
         telemetry.update();
 
         waitForStart();
