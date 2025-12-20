@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.hardware.NormalizedRGBA;
  */
 public class BallColorDetection {
     private final NormalizedColorSensor cs;
-    final double greenMin = 0.5; // change as needed NOOO
+    final double greenMin = 0.5; // change as neede dNOOO
     final double purpleMin = 0.2;
 
     public BallColorDetection(HardwareMap hardwareMap) {

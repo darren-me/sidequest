@@ -2,14 +2,12 @@ package org.firstinspires.ftc.teamcode.utility;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.robot.Robot;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
-// Ball intakePosition tracker goes: 0--> empty; 1--> purple; 2--> green
 
 public class BallTrackerV2 extends util {
     public ArrayList<Integer> ballpos = new ArrayList<>(3);
@@ -37,10 +35,6 @@ public class BallTrackerV2 extends util {
         }
         elapsedTime = new ElapsedTime();
         elapsedTime.reset();
-    }
-
-    public void turnToEmpty() {
-        turnToColor(0);
     }
 
     public void turnToColor(int color) {
