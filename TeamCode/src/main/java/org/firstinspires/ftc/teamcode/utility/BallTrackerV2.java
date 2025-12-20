@@ -44,6 +44,10 @@ public class BallTrackerV2 extends util {
         }
     }
 
+    public void turnToStartOuttake() {
+        outtakePosition = 0;
+        selector.setPosition(0.16);
+    }
     public void turnToStartIntake() {
         intakePosition = 0;
         selector.setPosition(0);
