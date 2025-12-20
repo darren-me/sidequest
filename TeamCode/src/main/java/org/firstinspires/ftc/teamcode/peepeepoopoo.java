@@ -679,7 +679,13 @@ public class peepeepoopoo extends LinearOpMode {
             }
 
             if (gamepad2.bWasPressed()){
-                IN.setPower(0.0);
+                bt.turnToStartOuttake();
+                delayTimer.reset();
+                waiting = true;
+                transfer.setPower(-1);
+                for (int i = 0; i < 2; i++){
+                    bt.turnToNextOuttake();
+                }
             }
 
             if (gamepad2.xWasPressed() && !aPressed) {
@@ -700,7 +706,7 @@ public class peepeepoopoo extends LinearOpMode {
 
                 // Ensure transfer motor is off during pause
                 transfer.setPower(0);
-                
+
                 //delayTimer.reset(); whatever
                 //waiting = true; whatever
                 //transfer.setPower(-1); whatever
