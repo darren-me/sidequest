@@ -12,8 +12,9 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -91,7 +92,7 @@ public class peepeepoopoo extends LinearOpMode {
     private PIDFController pidf;
 
     private Servo selector;
-    private DcMotor motor;
+    private DcMotorEx motor;
 
     //private BallTrackerV1 bt;
 
@@ -108,7 +109,7 @@ public class peepeepoopoo extends LinearOpMode {
         BallColorDetection cd = new BallColorDetection(hardwareMap);
         BallTrackerV2 bt = new BallTrackerV2(hardwareMap, telemetry);
         AnalogInput selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
-        motor = hardwareMap.get(DcMotor.class, "motorTest");
+        motor = hardwareMap.get(DcMotorEx.class, "motorTest");
         IN = hardwareMap.get(DcMotor.class, "intake");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
 
@@ -742,7 +743,7 @@ public class peepeepoopoo extends LinearOpMode {
             if (gamepad2.yWasPressed()){
                 IN.setPower(-0.7);
             }
-            motor.setPower(output);
+            motor.setVelocity(5600);
 
             if (gamepad2.dpadUpWasPressed()){
                 servoTest.setPosition(0.087);
