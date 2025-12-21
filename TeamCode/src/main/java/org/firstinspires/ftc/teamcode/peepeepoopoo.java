@@ -234,15 +234,9 @@ public class peepeepoopoo extends LinearOpMode {
 
 
         while (opModeIsActive()) {
-            /*
-            if (cd.getColor(1,1) == 0){
-                bt.intakeElement(cd.getColor(1,0));
-                //axonServo.servoRotate(selector, selectorInfo, 120, 0.7);
-                axonServo.servoRotate(selector, selectorInfo, 120,0.7);
-                // :pray:
-            }
 
-             */
+
+
 
             if (odo != null) {
                 odo.update();
@@ -699,6 +693,8 @@ public class peepeepoopoo extends LinearOpMode {
                 // first motor command
 
                 //selector.setPower(0.145);
+                bt.ballpos.remove(1);
+                bt.ballpos.add(1,0);
                 bt.turnToNextOuttake();
 
                 pauseTimer.reset();
@@ -716,7 +712,14 @@ public class peepeepoopoo extends LinearOpMode {
                 //} whatever
 
 
-
+            }
+            if (bt.ballpos.get(0) == 0) {
+                if (cd.getColor(1) != 0) {
+                    //axonServo.servoRotate(selector, selectorInfo, 120, 0.7);
+                    bt.turnToNextIntake();
+                    bt.intakeElement(1, cd.getColor(1));
+                    // :pray:
+                }
             }
             if (pauseActive) {
                 if (pauseTimer.seconds() >= PAUSE_DURATION) {
