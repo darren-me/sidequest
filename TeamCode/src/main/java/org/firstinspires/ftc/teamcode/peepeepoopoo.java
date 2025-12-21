@@ -161,7 +161,7 @@ public class peepeepoopoo extends LinearOpMode {
 
 
         telemetry.addData("Status", "Initialized");
-        telemetry.update();
+
 
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
@@ -473,10 +473,10 @@ public class peepeepoopoo extends LinearOpMode {
 
 
             assert result != null;
-            if (result.getTx() > 3){
-                roto.setPower(-0.70/K);
-            } else if (result.getTx() < -3){
-                roto.setPower(0.70/K);
+            if (result.getTx() > 4.5){
+                roto.setPower(-0.50/K);
+            } else if (result.getTx() < -4.5){
+                roto.setPower(0.50/K);
             }
             else {
                 double lateral = gamepad2.left_stick_x;
@@ -522,37 +522,37 @@ public class peepeepoopoo extends LinearOpMode {
                     servoTest.setPosition(0.1);
                 }
             }
-
-            /*
-            if (result.getTy() > (-15.5) ) {
-                if (result.getTy() > -4.0) {
-                    servoTest.setPosition(0.02);
-                    //output = 0.0;
-                    //output = 0.75;
-                } else {
-                    servoTest.setPosition(0.08);
-
-                }
-                //targetRPM = (312.0 - ((312.0)*(result.getTy()+(12.0))/13.0));
-            } else if (result.getTy() < -15.5 && result.getTy() > -21.5){
-                servoTest.setPosition((0.04));
-            }
             */
 
 
-
-
-            if (gamepad2.left_stick_y >= 0.5){
-                telemetry.addData("Testing", "REAL");
-                servoTest.setPosition(servoTest.getPosition()-0.005);
-            } else if (gamepad2.left_stick_y <= -0.5){
-                servoTest.setPosition(servoTest.getPosition()+0.005);
+            if (result.getTy() > -12.5){
+                if (result.getTy() > -5){
+                    servoTest.setPosition(0.065);
+                } else {
+                    servoTest.setPosition(0.08);
+                }
+            } else{
+                if (gamepad2.left_stick_y >= 0.5){
+                    telemetry.addData("Testing", "REAL");
+                    servoTest.setPosition(servoTest.getPosition()-0.005);
+                } else if (gamepad2.left_stick_y <= -0.5){
+                    servoTest.setPosition(servoTest.getPosition()+0.005);
+                }
             }
+
+
+
+
+
+
+
+
+
 
             // Show status and motor power in the logging section
             //telemetry.addData("Status", "Run Time: " + runtime.toString());
             //telemetry.addData("Position", "Currpos: " + curr);
-            telemetry.update();
+
 
             //Final PIDF i almost forgot.
             prevPos = currPos;
@@ -687,7 +687,7 @@ public class peepeepoopoo extends LinearOpMode {
                     bt.turnToNextOuttake();
                 }
             }
-
+            motor.setVelocity(10960); //hopefully above 10960 gives us smt
             if (gamepad2.xWasPressed() && !aPressed) {
                 //bt.turnToStartOuttake(); whatever
                 // Step 1: start action
@@ -705,6 +705,7 @@ public class peepeepoopoo extends LinearOpMode {
                 pauseActive = true;
 
                 // Ensure transfer motor is off during pause
+
                 transfer.setPower(0);
 
                 //delayTimer.reset(); whatever
@@ -734,6 +735,7 @@ public class peepeepoopoo extends LinearOpMode {
                     //selector.setPower(0);
                     waiting = false;   // reset for next button press
                     aPressed = false;
+
                 }
 
             }
@@ -756,7 +758,7 @@ public class peepeepoopoo extends LinearOpMode {
             if (gamepad2.yWasPressed()){
                 IN.setPower(-0.7);
             }
-            motor.setVelocity(7600);
+
 
             if (gamepad2.dpadUpWasPressed()){
                 servoTest.setPosition(0.087);
@@ -765,6 +767,9 @@ public class peepeepoopoo extends LinearOpMode {
             if (gamepad2.dpadDownWasPressed()){
                 servoTest.setPosition(0.01);
             }
+            telemetry.addData("Speed", motor.getVelocity());
+            telemetry.addData("Servo Pos", servoTest.getPosition());
+            telemetry.update();
         }
         motor.setPower(0);
     }
