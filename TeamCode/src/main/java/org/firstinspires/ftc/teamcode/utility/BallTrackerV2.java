@@ -65,6 +65,10 @@ public class BallTrackerV2 extends util {
     public void turnToNextOuttake() {
         outtakePosition = (outtakePosition + 1) % 3;
         selector.setPosition(outtakePositions.get(outtakePosition));
+        int placeholder = ballpos.get(2);
+        ballpos.set(2, ballpos.get(1));
+        ballpos.set(1, ballpos.get(0));
+        ballpos.set(0, placeholder);
     }
 
     public void intakeElement(int position, int element) {

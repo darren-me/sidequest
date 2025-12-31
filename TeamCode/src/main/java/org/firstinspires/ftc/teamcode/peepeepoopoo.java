@@ -99,6 +99,8 @@ public class peepeepoopoo extends LinearOpMode {
 
     boolean aPressed = false;
     boolean waiting = false;
+    boolean waitingAuto = false;
+    boolean inTurning = false;
     double delaySeconds = 0.75;
 
     int counter = 0;
@@ -126,6 +128,12 @@ public class peepeepoopoo extends LinearOpMode {
         //bt = new BallTrackerV1(hardwareMap,telemetry);
 
         axonServo = new AxonServo();
+        boolean intake = false;
+
+        bt.ballpos.clear();
+        bt.ballpos.add(0,2);
+        bt.ballpos.add(0,2);
+        bt.ballpos.add(0,2);
         //Waypoint1
 
 
@@ -682,6 +690,15 @@ public class peepeepoopoo extends LinearOpMode {
                 }
             }
             motor.setVelocity(10960); //hopefully above 10960 gives us smt
+            telemetry.addData("Ballpos0", bt.ballpos.get(0));
+            telemetry.addData("Ballpos1", bt.ballpos.get(1));
+            telemetry.addData("Ballpos2", bt.ballpos.get(2));
+            telemetry.addData("Cd", cd.getColor(1));
+            telemetry.addData("checkin", intake);
+            telemetry.addData("timer", delayTimer.seconds());
+            telemetry.addData("waiting", waiting);
+            telemetry.addData("hell", inTurning);
+
             if (gamepad2.xWasPressed() && !aPressed) {
                 //bt.turnToStartOuttake(); whatever
                 // Step 1: start action
@@ -696,6 +713,10 @@ public class peepeepoopoo extends LinearOpMode {
                 bt.ballpos.remove(1);
                 bt.ballpos.add(1,0);
                 bt.turnToNextOuttake();
+                if (bt.ballpos.get(0) == 0 && bt.ballpos.get(1) == 0 && bt.ballpos.get(2) == 0){
+                    intake = true;
+                }
+
 
                 pauseTimer.reset();
                 pauseActive = true;
@@ -713,14 +734,48 @@ public class peepeepoopoo extends LinearOpMode {
 
 
             }
-            if (bt.ballpos.get(0) == 0) {
-                if (cd.getColor(1) != 0) {
-                    //axonServo.servoRotate(selector, selectorInfo, 120, 0.7);
+
+            //ts is so fucking confusing
+            /*
+            if (cd.getColor(2) != 0){
+                if (!(bt.ballpos.get(0) != 0 && bt.ballpos.get(1) != 0 && bt.ballpos.get(2) != 0)){
+                    bt.ballpos.add(0,cd.getColor(2));
                     bt.turnToNextIntake();
-                    bt.intakeElement(1, cd.getColor(1));
-                    // :pray:
                 }
             }
+            */
+
+
+            if (intake){
+                if ((cd.getColor(2) == 0) && (!inTurning)) {
+                    delayTimer.reset();
+                    waitingAuto = true;
+                    inTurning = true;
+
+
+                    //axonServo.servoRotate(selector, selectorInfo, 120, 0.7);
+
+                }
+                if (waitingAuto){
+                    if (delayTimer.seconds() >= delaySeconds){
+                        bt.intakeElement(0, cd.getColor(2));
+                        bt.turnToNextIntake();
+                        if (bt.ballpos.get(0) != 0 && bt.ballpos.get(1) != 0 && bt.ballpos.get(2) != 0){
+                            intake = false;
+                        }
+                        inTurning = false;
+                        waitingAuto = false;
+
+                    }
+                }
+
+            }
+
+
+
+
+
+
             if (pauseActive) {
                 if (pauseTimer.seconds() >= PAUSE_DURATION) {
                     transfer.setPower(-1); // feed one ball
