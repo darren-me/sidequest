@@ -14,43 +14,34 @@ public class AutoScenario2_2 extends LinearOpMode{
         RobotFunctions auto = new RobotFunctions(hardwareMap, telemetry);
         Intake intake = new Intake(hardwareMap,telemetry);
 
-        telemetry.addLine("Waiting for start...");
-        telemetry.update();
-
-        auto.ballTrackerV2.intakeElement(0,2);
-        auto.ballTrackerV2.intakeElement(1,1);
-        auto.ballTrackerV2.intakeElement(2,1);
-
-        double kP = 0.0011;
-        double speed = 0.7;
+//        telemetry.addLine("Waiting for start...");
+//        telemetry.update();
+//
+//        auto.ballTrackerV2.intakeElement(0,2);
+//        auto.ballTrackerV2.intakeElement(1,1);
+//        auto.ballTrackerV2.intakeElement(2,1);
+//
+//        double kP = 0.0011;
+//        double speed = 0.7;
 
         waitForStart();
 
-        auto.servoTest.setPosition(0.04);
-        auto.motor.setPower(0.98);
-
-        intake.setFast();
-        intake.startIntake(false);
+//        auto.servoTest.setPosition(0.04);
+//        auto.motor.setPower(0.98);
+//
+//        intake.setFast();
+//        intake.startIntake(false);
 
         if (opModeIsActive()) {
-            telemetry.clear();
-            auto.moveTo(this,-100,450,speed,kP);
-            auto.TurnTo(this,0,0.75);
-            auto.shootFar(this,1000);
-            auto.moveTo(this,100,180,speed,kP);
+//            telemetry.clear();
+//            auto.moveTo(this,-100,450,speed,kP);
+//            auto.TurnTo(this,0,0.75);
+//            auto.shootFar(this,1000);
+//            auto.moveTo(this,100,180,speed,kP);
             for (int i = 0; i < 3; i++) {
-                auto.TurnTo(this,-7,0.7);
-                auto.startMotors(0.3);
-                this.sleep(1000);
-                auto.ballTrackerV2.getBalls(this,auto,3);
-                if (i!=1) {
-                    auto.moveTo(this,-100,450,speed,kP);
-                    auto.TurnTo(this,0,0.75);
-                    auto.shootFar(this, 1000);
-                    auto.moveTo(this,100,180,speed,kP);
-                } else {
-                    auto.moveTo(this,200,800,speed,kP);
-                }
+                auto.moveToV2(this, 0,500, 2000);
+                auto.moveToV2(this, 500,500, 2000);
+                auto.moveToV2(this, 0, 0, 2000);
             }
         }
     }

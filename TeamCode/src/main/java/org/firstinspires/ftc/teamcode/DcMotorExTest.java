@@ -11,6 +11,7 @@ public class DcMotorExTest extends LinearOpMode {
 
     // Declare the motor as DcMotorEx
     private DcMotorEx motor;
+//    PIDFCoefficients pidfNew = new PIDFCoefficients(7, 0, 0.1, 12.5);
 
     @Override
     public void runOpMode() {
@@ -36,6 +37,7 @@ public class DcMotorExTest extends LinearOpMode {
 
             // Set the motor's velocity in ticks per second
             motor.setVelocity(targetVelocity);
+//            motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfNew);
 
             // Read the current velocity and PIDF coefficients for debugging
             double currentVelocity = motor.getVelocity();
