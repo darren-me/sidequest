@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.HardwareInit;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
@@ -194,6 +195,44 @@ public class RobotFunctions extends HardwareInit {
         stopMotors();
     }
 
+    public void moveToV2(@NonNull LinearOpMode opMode, double xdest, double ydest, double maxVel) {
+        odo.update();
+        while (opMode.opModeIsActive()) {
+            odo.update();
+            double x = odo.getPosX(DistanceUnit.MM);
+            double y = odo.getPosY(DistanceUnit.MM);
+            double xError = xdest - x;
+            double yError = ydest - y;
+            double currentTotalError = Math.abs(Math.hypot(xError, yError));
+            double kP = 0.0003 ;
+
+            double dist = Math.hypot(xError, yError);
+            double scale = Math.min(1.0, kP * dist);
+
+            double xVel = scale * maxVel * (xError / dist);
+            double yVel = scale * maxVel * (yError / dist);
+
+            fl.setVelocity(xVel - yVel);
+            bl.setVelocity(xVel + yVel);
+            fr.setVelocity(xVel + yVel);
+            br.setVelocity(xVel - yVel);
+
+            tele.addData("Robot actual location x:", x);
+            tele.addData("Robot actual location y:", y);
+            tele.update();
+
+            if (currentTotalError < 20) {
+                tele.addData("The robot x SHOULD be at", xdest);
+                tele.addData("The robot y SHOULD be at", ydest);
+                tele.addData("Robot actual location x:", x);
+                tele.addData("Robot actual location y:", y);
+                tele.update();
+                break;
+            }
+        }
+        stopMotors();
+    }
+
     // normalizeDeg: Returns the adjusted angle so the value is usable
     private double normalizeDeg(double angle) {
         while (angle <= -180) angle += 360;
@@ -305,7 +344,6 @@ public class RobotFunctions extends HardwareInit {
             if (odo != null) {
                 odo.update();
             }
-
             //More PIDF
             double currPos = motor.getCurrentPosition();
             double currTime = opMode.getRuntime();

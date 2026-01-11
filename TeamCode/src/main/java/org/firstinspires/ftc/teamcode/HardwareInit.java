@@ -5,6 +5,7 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
@@ -23,11 +24,11 @@ import java.util.List;
 
 public class HardwareInit {
     // hardware initialization
-    public final DcMotor fl, fr, bl, br;
+    public final DcMotorEx fl, fr, bl, br;
     public final DcMotor intakeMotor;
     public final DcMotor roto;
     public final DcMotor transfer;
-    public final DcMotor motor;
+    public final DcMotorEx motor;
     public final Servo servoTest;
     //    public final CRServo selector;
     public final Servo selector;
@@ -46,10 +47,10 @@ public class HardwareInit {
         tele = telemetry;
 
         // motor mapping
-        fl = hardwareMap.get(DcMotor.class, "fl");
-        fr = hardwareMap.get(DcMotor.class, "fr");
-        bl = hardwareMap.get(DcMotor.class, "bl");
-        br = hardwareMap.get(DcMotor.class, "br");
+        fl = hardwareMap.get(DcMotorEx.class, "fl");
+        fr = hardwareMap.get(DcMotorEx.class, "fr");
+        bl = hardwareMap.get(DcMotorEx.class, "bl");
+        br = hardwareMap.get(DcMotorEx.class, "br");
 
         fl.setDirection(DcMotor.Direction.FORWARD);
         bl.setDirection(DcMotor.Direction.FORWARD);
@@ -77,7 +78,9 @@ public class HardwareInit {
 
         transfer = hardwareMap.get(DcMotor.class, "transfer");
 
-        motor = hardwareMap.get(DcMotor.class, "motorTest");
+        motor = hardwareMap.get(DcMotorEx.class, "motorTest");
+        motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         // imu
         imu = hardwareMap.get(IMU.class, "imu");
