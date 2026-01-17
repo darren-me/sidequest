@@ -44,6 +44,10 @@ public class BallTrackerV2 extends util {
         }
     }
 
+    public void turnToStartOuttake() {
+        outtakePosition = 0;
+        selector.setPosition(0.16);
+    }
     public void turnToStartIntake() {
         intakePosition = 0;
         selector.setPosition(0);
@@ -52,6 +56,10 @@ public class BallTrackerV2 extends util {
     public void turnToNextIntake() {
         intakePosition = (intakePosition + 1) % 3;
         selector.setPosition(intakePositions.get(intakePosition));
+        int placeholder = ballpos.get(2);
+        ballpos.set(2, ballpos.get(1));
+        ballpos.set(1, ballpos.get(0));
+        ballpos.set(0, placeholder);
     }
 
     public void turnToNextOuttake() {
