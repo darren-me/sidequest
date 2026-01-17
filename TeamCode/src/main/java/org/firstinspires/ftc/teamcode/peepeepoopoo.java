@@ -326,11 +326,15 @@ public class peepeepoopoo extends LinearOpMode {
                 double distanceFromStartMM = Math.hypot(dx, dy);
                 double distanceFromStartIn = distanceFromStartMM / 25.4;
 
+
+
                 telemetry.addData("DistanceInches", distanceFromStartIn);
+
             }
 
 
-           // telemetry.addData("Loop Frequency", "%.1f Hz", frequency);
+
+            // telemetry.addData("Loop Frequency", "%.1f Hz", frequency);
 
 
 
@@ -365,54 +369,6 @@ public class peepeepoopoo extends LinearOpMode {
             double currentTime = getRuntime() - startTime;
 
             LLResult result = limelight.getLatestResult();
-            /*
-            if (result != null && result.isValid()) {
-                List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
-
-
-                When downloading the robot log data into a .txt file, you should search for fiducials
-                and then the terms with x (angle), y (angle), and distance (in inches) should appear
-
-
-                for (LLResultTypes.FiducialResult fr : fiducials) {
-                    double x = fr.getTargetXDegrees();
-                    double y = fr.getTargetYDegrees();
-                    double distance = limeLight.getDistance(y);
-
-                    window.add(new SensorLimelight3A.LLData(x, y, distance, currentTime));
-
-                    Iterator<SensorLimelight3A.LLData> iter = window.iterator();
-                    while (iter.hasNext()) {
-                        SensorLimelight3A.LLData d = iter.next();
-                        if (currentTime - d.timestamp > TIME_WINDOW) {
-                            iter.remove();
-                        }
-                    }
-
-                    double sumX = 0, sumY = 0, sumDist = 0;
-                    for (SensorLimelight3A.LLData d : window) {
-                        sumX += d.x;
-                        sumY += d.y;
-                        sumDist += d.distance;
-                    }
-                    int n = window.size();
-                    double avgX = (n > 0) ? sumX / n : Double.NaN;
-                    double avgY = (n > 0) ? sumY / n : Double.NaN;
-                    double avgDistance = (n > 0) ? sumDist / n : Double.NaN;
-
-                    RobotLog.d("Limelight Data: Time %.2f, X %.2f, Y %.2f, Distance %.2f", currentTime, avgX, avgY, avgDistance);
-
-                    //telemetry.addData("tx", x);
-                   // telemetry.addData("ty", y);
-                    //telemetry.addData("Average X: ", avgX);
-                    //telemetry.addData("Average Y: ", avgY);
-                    //telemetry.addData("Distance", avgDistance);
-                }
-            } else {
-                //telemetry.addData("Limelight", "No valid data");
-                RobotLog.d("Limelight,Time %.2f", currentTime);
-            }
-            */
 
             if (result != null) {
                 if (result.isValid()) {
@@ -421,7 +377,21 @@ public class peepeepoopoo extends LinearOpMode {
                     telemetry.addData("ty", result.getTy());
                     //telemetry.addData("Botpose", botpose.toString());
                 }
+
+                double targetOffsetAngle_Vertical = result.getTy();
+                double limelightLensHeightInches = 9.5;
+                double limelightMountAngleDegrees = 8.0;
+                double goalHeightInches = 29.5;
+                double angleToGoalDegrees = limelightMountAngleDegrees + targetOffsetAngle_Vertical;
+                double angleToGoalRadians = angleToGoalDegrees * (3.14159 / 180.0);
+                double distanceFromLimelightToGoalInches = (goalHeightInches - limelightLensHeightInches) / Math.tan(angleToGoalRadians);
+                telemetry.addData("distanceFromGoal", distanceFromLimelightToGoalInches);
+                //motor.setVelocity(-6.30779*distanceFromLimelightToGoalInches - 927.6143);
+                //servoTest.setPosition(-0.00160168 * distanceFromLimelightToGoalInches+0.0921173);
+
             }
+
+
 
 
             // --------------------------LimeLight Done -----------------------
@@ -473,43 +443,6 @@ public class peepeepoopoo extends LinearOpMode {
 
                 roto.setPower(lateral/5);
             }
-            //Goodbye limelight!
-            /*
-            // Detect AprilTag condition
-            boolean tagInRange = result.getTy() > (-15.5);
-
-
-            if (tagInRange && !tagSeen) {
-                tagSeen = true;
-                holdSpeed = true;
-                tagTimer.reset();   // start the 2-second hold
-            }
-
-
-            if (holdSpeed && tagTimer.seconds() > 2.0) {
-                holdSpeed = false;
-            }
-
-
-
-            if (holdSpeed) {
-                // KEEP previous speed for the full 2s
-                servoTest.setPosition(0.1);
-                output = 1.0;
-            } else {
-                // Regular AprilTag logic
-                if (result.getTy() > -15.5) {
-                    if (result.getTy() > -9.5) {
-                        servoTest.setPosition(0.01);
-                        output = 1.0;
-                    } else {
-                        servoTest.setPosition(0.1);
-                    }
-                } else if (result.getTy() < -15.5 && result.getTy() > -21.5) {
-                    servoTest.setPosition(0.1);
-                }
-            }
-            */
 
             telemetry.addData("speed", speed);
             telemetry.addData("angle", servoTest.getPosition());
@@ -558,109 +491,13 @@ public class peepeepoopoo extends LinearOpMode {
 
 
             //Waypoint2
-            /*
-            //GREENS
-
-            if (gamepad2.aWasPressed()) {
-                if (bt.ballpos.get(1) == 2) {
-                    waiting = true;
-                    delayTimer.reset();
-                    transfer.setPower(-1);
-                    if (waiting) {
-                        if (delayTimer.seconds() >= delaySeconds) {
-                            // Step 2: after delay, run next motor command
-                            transfer.setPower(0);
-                            waiting = false;   // reset for next button press
-
-                        }
-                    }
-                    bt.outtakeElement();
-                } else if (bt.ballpos.get(0) == 2) {
-                    bt.turnRight();
-                    waiting = true;
-                    delayTimer.reset();
-                    transfer.setPower(-1);
-                    if (waiting) {
-                        if (delayTimer.seconds() >= delaySeconds) {
-                            // Step 2: after delay, run next motor command
-                            transfer.setPower(0);
-                            waiting = false;   // reset for next button press
-
-                        }
-                    }
-                    bt.outtakeElement();
-                } else if (bt.ballpos.get(2) == 2) {
-                    bt.turnLeft();
-                    waiting = true;
-                    delayTimer.reset();
-                    transfer.setPower(-1);
-                    if (waiting) {
-                        if (delayTimer.seconds() >= delaySeconds) {
-                            // Step 2: after delay, run next motor command
-                            transfer.setPower(0);
-                            waiting = false;   // reset for next button press
-
-                        }
-                    }
-                    bt.outtakeElement();
-                }
-            }
-                //Purples
-            if (gamepad2.xWasPressed()) {
-                if (bt.ballpos.get(1) == 1) {
-                    waiting = true;
-                    delayTimer.reset();
-                    transfer.setPower(-1);
-                    if (waiting) {
-                        if (delayTimer.seconds() >= delaySeconds) {
-                            // Step 2: after delay, run next motor command
-                            transfer.setPower(0);
-                            waiting = false;   // reset for next button press
-
-                        }
-                    }
-                    bt.outtakeElement();
-                } else if (bt.ballpos.get(0) == 1) {
-                    bt.turnRight();
-                    waiting = true;
-                    delayTimer.reset();
-                    transfer.setPower(-1);
-                    if (waiting) {
-                        if (delayTimer.seconds() >= delaySeconds) {
-                            // Step 2: after delay, run next motor command
-                            transfer.setPower(0);
-                            waiting = false;   // reset for next button press
-                        }
-                    }
-                    bt.outtakeElement();
-                } else if (bt.ballpos.get(2) == 1) {
-                    bt.turnLeft();
-                    waiting = true;
-                    delayTimer.reset();
-                    transfer.setPower(-1);
-                    if (waiting) {
-                        if (delayTimer.seconds() >= delaySeconds) {
-                            // Step 2: after delay, run next motor command
-                            transfer.setPower(0);
-                            waiting = false;   // reset for next button press
-
-                        }
-                    }
-                    bt.outtakeElement();
-                }
-            }
-            */
 
 
             if (gamepad2.aWasPressed() && !aPressed) {
-                // Step 1: start action
                 aPressed = true;
                 waiting = true;
                 delayTimer.reset();
 
-                // first motor command
-                //transfer.setPower(-1);
-                //selector.setPower(0.145);
                 bt.turnToNextIntake();
 
             }
@@ -669,9 +506,10 @@ public class peepeepoopoo extends LinearOpMode {
                 if (delayTimer.seconds() >= delaySeconds) {
                     // Step 2: after delay, run next motor command
                     transfer.setPower(0);
-                    //selector.setPower(0);
-                    waiting = false;   // reset for next button press
+
                     aPressed = false;
+                    waiting = false;   // reset for next button press
+
                 }
             }
 
@@ -684,9 +522,9 @@ public class peepeepoopoo extends LinearOpMode {
                     bt.turnToNextOuttake();
                 }
             }
-            motor.setVelocity(speed); //1440
+
             if (gamepad2.xWasPressed() && !aPressed) {
-                //bt.turnToStartOuttake(); whatever
+
                 // Step 1: start action
 
                 aPressed = true;
@@ -707,23 +545,11 @@ public class peepeepoopoo extends LinearOpMode {
 
                 transfer.setPower(0);
 
-                //delayTimer.reset(); whatever
-                //waiting = true; whatever
-                //transfer.setPower(-1); whatever
-                //for (int i = 0; i < 2; i++){ whatever
-                //    bt.turnToNextOuttake(); whatever
-                //} whatever
+
 
 
             }
-            if (bt.ballpos.get(0) == 0) {
-                if (cd.getColor(1) != 0) {
-                    //axonServo.servoRotate(selector, selectorInfo, 120, 0.7);
-                    bt.turnToNextIntake();
-                    bt.intakeElement(1, cd.getColor(1));
-                    // :pray:
-                }
-            }
+
             if (pauseActive) {
                 if (pauseTimer.seconds() >= PAUSE_DURATION) {
                     transfer.setPower(-1); // feed one ball
@@ -751,16 +577,6 @@ public class peepeepoopoo extends LinearOpMode {
 
 
             //pray to rngesus
-            /*
-            if (gamepad2.aWasPressed()){
-                transfer.setPower(0);
-                selector.setPower(0.4);
-                //bt.turnRight();
-                transfer.setPower(-1);
-
-            }
-
-             */
             if (gamepad2.yWasPressed()){
                 IN.setPower(-0.7);
             }
@@ -781,8 +597,10 @@ public class peepeepoopoo extends LinearOpMode {
             }
             telemetry.addData("Speed", motor.getVelocity());
             telemetry.addData("Servo Pos", servoTest.getPosition());
+            telemetry.addData("Selector", selector.getPosition());
             telemetry.update();
         }
         motor.setPower(0);
     }
 }
+
