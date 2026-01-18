@@ -1,6 +1,12 @@
 package org.firstinspires.ftc.teamcode.TeleOP;
 //import org.firstinspires.ftc.teamcode.PIDController.kD;
 
+//we want to click a button to shift the angle to the specific position.
+//Where are we pulling the data from?
+// - List, Dict,
+// List[1]?
+
+
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -11,6 +17,7 @@ import org.firstinspires.ftc.teamcode.utility.PIDFController;
 @TeleOp(name="servoWacky", group="Test")
 
 public class angleShifter extends LinearOpMode{
+
     private DcMotor motor;
 
     private Servo servoTest;

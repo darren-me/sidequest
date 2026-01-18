@@ -147,43 +147,53 @@ public final class PIDFController {
             double measuredPosition,
             @Nullable Double measuredVelocity
     ) {
-        final double error = getPositionError(measuredPosition);
-
+        // Compute time step
         if (lastUpdateTs == 0) {
-            lastError = error;
             lastUpdateTs = timestamp;
             return 0;
         }
-
-        final double dt = timestamp - lastUpdateTs;
-        errorSum += 0.5 * (error + lastError) * dt;
-        final double errorDeriv = (error - lastError) / dt;
-
-        lastError = error;
+        final double dt = (timestamp - lastUpdateTs) / 1e9;
         lastUpdateTs = timestamp;
 
+        // --- Compute error ---
+        double error;
         double velError;
-        if (measuredVelocity == null) {
-            velError = errorDeriv;
+
+        if (measuredVelocity != null) {
+            // Velocity control mode
+            error = targetVelocity - measuredVelocity;
+            velError = (error - lastError) / dt;
         } else {
-            velError = targetVelocity - measuredVelocity;
+            // Position control mode
+            error = getPositionError(measuredPosition);
+            velError = (error - lastError) / dt;
         }
 
-        double baseOutput = pid.kP * error + pid.kI * errorSum + pid.kD * velError +
-                kV * targetVelocity + kA * targetAcceleration +
-                kF.compute(measuredPosition, measuredVelocity);
+        // Integrate
+        //errorSum += 0.5 * (error + lastError) * dt;
+        //lastError = error;
 
-        double output = 0;
-        if (Math.abs(baseOutput) > 1e-6) {
-            output = baseOutput + Math.copySign(kStatic, baseOutput);
-        }
+        // --- Controller output ---
+        double baseOutput = pid.kP * error;
 
+        //+ pid.kI * errorSum
+        // + pid.kD * velError
+        //+ kV * targetVelocity
+        //+ kA * targetAcceleration
+        //+ kF.compute(measuredPosition, measuredVelocity);
+
+        double output = baseOutput;
+        // + Math.copySign(kStatic, baseOutput);
+        /*
         if (outputBounded) {
-            return Math.max(minOutput, Math.min(output, maxOutput));
+            output = Math.max(minOutput, Math.min(output, maxOutput));
         }
+
+         */
 
         return output;
     }
+
 
     public double update(
             long timestamp,

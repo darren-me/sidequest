@@ -1,40 +1,34 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.utility;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 
-/*
-    class containing BallColorDetection, takes parameters cycles and time
-    cycles = how many times the color is taken
-    time = break in between cycles in milliseconds
-    takes the average r, g, b of the sensor and calculates ball color
+/**
+ class containing BallColorDetection, takes parameters cycles and time
+ cycles = how many times the color is taken
+ takes the average r, g, b of the sensor and calculates ball color
+ (might need to change later based on te sting)
  */
 public class BallColorDetection {
     private final NormalizedColorSensor cs;
-    final double greenMin = 0.5;
+    final double greenMin = 0.5; // change as neede dNOOO
     final double purpleMin = 0.2;
 
     public BallColorDetection(HardwareMap hardwareMap) {
         cs = hardwareMap.get(NormalizedColorSensor.class, "test_color");
     }
 
-    public int getColor(int cycles, int time) {
+    public int getColor(int cycles) {
         double avgR = 0;
         double avgG = 0;
         double avgB = 0;
-
 
         for (int i = 0; i < cycles; i++) {
             NormalizedRGBA colors = cs.getNormalizedColors();
             avgR += colors.red;
             avgG += colors.green;
             avgB += colors.blue;
-            try {
-                Thread.sleep(time);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
         }
 
         avgR /= cycles;

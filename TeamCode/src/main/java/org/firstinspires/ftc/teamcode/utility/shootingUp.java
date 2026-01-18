@@ -1,13 +1,14 @@
 package org.firstinspires.ftc.teamcode.utility;
 
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 //Trigger rolling effect upwards? Toggle DcMotor
 
-@TeleOp(name = "shootingTrigger", group = "Test")
 
-public final class shootingUp{
+
+public final class shootingUp  {
     public DcMotor motorUp;
     public boolean trigger = false;
 
@@ -27,6 +28,7 @@ public final class shootingUp{
             trigger = false;
         }
     }
+
     /* Potential downsides:
         - this is a crappy hack.
         - power is ... maybe could be more refined.
