@@ -379,15 +379,15 @@ public class peepeepoopoo extends LinearOpMode {
                 }
 
                 double targetOffsetAngle_Vertical = result.getTy();
-                double limelightLensHeightInches = 9.5;
-                double limelightMountAngleDegrees = 8.0;
+                double limelightLensHeightInches = 9.8;
+                double limelightMountAngleDegrees = 10.0;
                 double goalHeightInches = 29.5;
                 double angleToGoalDegrees = limelightMountAngleDegrees + targetOffsetAngle_Vertical;
                 double angleToGoalRadians = angleToGoalDegrees * (3.14159 / 180.0);
                 double distanceFromLimelightToGoalInches = (goalHeightInches - limelightLensHeightInches) / Math.tan(angleToGoalRadians);
                 telemetry.addData("distanceFromGoal", distanceFromLimelightToGoalInches);
-                //motor.setVelocity(-6.30779*distanceFromLimelightToGoalInches - 927.6143);
-                //servoTest.setPosition(-0.00160168 * distanceFromLimelightToGoalInches+0.0921173);
+                motor.setVelocity(-6.30779*distanceFromLimelightToGoalInches - 1427.6143);
+                servoTest.setPosition(-0.00160168 * distanceFromLimelightToGoalInches+0.0921173);
 
             }
 
