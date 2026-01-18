@@ -1,12 +1,9 @@
-package org.firstinspires.ftc.teamcode.darrenauto;
+package org.firstinspires.ftc.teamcode.darrenauto_OUTDATED;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
-import org.firstinspires.ftc.teamcode.HardwareInit;
 import org.firstinspires.ftc.teamcode.utility.RobotFunctions;
 import org.firstinspires.ftc.teamcode.utility.Intake;
 

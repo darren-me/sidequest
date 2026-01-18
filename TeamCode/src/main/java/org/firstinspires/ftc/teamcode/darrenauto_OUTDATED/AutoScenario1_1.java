@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.darrenauto;
+package org.firstinspires.ftc.teamcode.darrenauto_OUTDATED;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -36,14 +36,14 @@ public class AutoScenario1_1 extends LinearOpMode {
         auto.motor.setPower(0.7);
 
         if (opModeIsActive()) {
-            auto.moveTo(this,-200,1250,speed,kP);
+            auto.moveTo(this,-200,1250,350);
             auto.TurnTo(this,0,0.75);
             auto.shoot(this, new int[] {});
 
             for (int i = 0; i<3; i++) {
                 auto.TurnTo(this,0,0.75);
                 if (i!=0) {
-                    auto.moveTo(this, -200, 1325 + (i * 610), speed, kP);
+                    auto.moveTo(this, -200, 1325 + (i * 610), 350);
                 }
                 if (i==1) {
                     auto.TurnTo(this, 5, 0.75);
@@ -57,7 +57,7 @@ public class AutoScenario1_1 extends LinearOpMode {
                 this.sleep(500);
                 auto.TurnTo(this,0,0.75);
                 if (i!=2) {
-                    auto.moveTo(this, -200, 1250, speed, kP);
+                    auto.moveTo(this, -200, 1250, 350);
                     auto.TurnTo(this,0,0.75);
                     auto.shoot(this, new int[] {});
                 } else {

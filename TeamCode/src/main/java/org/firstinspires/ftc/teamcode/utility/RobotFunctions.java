@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.utility;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import org.firstinspires.ftc.teamcode.AxonServo;
 import org.firstinspires.ftc.teamcode.HardwareInit;
@@ -35,6 +36,10 @@ public class RobotFunctions extends HardwareInit {
     public static double kI = 0.0;
     public static double kD = 0.00;
 
+    // Drivetrain motor stats (change if needed):
+    public static double driveCPR = 384.5;
+    public static double driveRPM = 435;
+
     public static double startVoltage;
 
     public RobotFunctions(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -62,6 +67,14 @@ public class RobotFunctions extends HardwareInit {
     public double adjustError(double maxPower, double error, double kp) {
         double p = Math.abs(error) * kp;
         p = Math.min(maxPower, p);
+        double minPower = 0.25;
+        if ((0.005 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
+        return Math.signum(error) * p;
+    }
+
+    public double adjustError(int maxRpm, double error, double kp) { //int to distinguish with above
+        double p = Math.abs(error) * kp;
+        p = Math.min(maxRpm, p);
         double minPower = 0.25;
         if ((0.005 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
         return Math.signum(error) * p;
@@ -160,7 +173,7 @@ public class RobotFunctions extends HardwareInit {
         br.setPower(power);
     }
 
-    // moveTo: robot moves to xdest, ydest by using adjustError function
+    // moveTo: robot moves to xdest, ydest by using adjustError function and motor power
     public void moveTo(@NonNull LinearOpMode opMode, double xdest, double ydest, double maxPower, double kp) {
         while (opMode.opModeIsActive()) {
             odo.update();
@@ -195,8 +208,16 @@ public class RobotFunctions extends HardwareInit {
         stopMotors();
     }
 
-    public void moveToV2(@NonNull LinearOpMode opMode, double xdest, double ydest, double maxVel) {
+    public void resetOdo() {
+        odo.resetPosAndIMU();
+    }
+
+    // Adds additional accuracy by using motor rpm/speed with pid
+    public void moveTo(@NonNull LinearOpMode opMode, double xdest, double ydest, int maxVel) {
         odo.update();
+        double kP = 0.0002; // kP is given here, for some reason
+        // Also this kP here does not affect motor rotation, for it controls odometry correction
+        double maxPower = maxVel / driveRPM;
         while (opMode.opModeIsActive()) {
             odo.update();
             double x = odo.getPosX(DistanceUnit.MM);
@@ -204,14 +225,21 @@ public class RobotFunctions extends HardwareInit {
             double xError = xdest - x;
             double yError = ydest - y;
             double currentTotalError = Math.abs(Math.hypot(xError, yError));
-            double kP = 0.0003 ;
+            double xPower = adjustError(maxPower, xError, kP);
+            double yPower = adjustError(maxPower, yError, kP);
 
-            double dist = Math.hypot(xError, yError);
-            double scale = Math.min(1.0, kP * dist);
+//            double dist = Math.hypot(xError, yError);
+//            double scale = Math.min(1.0, kP * dist); //corrects by distance, not individual x,y
+//
+//            double xVel = scale * maxVel * (xError / dist); //uses fraction
+//            double yVel = scale * maxVel * (yError / dist);
+            // need to adjust rpm error AND distance error
 
-            double xVel = scale * maxVel * (xError / dist);
-            double yVel = scale * maxVel * (yError / dist);
-
+            // Setting motor power assumes all motors are equal speed, but this is impossible
+            // Multiply motor power by maxVel to get wanted velocity (if all motors were equal)
+            // This way, you can correct by odometry and move with more accuracy
+            double xVel = xPower * maxVel * driveCPR;
+            double yVel = yPower * maxVel * driveCPR;
             fl.setVelocity(xVel - yVel);
             bl.setVelocity(xVel + yVel);
             fr.setVelocity(xVel + yVel);

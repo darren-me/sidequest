@@ -22,7 +22,7 @@ public class DcMotorExTest extends LinearOpMode {
     double P = 0.5;
     double I = 0.0;
     double D = 0.0;
-    double F = 14.5;
+    double F = 16.5;
 
     @Override
     public void runOpMode() {
