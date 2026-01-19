@@ -67,19 +67,10 @@ public class RobotFunctions extends HardwareInit {
     public double adjustError(double maxPower, double error, double kp) {
         double p = Math.abs(error) * kp;
         p = Math.min(maxPower, p);
-        double minPower = 0.25;
+        double minPower = 0.1;
         if ((0.005 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
         return Math.signum(error) * p;
     }
-
-    public double adjustError(int maxRpm, double error, double kp) { //int to distinguish with above
-        double p = Math.abs(error) * kp;
-        p = Math.min(maxRpm, p);
-        double minPower = 0.25;
-        if ((0.005 < Math.abs(p)) && (Math.abs(p) < minPower)) p = minPower;
-        return Math.signum(error) * p;
-    }
-
 
     // strafe: robot strafes left/right until it reaches ydest, uses maxPower and adjustError
     // to calculate motor power
@@ -160,7 +151,7 @@ public class RobotFunctions extends HardwareInit {
         bl.setPower(0);
         br.setPower(0);
         try {
-            Thread.sleep(50);
+            Thread.sleep(400);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -173,7 +164,20 @@ public class RobotFunctions extends HardwareInit {
         br.setPower(power);
     }
 
-    // moveTo: robot moves to xdest, ydest by using adjustError function and motor power
+    public void resetOdo() {
+        odo.resetPosAndIMU();
+    }
+
+    /** Robot moves to xdest, ydest by using adjustError function and motor power.
+     *
+     * @param opMode Running opmode
+     * @param xdest Target x coordinate
+     * @param ydest Target y coordinate
+     * @param maxPower Maximum power for all motors
+     * @param kp Proportional gain for PID controlled movement
+     *
+     * NOTE this uses MM
+     */
     public void moveTo(@NonNull LinearOpMode opMode, double xdest, double ydest, double maxPower, double kp) {
         while (opMode.opModeIsActive()) {
             odo.update();
@@ -208,20 +212,24 @@ public class RobotFunctions extends HardwareInit {
         stopMotors();
     }
 
-    public void resetOdo() {
-        odo.resetPosAndIMU();
-    }
-
-    // Adds additional accuracy by using motor rpm/speed with pid
+    /** Movement with additional accuracy by using motor rpm/speed with pid.
+     *
+     * @param opMode Running opmode
+     * @param xdest Target x coordinate
+     * @param ydest Target y coordinate
+     * @param maxVel Maximum RPM for all movement motors
+     *
+     * NOTE This uses INCHES not MM
+     */
     public void moveTo(@NonNull LinearOpMode opMode, double xdest, double ydest, int maxVel) {
         odo.update();
-        double kP = 0.0002; // kP is given here, for some reason
+        double kP = 0.003; // kP is given here, for some reason
         // Also this kP here does not affect motor rotation, for it controls odometry correction
-        double maxPower = maxVel / driveRPM;
+        double maxPower = maxVel / driveRPM; // tells adjustError how fast it can run
         while (opMode.opModeIsActive()) {
             odo.update();
-            double x = odo.getPosX(DistanceUnit.MM);
-            double y = odo.getPosY(DistanceUnit.MM);
+            double x = odo.getPosX(DistanceUnit.INCH);
+            double y = odo.getPosY(DistanceUnit.INCH);
             double xError = xdest - x;
             double yError = ydest - y;
             double currentTotalError = Math.abs(Math.hypot(xError, yError));
@@ -238,7 +246,7 @@ public class RobotFunctions extends HardwareInit {
             // Setting motor power assumes all motors are equal speed, but this is impossible
             // Multiply motor power by maxVel to get wanted velocity (if all motors were equal)
             // This way, you can correct by odometry and move with more accuracy
-            double xVel = xPower * maxVel * driveCPR;
+            double xVel = xPower * maxVel * driveCPR; // velocity (ticks) is adjustError * max ticks
             double yVel = yPower * maxVel * driveCPR;
             fl.setVelocity(xVel - yVel);
             bl.setVelocity(xVel + yVel);
@@ -249,7 +257,7 @@ public class RobotFunctions extends HardwareInit {
             tele.addData("Robot actual location y:", y);
             tele.update();
 
-            if (currentTotalError < 20) {
+            if (currentTotalError < 1.5) {
                 tele.addData("The robot x SHOULD be at", xdest);
                 tele.addData("The robot y SHOULD be at", ydest);
                 tele.addData("Robot actual location x:", x);
@@ -300,8 +308,12 @@ public class RobotFunctions extends HardwareInit {
         stopMotors();
     }
 
-    // TurnTo: turns to angle instead of turning angle degrees, theres like no reason to use the
-    // other function now
+    /** TurnTo: turns to angle instead of turning angle degrees.
+     *
+     * @param opMode running opmode
+     * @param angle target angle
+     * @param maxPower maximum power for movement motors
+     */
     public void TurnTo(LinearOpMode opMode, double angle, double maxPower) {
         final double kp = 0.04;
 
@@ -318,6 +330,41 @@ public class RobotFunctions extends HardwareInit {
             br.setPower(power);
 
             if (Math.abs(remaining) < 1) {
+                break;
+            }
+
+            tele.addData("Yaw:", currentHeading);
+            tele.update();
+        }
+        stopMotors();
+    }
+
+    /** TurnTo: turns to angle instead of turning angle degrees.
+     *
+     * @param opMode running opmode
+     * @param angle target angle
+     * @param maxRPM maximum rpm for motor spin
+     */
+    public void TurnTo(LinearOpMode opMode, double angle, int maxRPM) {
+        final double kp = 0.02;
+
+        angle = normalizeDeg(angle);
+        double maxPower = maxRPM / driveRPM;
+
+        while (opMode.opModeIsActive()) {
+            double currentHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+            double remaining = normalizeDeg(angle - currentHeading);
+            double power = adjustError(maxPower, remaining, kp);
+
+            double velocity = power * maxRPM * driveCPR / 60;
+            fl.setVelocity(-velocity);
+            bl.setVelocity(-velocity);
+            fr.setVelocity(velocity);
+            br.setVelocity(velocity);
+
+            tele.addData("Velocity",velocity);
+
+            if (Math.abs(remaining) < 0.5) {
                 break;
             }
 
@@ -450,6 +497,9 @@ public class RobotFunctions extends HardwareInit {
         return output;
     }
 
+    /** NOTE should we turn into thread so it can set velocity constantly
+     *  it can maintain RPM while collecting balls, so more efficient shooter
+     */
     public void calibrate(LinearOpMode opMode) {
         LLResult result = limelight.getLatestResult();
 

@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+
 @TeleOp(name = "Test: Flywheel PIDF", group = "Test")
 public class DcMotorExTest extends LinearOpMode {
 
@@ -22,7 +24,7 @@ public class DcMotorExTest extends LinearOpMode {
     double P = 0.5;
     double I = 0.0;
     double D = 0.0;
-    double F = 16.5;
+    double F = 15;
 
     @Override
     public void runOpMode() {
@@ -54,9 +56,10 @@ public class DcMotorExTest extends LinearOpMode {
             telemetry.addData("I", motor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER).i);
             telemetry.addData("D", motor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER).d);
             telemetry.addData("F", motor.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER).f);
-            //telemetry.addData("Power", motor.getPower());
+            telemetry.addData("Current", motor.getCurrent(CurrentUnit.MILLIAMPS));
             Log.i("(PIDTUNING)", "Time: " + String.valueOf(this.getRuntime()));
             Log.i("(PIDTUNING)", "Velocity: " + String.valueOf(motor.getVelocity()));
+            Log.i("(PIDTUNING)", "mA: " + String.valueOf(motor.getCurrent(CurrentUnit.MILLIAMPS)));
 
             //telemetry.addData("Servo position", servoTest.getPosition());
             telemetry.update();

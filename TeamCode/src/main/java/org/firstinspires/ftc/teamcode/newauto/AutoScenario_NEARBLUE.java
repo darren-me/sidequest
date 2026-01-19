@@ -1,11 +1,13 @@
 package org.firstinspires.ftc.teamcode.newauto;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.utility.Intake;
 import org.firstinspires.ftc.teamcode.utility.RobotFunctions;
 
+@Autonomous(name="S1 Blue", group="New Scenarios")
 public class AutoScenario_NEARBLUE extends LinearOpMode {
 
     GoBildaPinpointDriver odo;
