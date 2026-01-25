@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.AxonServo;
 import org.firstinspires.ftc.teamcode.HardwareInit;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -14,6 +15,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.LimeLight;
 
 public class RobotFunctions extends HardwareInit {
     public final Intake intake;
@@ -21,6 +23,7 @@ public class RobotFunctions extends HardwareInit {
     public final BallColorDetection ballColorDetection;
     public final AxonServo axonServo;
     public final PIDFController pidf;
+    private final LimeLight ll;
 
     // PIDFController No touchy if you don't know what you're doing!
     private static final double act_RPM = 312.0;
@@ -47,6 +50,7 @@ public class RobotFunctions extends HardwareInit {
         ballTrackerV2 = new BallTrackerV2(hardwareMap,tele);
         ballColorDetection = new BallColorDetection(hardwareMap);
         axonServo = new AxonServo();
+        ll = new LimeLight(limelight,telemetry);
         //PIDFController!
         PIDFController.PIDCoefficients coeff = new PIDFController.PIDCoefficients();
         coeff.kP = kP;
@@ -538,6 +542,10 @@ public class RobotFunctions extends HardwareInit {
         for (int i=0; i<3; i++) {
             while (opMode.opModeIsActive() && motor.getVelocity() < shootVel) {
                 motor.setVelocity(shootVel + 50);
+                ll.loop();
+                roto.setPower(
+                        adjustError(0.5, ll.txAvgVal, 0.04)
+                );
             }
             ballTrackerV2.turnToNextOuttake();
             transfer.setPower(-1);

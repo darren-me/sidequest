@@ -4,27 +4,28 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
-@TeleOp(name = "Limelight")
-public class LimeLight extends OpMode{
-    private Limelight3A limelight;
-    private double tx;
-    private double ty;
-    private double distance;
-    private SlidingAverage txAvg;
-    private SlidingAverage tyAvg;
-    private SlidingAverage distanceAvg;
-    private double txAvgVal;
-    private double tyAvgVal;
-    private double distanceAver;
-    private double cameraHeight = 16.0;
-    private double apriltagHeight = 30.0;
-    private double cameraAngle = 0.0;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+public class LimeLight {
+    public Limelight3A limelight;
+    public double tx;
+    public double ty;
+    public double distance;
+    public SlidingAverage txAvg;
+    public SlidingAverage tyAvg;
+    public SlidingAverage distanceAvg;
+    public double txAvgVal;
+    public double tyAvgVal;
+    public double distanceAver;
+    public double cameraHeight = 16.0;
+    public double apriltagHeight = 30.0;
+    public double cameraAngle = 0.0;
+    public Telemetry telemetry;
 
-    @Override
-    public void init() {
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+    public LimeLight(Limelight3A limelight, Telemetry telemetry) {
+//        limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.pipelineSwitch(0);
         limelight.start();
         txAvg = new SlidingAverage(5);
@@ -34,7 +35,6 @@ public class LimeLight extends OpMode{
         telemetry.update();
     }
 
-    @Override
     public void loop() {
         LLResult result = limelight.getLatestResult();
 

@@ -38,7 +38,7 @@ public class HardwareInit {
     public TouchSensor test_magnetic;
     public final Telemetry tele;
     //public final Limelight3A limelight;
-    public LimeLight limeLight;
+    public Limelight3A limelight;
     public final NormalizedColorSensor cs;
     public final VoltageSensor voltageSensor;
 
@@ -107,9 +107,7 @@ public class HardwareInit {
         selectorInfo = hardwareMap.get(AnalogInput.class, "selectorInfo");
 
         // limelight
-//        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-//        limeLight = new LimeLight(hardwareMap,telemetry);
-
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
 //        limelight.pipelineSwitch(0);
 //        limelight.start();
 
