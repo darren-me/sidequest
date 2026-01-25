@@ -16,8 +16,10 @@ public class MoveTest extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-//            auto.moveTo(this,-20,0,350);
-//            auto.moveTo(this,0,0,350);
+            auto.moveTo(this,-20,-20,0,350);
+            auto.moveTo(this,20,-20,0,350);
+            auto.moveTo(this,0,-20,0,350);
+            auto.moveTo(this,0,0,0,350);
             auto.TurnTo(this,90,350);
             auto.TurnTo(this,0,350);
         }

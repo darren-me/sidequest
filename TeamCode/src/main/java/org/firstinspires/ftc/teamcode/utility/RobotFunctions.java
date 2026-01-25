@@ -220,7 +220,7 @@ public class RobotFunctions extends HardwareInit {
      */
     public void moveTo(@NonNull LinearOpMode opMode, double xdest, double ydest, double maxVel) {
         odo.update();
-        double kP = 0.003; // kP is given here, for some reason
+        double kP = 0.05; // kP is given here, for some reason
         // Also this kP here does not affect motor rotation, for it controls odometry correction
         double maxPower = maxVel / driveRPM; // tells adjustError how fast it can run
         while (opMode.opModeIsActive()) {
@@ -243,8 +243,8 @@ public class RobotFunctions extends HardwareInit {
             // Setting motor power assumes all motors are equal speed, but this is impossible
             // Multiply motor power by maxVel to get wanted velocity (if all motors were equal)
             // This way, you can correct by odometry and move with more accuracy
-            double xVel = xPower * maxVel * driveCPR; // velocity (ticks) is adjustError * max ticks
-            double yVel = yPower * maxVel * driveCPR;
+            double xVel = xPower * maxVel * driveCPR / 60; // velocity (ticks) is adjustError * max ticks
+            double yVel = yPower * maxVel * driveCPR / 60;
             fl.setVelocity(xVel - yVel);
             bl.setVelocity(xVel + yVel);
             fr.setVelocity(xVel + yVel);
@@ -256,7 +256,7 @@ public class RobotFunctions extends HardwareInit {
 
             if (currentTotalError < 1.5) {
                 tele.addData("The robot x SHOULD be at", xdest);
-                tele.addData("The robot y SHOULD be at", ydest);
+                tele.addData("The  robot y SHOULD be at", ydest);
                 tele.addData("Robot actual location x:", x);
                 tele.addData("Robot actual location y:", y);
                 tele.update();
@@ -343,7 +343,7 @@ public class RobotFunctions extends HardwareInit {
      * @param maxRPM maximum rpm for motor spin
      */
     public void TurnTo(LinearOpMode opMode, double angle, int maxRPM) {
-        final double kp = 0.02;
+        final double kp = 0.015;
 
         angle = normalizeDeg(angle);
         double maxPower = maxRPM / driveRPM;
