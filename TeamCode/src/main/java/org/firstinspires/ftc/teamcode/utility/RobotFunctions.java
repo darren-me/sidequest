@@ -531,10 +531,10 @@ public class RobotFunctions extends HardwareInit {
 
 
 
-    public void shootV2(LinearOpMode opMode) {
+    public void shootV2(LinearOpMode opMode, double shootVel) {
         for (int i=0; i<3; i++) {
-            while (motor.getVelocity() < 1500) {
-                motor.setVelocity(1550);
+            while (motor.getVelocity() < shootVel) {
+                motor.setVelocity(shootVel + 50);
             }
             ballTrackerV2.turnToNextOuttake();
             transfer.setPower(-1);
