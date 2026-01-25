@@ -163,6 +163,7 @@ public class RobotFunctions extends HardwareInit {
 
     public void resetOdo() {
         odo.resetPosAndIMU();
+        imu.resetYaw();
     }
 
     /** Robot moves to xdest, ydest by using adjustError function and motor power.
@@ -403,142 +404,146 @@ public class RobotFunctions extends HardwareInit {
         double revolutionsFly = deltaPos / cPr;
         return (revolutionsFly / deltaTime) * 60.0;
     }
+
     public double prepareShoot(LinearOpMode opMode) {
-        double prevPos = motor.getCurrentPosition();
-        double prevTime = opMode.getRuntime();
-        double prevRpm = 0;
-        double rpm = prevRpm;
-        double output = 0;
-        double target = 5500; // test 300 9100, current equation bounds 4900 5600
-        LLResult result = limelight.getLatestResult();
-
-        while (opMode.opModeIsActive() && (rpm<(target) || (result.getTx() > 3 || result.getTx() < -3))) {
-            if (odo != null) {
-                odo.update();
-            }
-            //More PIDF
-            double currPos = motor.getCurrentPosition();
-            double currTime = opMode.getRuntime();
-
-            double deltaPos = currPos - prevPos;
-            double deltaTime = currTime - prevTime;
-            if (deltaTime <= 0) deltaTime = 0.001;
-
-            // some goofy hack that sets up the average to stabilize more.
-            double revolutionsFly = deltaPos / CPR;
-            rpm = (revolutionsFly / deltaTime) * 60.0;
-            if (prevRpm != 0){
-                rpm = (rpm + prevRpm )/2.0;
-            }
-            prevRpm = rpm;
-
-            pidf.targetVelocity = (act_RPM/312.0) * (target) * (4.0/3.0);
-            output = pidf.update(System.nanoTime(), motor.getCurrentPosition(), rpm);
-
-            output *= 1.15;
-
-            // Clamp output
-            output = Math.max(-1.0, Math.min(1.0, output));
-
-            // ---------------------------Limelight system implementation
-            result = limelight.getLatestResult();
-
-            if (!result.isValid()) {
-                //servoTest.setPosition(0.1);
-            }
-//            if (result != null) {
-//                if (result.isValid()) {
-//                    Pose3D botpose = result.getBotpose();
-//                    tele.addData("Botpose", botpose.toString());
-//                } else {
-//                    tele.addData("Botpose", "invalid");
-//                }
-//            } else {
-//                tele.addData("null? ","yes");
+//        double prevPos = motor.getCurrentPosition();
+//        double prevTime = opMode.getRuntime();
+//        double prevRpm = 0;
+//        double rpm = prevRpm;
+//        double output = 0;
+//        double target = 5500; // test 300 9100, current equation bounds 4900 5600
+////        LLResult result = limelight.getLatestResult();
+//
+//        while (opMode.opModeIsActive() && (rpm<(target) || (result.getTx() > 3 || result.getTx() < -3))) {
+//            if (odo != null) {
+//                odo.update();
 //            }
-            // Uncomment if any problems appear
-
-
-            // --------------------------LimeLight Done -----------------------
-            // Slowdown factor. Increase this number to scale down power sent to motor
-            double K = 3.0;
-            //double rotopow = 0;
-
-            if (test_magnetic.isPressed()) {
-                K = 20;
-            } else { // Otherwise, run the motor
-                K = 4;
-            }
-            //roto.setPower(rotopow / K);
-
-            if (result.getTx() > 3){
-                roto.setPower(-0.70/K);
-            } else if (result.getTx() < -3){
-                roto.setPower(0.70/K);
-            }
-            else {
-                roto.setPower(0.0);
-            }
-
-            prevPos = currPos;
-            prevTime = currTime;
-
-            motor.setPower(output);
-            tele.addData("rpm",rpm);
-            tele.addData("Tx:",result.getTx());
-            tele.addData("Ty:",result.getTy());
-            tele.update();
-        }
-        ballTrackerV2.turnToNextOuttake();
-        roto.setPower(0);
-        return output;
+//            //More PIDF
+//            double currPos = motor.getCurrentPosition();
+//            double currTime = opMode.getRuntime();
+//
+//            double deltaPos = currPos - prevPos;
+//            double deltaTime = currTime - prevTime;
+//            if (deltaTime <= 0) deltaTime = 0.001;
+//
+//            // some goofy hack that sets up the average to stabilize more.
+//            double revolutionsFly = deltaPos / CPR;
+//            rpm = (revolutionsFly / deltaTime) * 60.0;
+//            if (prevRpm != 0){
+//                rpm = (rpm + prevRpm )/2.0;
+//            }
+//            prevRpm = rpm;
+//
+//            pidf.targetVelocity = (act_RPM/312.0) * (target) * (4.0/3.0);
+//            output = pidf.update(System.nanoTime(), motor.getCurrentPosition(), rpm);
+//
+//            output *= 1.15;
+//
+//            // Clamp output
+//            output = Math.max(-1.0, Math.min(1.0, output));
+//
+//            // ---------------------------Limelight system implementation
+//            result = limelight.getLatestResult();
+//
+//            if (!result.isValid()) {
+//                //servoTest.setPosition(0.1);
+//            }
+////            if (result != null) {
+////                if (result.isValid()) {
+////                    Pose3D botpose = result.getBotpose();
+////                    tele.addData("Botpose", botpose.toString());
+////                } else {
+////                    tele.addData("Botpose", "invalid");
+////                }
+////            } else {
+////                tele.addData("null? ","yes");
+////            }
+//            // Uncomment if any problems appear
+//
+//
+//            // --------------------------LimeLight Done -----------------------
+//            // Slowdown factor. Increase this number to scale down power sent to motor
+//            double K = 3.0;
+//            //double rotopow = 0;
+//
+//            if (test_magnetic.isPressed()) {
+//                K = 20;
+//            } else { // Otherwise, run the motor
+//                K = 4;
+//            }
+//            //roto.setPower(rotopow / K);
+//
+//            if (result.getTx() > 3){
+//                roto.setPower(-0.70/K);
+//            } else if (result.getTx() < -3){
+//                roto.setPower(0.70/K);
+//            }
+//            else {
+//                roto.setPower(0.0);
+//            }
+//
+//            prevPos = currPos;
+//            prevTime = currTime;
+//
+//            motor.setPower(output);
+//            tele.addData("rpm",rpm);
+//            tele.addData("Tx:",result.getTx());
+//            tele.addData("Ty:",result.getTy());
+//            tele.update();
+//        }
+//        ballTrackerV2.turnToNextOuttake();
+//        roto.setPower(0);
+//        return output;
+        return 95.3;
     }
 
     /** NOTE should we turn into thread so it can set velocity constantly
      *  it can maintain RPM while collecting balls, so more efficient shooter
      */
     public void calibrate(LinearOpMode opMode) {
-        LLResult result = limelight.getLatestResult();
-
-        while (opMode.opModeIsActive() && (result.getTx() > 2 || result.getTx() < -2)) {
-
-            // ---------------------------Limelight system implementation
-            result = limelight.getLatestResult();
-
-            // --------------------------LimeLight Done -----------------------
-            // Slowdown factor. Increase this number to scale down power sent to motor
-            double K = 3.0;
-            double rotopow = 0;
-
-            if (test_magnetic.isPressed()) {
-                K = 20;
-            } else { // Otherwise, run the motor
-                K = 4;
-            }
-            roto.setPower(rotopow / K);
-
-            if (result.getTx() > 2){
-                roto.setPower(-0.70/K);
-            } else if (result.getTx() < -2){
-                roto.setPower(0.70/K);
-            }
-            else {
-                roto.setPower(0.0);
-            }
-        }
-        roto.setPower(0);
+//        LLResult result = limelight.getLatestResult();
+//
+//        while (opMode.opModeIsActive() && (result.getTx() > 2 || result.getTx() < -2)) {
+//
+//            // ---------------------------Limelight system implementation
+//            result = limelight.getLatestResult();
+//
+//            // --------------------------LimeLight Done -----------------------
+//            // Slowdown factor. Increase this number to scale down power sent to motor
+//            double K = 3.0;
+//            double rotopow = 0;
+//
+//            if (test_magnetic.isPressed()) {
+//                K = 20;
+//            } else { // Otherwise, run the motor
+//                K = 4;
+//            }
+//            roto.setPower(rotopow / K);
+//
+//            if (result.getTx() > 2){
+//                roto.setPower(-0.70/K);
+//            } else if (result.getTx() < -2){
+//                roto.setPower(0.70/K);
+//            }
+//            else {
+//                roto.setPower(0.0);
+//            }
+//        }
+//        roto.setPower(0);
     }
 
 
 
     public void shootV2(LinearOpMode opMode, double shootVel) {
         for (int i=0; i<3; i++) {
-            while (motor.getVelocity() < shootVel) {
+            while (opMode.opModeIsActive() && motor.getVelocity() < shootVel) {
                 motor.setVelocity(shootVel + 50);
             }
             ballTrackerV2.turnToNextOuttake();
             transfer.setPower(-1);
+            opMode.sleep(300);
         }
+        transfer.setPower(0);
     }
 
     public void shoot(LinearOpMode opMode, int[] order) {
