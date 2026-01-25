@@ -529,6 +529,18 @@ public class RobotFunctions extends HardwareInit {
         roto.setPower(0);
     }
 
+
+
+    public void shootV2(LinearOpMode opMode) {
+        for (int i=0; i<3; i++) {
+            while (motor.getVelocity() < 1500) {
+                motor.setVelocity(1550);
+            }
+            ballTrackerV2.turnToNextOuttake();
+            transfer.setPower(-1);
+        }
+    }
+
     public void shoot(LinearOpMode opMode, int[] order) {
         if (order.length != 0) { // empty order means shoot whatever is available
             for (int color : order) {
