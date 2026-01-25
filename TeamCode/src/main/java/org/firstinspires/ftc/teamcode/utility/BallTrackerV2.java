@@ -10,6 +10,12 @@ import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
 
 public class BallTrackerV2 extends util {
+
+    private boolean autoMode = false;
+    private final ElapsedTime seatTimer = new ElapsedTime();
+    private static final double SEAT_CONFIRM_TIME = 0.12;
+
+
     public ArrayList<Integer> ballpos = new ArrayList<>(3);
     private int intakePosition = 0; // index of list for current voltage value
     private int outtakePosition = -1;
@@ -43,6 +49,55 @@ public class BallTrackerV2 extends util {
             selector.setPosition(outtakePositions.get(outtakePosition));
         }
     }
+
+    public boolean isFull() {
+        return !ballpos.contains(0);
+    }
+
+    public int wherethefuckisthezero(){
+        return ballpos.indexOf(0);
+    }
+
+    public int ballsRemaining() {
+        int count = 0;
+        for (int b : ballpos) {
+            if (b != 0) count++;
+        }
+        return count;
+    }
+
+    public void setAutoMode(boolean enabled) {
+        autoMode = enabled;
+    }
+
+    public void updateAutoIntake() {
+        if (!autoMode) return;
+
+        if (isFull()) {
+            autoMode = false;  // stop automatic indexin
+            // stop intake motor
+            return;
+        }
+
+        int col = color.getColor(3);
+
+        if (col != 0) { // ball detected
+            if (seatTimer.seconds() > SEAT_CONFIRM_TIME) {
+                intakeElement(intakePosition, col);
+                turnToNextIntake();   // move selector to next slot
+                seatTimer.reset();    // ready for next ball
+            }
+        } else {
+            // no ball detected → do nothing
+            seatTimer.reset(); // just reset the timer
+        }
+    }
+    public int getOuttakePosition() {
+        return outtakePosition;
+    }
+
+
+
 
     public void turnToStartOuttake() {
         outtakePosition = 0;

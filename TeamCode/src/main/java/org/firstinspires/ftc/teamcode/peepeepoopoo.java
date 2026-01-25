@@ -35,6 +35,16 @@ public class peepeepoopoo extends LinearOpMode {
     ElapsedTime tagTimer = new ElapsedTime();
     private ElapsedTime pauseTimer = new ElapsedTime();
     private boolean pauseActive = false;
+
+
+    //1-18-26
+    boolean shootingAll = false;
+    boolean autoIntaking = false;
+    int ballsShot = 0;
+
+    ElapsedTime shootTimer = new ElapsedTime();
+
+
     private final double PAUSE_DURATION = 0.5; // seconds to pause before running transfer
 
     boolean tagSeen = false;
@@ -106,7 +116,7 @@ public class peepeepoopoo extends LinearOpMode {
     boolean waiting = false;
     double delaySeconds = 0.75;
 
-    double speed = -1440.0;
+    double speed = 927.6143;
 
     int counter = 0;
     private AxonServo axonServo;
@@ -132,6 +142,8 @@ public class peepeepoopoo extends LinearOpMode {
         servoTest = hardwareMap.get(Servo.class, "servoTest");
         selector = hardwareMap.get(Servo.class, "selector");
         //bt = new BallTrackerV1(hardwareMap,telemetry);
+
+        //roto.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         axonServo = new AxonServo();
         //Waypoint1
@@ -386,7 +398,8 @@ public class peepeepoopoo extends LinearOpMode {
                 double angleToGoalRadians = angleToGoalDegrees * (3.14159 / 180.0);
                 double distanceFromLimelightToGoalInches = (goalHeightInches - limelightLensHeightInches) / Math.tan(angleToGoalRadians);
                 telemetry.addData("distanceFromGoal", distanceFromLimelightToGoalInches);
-                motor.setVelocity(-6.30779*distanceFromLimelightToGoalInches - 1427.6143);
+                telemetry.addData("wtfrick", targetOffsetAngle_Vertical);
+                motor.setVelocity(-6.30779*distanceFromLimelightToGoalInches - 927.6143);
                 servoTest.setPosition(-0.00160168 * distanceFromLimelightToGoalInches+0.0921173);
 
             }
@@ -513,6 +526,7 @@ public class peepeepoopoo extends LinearOpMode {
                 }
             }
 
+            /*
             if (gamepad2.bWasPressed()){
                 bt.turnToStartOuttake();
                 delayTimer.reset();
@@ -523,6 +537,8 @@ public class peepeepoopoo extends LinearOpMode {
                 }
             }
 
+
+             */
             if (gamepad2.xWasPressed() && !aPressed) {
 
                 // Step 1: start action
@@ -577,9 +593,68 @@ public class peepeepoopoo extends LinearOpMode {
 
 
             //pray to rngesus
+
+            if (gamepad2.bWasPressed() && !shootingAll && !autoIntaking) {
+                shootingAll = true;
+                ballsShot = 0;
+                shootTimer.reset();
+
+                bt.turnToStartOuttake();
+            }
+            if (shootingAll) {
+
+                // Run transfer to shoot
+                transfer.setPower(-1);
+
+                if (shootTimer.seconds() > 0.35) {
+                    transfer.setPower(0);
+
+                    bt.outtakeElementPos(bt.getOuttakePosition()); // mark empty
+                    bt.turnToNextOuttake();
+
+                    ballsShot++;
+                    shootTimer.reset();
+                }
+
+                if (ballsShot >= 3) {
+                    transfer.setPower(0);
+                    shootingAll = false;
+
+                    bt.turnToStartIntake();
+
+                    // Switch to auto intake
+                    autoIntaking = true;
+                    IN.setPower(-0.7);
+                    bt.setAutoMode(true);
+                }
+            }
+            telemetry.addData("ballsShot", ballsShot);
+            if (autoIntaking) {
+
+                bt.updateAutoIntake();
+
+
+                //FUCKOFFFF
+                if (gamepad2.dpad_left){
+                //if (bt.isFull()) {
+                    autoIntaking = false;
+                    bt.setAutoMode(false);
+                    //IN.setPower(0);
+                }
+            }
+            telemetry.addData("isFull",bt.isFull());
+            if (!shootingAll && !autoIntaking) {
+                transfer.setPower(0);
+            }
+
+            telemetry.addData("zeros???", bt.wherethefuckisthezero());
+
+
             if (gamepad2.yWasPressed()){
                 IN.setPower(-0.7);
             }
+
+
 
 
             if (gamepad2.dpadUpWasPressed()){
