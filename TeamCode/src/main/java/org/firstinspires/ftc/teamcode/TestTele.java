@@ -125,7 +125,7 @@ public class TestTele extends LinearOpMode {
 
         // Limelight init
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limeLight = new LimeLight(hardwareMap);
+        limeLight = new LimeLight(hardwareMap,telemetry);
 
         limelight.pipelineSwitch(0);
         limelight.start();

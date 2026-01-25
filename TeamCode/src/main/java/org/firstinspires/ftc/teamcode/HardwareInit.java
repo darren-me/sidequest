@@ -37,9 +37,8 @@ public class HardwareInit {
     public final GoBildaPinpointDriver odo;
     public TouchSensor test_magnetic;
     public final Telemetry tele;
-    public final Limelight3A limelight;
-    public LimeLight limeLight;
-    private final List<SensorLimelight3A.LLData> window = new ArrayList<>();
+    //public final Limelight3A limelight;
+    public Limelight3A limelight;
     public final NormalizedColorSensor cs;
     public final VoltageSensor voltageSensor;
 
@@ -81,6 +80,7 @@ public class HardwareInit {
         motor = hardwareMap.get(DcMotorEx.class, "motorTest");
         motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        motor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         // imu
         imu = hardwareMap.get(IMU.class, "imu");
@@ -99,7 +99,7 @@ public class HardwareInit {
 
         // odometry
         odo = hardwareMap.get(GoBildaPinpointDriver.class, "odo");
-        odo.setOffsets(-169,20, DistanceUnit.MM);
+        odo.setOffsets(-6.65,0.79, DistanceUnit.INCH);
         odo.resetPosAndIMU();
         odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
@@ -108,10 +108,8 @@ public class HardwareInit {
 
         // limelight
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limeLight = new LimeLight(hardwareMap);
-
-        limelight.pipelineSwitch(0);
-        limelight.start();
+//        limelight.pipelineSwitch(0);
+//        limelight.start();
 
         // touch sensor
         test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
