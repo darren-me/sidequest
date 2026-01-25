@@ -73,9 +73,13 @@ public class peepeepoopoo extends LinearOpMode {
 
     //private Limelight3A limelight;
     private Limelight3A limelight;
-    private LimeLight limeLight;
+
+    private LimeLight ll;
+
+
+    //private LimeLight limeLight;
     private final double TIME_WINDOW = 1.0; // seconds
-    private final List<SensorLimelight3A.LLData> window = new ArrayList<>();
+    //private final List<SensorLimelight3A.LLData> window = new ArrayList<>();
 
     private static class LLData {
         public double x;
@@ -185,10 +189,8 @@ public class peepeepoopoo extends LinearOpMode {
 
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limeLight = new LimeLight(hardwareMap);
+        ll = new LimeLight(limelight,telemetry);
 
-        limelight.pipelineSwitch(0);
-        limelight.start();
 
         telemetry.addData(">", "Robot Ready. Press Play.");
 
@@ -381,16 +383,16 @@ public class peepeepoopoo extends LinearOpMode {
             double currentTime = getRuntime() - startTime;
 
             LLResult result = limelight.getLatestResult();
-
+            ll.loop();
             if (result != null) {
                 if (result.isValid()) {
                     Pose3D botpose = result.getBotpose();
-                    telemetry.addData("tx", result.getTx());
-                    telemetry.addData("ty", result.getTy());
+                    telemetry.addData("tx", ll.txAvgVal);
+                    telemetry.addData("ty", ll.tyAvgVal);
                     //telemetry.addData("Botpose", botpose.toString());
                 }
 
-                double targetOffsetAngle_Vertical = result.getTy();
+                double targetOffsetAngle_Vertical = ll.tyAvgVal;
                 double limelightLensHeightInches = 9.8;
                 double limelightMountAngleDegrees = 10.0;
                 double goalHeightInches = 29.5;
@@ -431,6 +433,7 @@ public class peepeepoopoo extends LinearOpMode {
 
 
 
+
             if (test_magnetic.isPressed()) {
                 telemetry.addData("True", "true!");
                 K = 20;
@@ -442,10 +445,10 @@ public class peepeepoopoo extends LinearOpMode {
 
 
 
-            assert result != null;
-            if (result.getTx() > 4.5){
+
+            if (ll.txAvgVal > 4.5){
                 roto.setPower(-0.50/K);
-            } else if (result.getTx() < -4.5){
+            } else if (ll.txAvgVal < -4.5){
                 roto.setPower(0.50/K);
             }
             else {
@@ -459,7 +462,7 @@ public class peepeepoopoo extends LinearOpMode {
 
             telemetry.addData("speed", speed);
             telemetry.addData("angle", servoTest.getPosition());
-            if (result.getTy() > -12.5){
+            if (ll.tyAvgVal > -12.5){
                 if (gamepad2.left_stick_y >= 0.5){
                     telemetry.addData("Testing", "REAL");
                     servoTest.setPosition(servoTest.getPosition()-0.005);
