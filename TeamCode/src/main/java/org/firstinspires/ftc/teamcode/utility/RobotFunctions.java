@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.utility;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 
 import org.firstinspires.ftc.teamcode.AxonServo;
 import org.firstinspires.ftc.teamcode.HardwareInit;
@@ -9,10 +8,8 @@ import org.firstinspires.ftc.teamcode.HardwareInit;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -221,7 +218,7 @@ public class RobotFunctions extends HardwareInit {
      *
      * NOTE This uses INCHES not MM
      */
-    public void moveTo(@NonNull LinearOpMode opMode, double xdest, double ydest, int maxVel) {
+    public void moveTo(@NonNull LinearOpMode opMode, double xdest, double ydest, double maxVel) {
         odo.update();
         double kP = 0.003; // kP is given here, for some reason
         // Also this kP here does not affect motor rotation, for it controls odometry correction
