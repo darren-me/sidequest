@@ -22,32 +22,39 @@ public class AutoScenario_NEARBLUE extends LinearOpMode {
         auto.ballTrackerV2.intakeElement(1,1);
         auto.ballTrackerV2.intakeElement(2,1);
 
-        double movementVelocity = 350;
-        double shootVel = 1300;
+        int movementVelocity = 350;
+        double shootVel = 1650;
 
         waitForStart();
 
         intake.setFast();
         intake.startIntake(false);
 
-        auto.servoTest.setPosition(0);
+        auto.servoTest.setPosition(0.09);
         auto.motor.setPower(1);
 
         if (opModeIsActive()) {
-            auto.moveTo(this, -40, 0, movementVelocity);
+            auto.moveToV2(this, -40, 0, movementVelocity);
             auto.shootV2(this,shootVel);
-            auto.TurnTo(this,0,movementVelocity);
-            auto.TurnTo(this, 45, movementVelocity);
+            auto.TurnToV2(this,0,movementVelocity);
+            auto.TurnToV2(this, 45, movementVelocity);
             auto.resetOdo();
+            auto.TurnToV2(this, 0, movementVelocity);
+            auto.roto.setPower(-0.4);
+            sleep((long) (200 * (12.5 / auto.voltageSensor.getVoltage())));
+            auto.roto.setPower(0);
             for (int i=0; i<3; i++) {
-                auto.TurnTo(this, 0, movementVelocity);
-                auto.moveTo(this, 12, (i * 24), movementVelocity);
-                auto.TurnTo(this, 0, movementVelocity);
+                auto.moveToV2(this, 12, 6.5 + (i * 24), movementVelocity);
+                auto.TurnToV2(this, 0, movementVelocity);
                 auto.startMotors(0.3);
-                auto.beginCollect(this, 4);
-                auto.TurnTo(this, 0, movementVelocity);
-                auto.moveTo(this, 0, 0, movementVelocity);
-                auto.TurnTo(this, 40, movementVelocity);
+                auto.ballTrackerV2.getBalls(this,auto,4);
+                if (i==1) {
+                    auto.startMotors(-0.5);
+                    sleep(1000);
+                    auto.stopMotors();
+                }
+                auto.moveToV2(this, 0, 0, movementVelocity);
+                auto.TurnToV2(this, 0, movementVelocity);
                 auto.shootV2(this,shootVel);
             }
         }

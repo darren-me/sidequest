@@ -20,8 +20,8 @@ public class MoveTest extends LinearOpMode {
             auto.moveTo(this,20,-20,0,350);
             auto.moveTo(this,0,-20,0,350);
             auto.moveTo(this,0,0,0,350);
-            auto.TurnTo(this,90,350);
-            auto.TurnTo(this,0,350);
+            auto.TurnToV2(this,90,350);
+            auto.TurnToV2(this,0,350);
         }
     }
 }

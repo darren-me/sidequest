@@ -65,7 +65,6 @@ public class peepeepoopoo extends LinearOpMode {
     private Limelight3A limelight;
     private LimeLight limeLight;
     private final double TIME_WINDOW = 1.0; // seconds
-    private final List<SensorLimelight3A.LLData> window = new ArrayList<>();
 
     private static class LLData {
         public double x;
@@ -172,11 +171,11 @@ public class peepeepoopoo extends LinearOpMode {
 
 
 
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limeLight = new LimeLight(hardwareMap);
-
-        limelight.pipelineSwitch(0);
-        limelight.start();
+//        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+//        limeLight = new LimeLight(hardwareMap,telemetry);
+//
+//        limelight.pipelineSwitch(0);
+//        limelight.start();
 
         telemetry.addData(">", "Robot Ready. Press Play.");
 
@@ -595,6 +594,7 @@ public class peepeepoopoo extends LinearOpMode {
             if (gamepad2.left_bumper){
                 speed -= 10;
             }
+//            limeLight.update();
             telemetry.addData("Speed", motor.getVelocity());
             telemetry.addData("Servo Pos", servoTest.getPosition());
             telemetry.addData("Selector", selector.getPosition());

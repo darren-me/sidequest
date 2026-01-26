@@ -152,7 +152,7 @@ public class RobotFunctions extends HardwareInit {
         bl.setPower(0);
         br.setPower(0);
         try {
-            Thread.sleep(400);
+            Thread.sleep(300);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -223,9 +223,9 @@ public class RobotFunctions extends HardwareInit {
      *
      * NOTE This uses INCHES not MM
      */
-    public void moveTo(@NonNull LinearOpMode opMode, double xdest, double ydest, double maxVel) {
+    public void moveToV2(@NonNull LinearOpMode opMode, double xdest, double ydest, double maxVel) {
         odo.update();
-        double kP = 0.05; // kP is given here, for some reason
+        double kP = 0.03; // kP is given here, for some reason
         // Also this kP here does not affect motor rotation, for it controls odometry correction
         double maxPower = maxVel / driveRPM; // tells adjustError how fast it can run
         while (opMode.opModeIsActive()) {
@@ -347,8 +347,8 @@ public class RobotFunctions extends HardwareInit {
      * @param angle target angle
      * @param maxRPM maximum rpm for motor spin
      */
-    public void TurnTo(LinearOpMode opMode, double angle, int maxRPM) {
-        final double kp = 0.015;
+    public void TurnToV2(LinearOpMode opMode, double angle, int maxRPM) {
+        final double kp = 0.02;
 
         angle = normalizeDeg(angle);
         double maxPower = maxRPM / driveRPM;
@@ -376,22 +376,24 @@ public class RobotFunctions extends HardwareInit {
         stopMotors();
     }
 
-    public void beginCollect(LinearOpMode opMode, long timeout) {
-        intake.setFast();
-        intake.startIntake(false);
-        double turned = 0;
-        while (turned<=2 && opMode.opModeIsActive()) {
-            startMotors(0.2);
-            int color = ballColorDetection.getColor(10);
-            if (color != 0) {
-                turned++;
-                stopMotors();
-                ballTrackerV2.turnToNextIntake();
-            }
-            tele.update();
-        }
-        intake.stopMotor();
-    }
+//    public void beginCollect(LinearOpMode opMode, long timeout) {
+//        intake.setFast();
+//        intake.startIntake(false);
+//        ballTrackerV2.turnToStartIntake();
+//        double turned = 0;
+//        double start = opMode.getRuntime();
+//        while (turned<=2 && opMode.opModeIsActive() && (opMode.getRuntime() - start < timeout)) {
+//            startMotors(0.3);
+//            int color = ballColorDetection.getColor(1);
+//            if (color != 0) {
+//                turned++;
+//                stopMotors();
+//                ballTrackerV2.turnToNextIntake();
+//            }
+//            tele.update();
+//        }
+//        intake.stopMotor();
+//    }
 
     public double calculateRPM(DcMotor motor, OpMode opMode, double cPr) {
         // Take the motor with encoder and get deltas to calculate rpm, with regard to counts/rev
@@ -539,17 +541,36 @@ public class RobotFunctions extends HardwareInit {
 
 
     public void shootV2(LinearOpMode opMode, double shootVel) {
+        ballTrackerV2.turnToStartOuttake();
         for (int i=0; i<3; i++) {
-            while (opMode.opModeIsActive() && motor.getVelocity() < shootVel) {
+            while (opMode.opModeIsActive() && (
+                    motor.getVelocity() < shootVel ||
+                    ll.txAvgVal > 2.5 ||
+                    ll.txAvgVal < -2.5)
+            ) {
                 motor.setVelocity(shootVel + 50);
                 ll.loop();
-                roto.setPower(
-                        adjustError(0.5, ll.txAvgVal, 0.04)
-                );
+                if (ll.txAvgVal > 3.5) {
+                    roto.setPower(-0.2);
+                } else if (ll.txAvgVal < -3.5) {
+                    roto.setPower(0.2);
+                } else {
+                    roto.setPower(0);
+                }
+                tele.addData("ticks 1", motor.getVelocity());
+                tele.addData("cycle 1",i+1);
+                tele.update();
             }
-            ballTrackerV2.turnToNextOuttake();
+            ll.loop();
+            roto.setPower(0);
+            if (i!=0) {
+                ballTrackerV2.turnToNextOuttake();
+            }
             transfer.setPower(-1);
-            opMode.sleep(300);
+            tele.addData("ticks 2", motor.getVelocity());
+            tele.addData("cycle 2",i+1);
+            tele.update();
+            opMode.sleep(1000);
         }
         transfer.setPower(0);
     }
