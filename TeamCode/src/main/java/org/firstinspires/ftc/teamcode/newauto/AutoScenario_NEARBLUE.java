@@ -22,15 +22,18 @@ public class AutoScenario_NEARBLUE extends LinearOpMode {
         auto.ballTrackerV2.intakeElement(1,1);
         auto.ballTrackerV2.intakeElement(2,1);
 
-        int movementVelocity = 350;
-        double shootVel = 1650;
+        int movementVelocity = 375;
+        double shootVel = 1700;
 
         waitForStart();
 
         intake.setFast();
         intake.startIntake(false);
 
-        auto.servoTest.setPosition(0.09);
+        auto.servoTest.setPosition(0.08);
+        if (auto.voltageSensor.getVoltage() > 13.1) {
+            auto.servoTest.setPosition(0.07);
+        }
         auto.motor.setPower(1);
 
         if (opModeIsActive()) {
@@ -46,15 +49,15 @@ public class AutoScenario_NEARBLUE extends LinearOpMode {
             for (int i=0; i<3; i++) {
                 auto.moveToV2(this, 12, 6.5 + (i * 24), movementVelocity);
                 auto.TurnToV2(this, 0, movementVelocity);
-                auto.startMotors(0.3);
-                auto.ballTrackerV2.getBalls(this,auto,4);
+                auto.startMotors(0.15);
+                auto.ballTrackerV2.getBalls(this,auto,3);
                 if (i==1) {
                     auto.startMotors(-0.5);
                     sleep(1000);
                     auto.stopMotors();
                 }
                 auto.moveToV2(this, 0, 0, movementVelocity);
-                auto.TurnToV2(this, 0, movementVelocity);
+                //auto.TurnToV2(this, 0, movementVelocity);
                 auto.shootV2(this,shootVel);
             }
         }

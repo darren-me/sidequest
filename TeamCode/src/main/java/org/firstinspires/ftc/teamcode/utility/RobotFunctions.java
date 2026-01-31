@@ -23,7 +23,7 @@ public class RobotFunctions extends HardwareInit {
     public final BallColorDetection ballColorDetection;
     public final AxonServo axonServo;
     public final PIDFController pidf;
-    private final LimeLight ll;
+    public final LimeLight ll;
 
     // PIDFController No touchy if you don't know what you're doing!
     private static final double act_RPM = 312.0;
@@ -151,8 +151,12 @@ public class RobotFunctions extends HardwareInit {
         fr.setPower(0);
         bl.setPower(0);
         br.setPower(0);
+        fl.setVelocity(0);
+        fr.setVelocity(0);
+        bl.setVelocity(0);
+        br.setVelocity(0);
         try {
-            Thread.sleep(300);
+            Thread.sleep(150);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -541,24 +545,25 @@ public class RobotFunctions extends HardwareInit {
 
 
     public void shootV2(LinearOpMode opMode, double shootVel) {
+        stopMotors();
         ballTrackerV2.turnToStartOuttake();
         for (int i=0; i<3; i++) {
             while (opMode.opModeIsActive() && (
                     motor.getVelocity() < shootVel ||
-                    ll.txAvgVal > 2.5 ||
-                    ll.txAvgVal < -2.5)
+                    ll.txAvgVal > 0.8 ||
+                    ll.txAvgVal < -0.8)
             ) {
-                motor.setVelocity(shootVel + 50);
+                motor.setVelocity(shootVel + 15);
                 ll.loop();
-                if (ll.txAvgVal > 3.5) {
-                    roto.setPower(-0.2);
-                } else if (ll.txAvgVal < -3.5) {
-                    roto.setPower(0.2);
+                if (ll.txAvgVal > 0.8) {
+                    roto.setPower(-0.11);
+                } else if (ll.txAvgVal < -0.8) {
+                    roto.setPower(0.11);
                 } else {
                     roto.setPower(0);
                 }
-                tele.addData("ticks 1", motor.getVelocity());
-                tele.addData("cycle 1",i+1);
+                tele.addData("ticks", motor.getVelocity());
+                tele.addData("tx",ll.txAvgVal);
                 tele.update();
             }
             ll.loop();
@@ -567,8 +572,8 @@ public class RobotFunctions extends HardwareInit {
                 ballTrackerV2.turnToNextOuttake();
             }
             transfer.setPower(-1);
-            tele.addData("ticks 2", motor.getVelocity());
-            tele.addData("cycle 2",i+1);
+            tele.addData("shoot ticks", motor.getVelocity());
+            tele.addData("shoot tx",ll.txAvgVal);
             tele.update();
             opMode.sleep(1000);
         }
