@@ -24,13 +24,14 @@ public class LimeLight {
     public double cameraAngle = 0.0;
     public Telemetry telemetry;
 
-    public LimeLight(Limelight3A limelight, Telemetry telemetry) {
-//        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+    public LimeLight(Limelight3A ll, Telemetry tele) {
+        limelight = ll;
         limelight.pipelineSwitch(0);
         limelight.start();
         txAvg = new SlidingAverage(5);
         tyAvg = new SlidingAverage(5);
         distanceAvg = new SlidingAverage(5);
+        telemetry = tele;
         telemetry.addLine("Limelight");
         telemetry.update();
     }
@@ -45,9 +46,9 @@ public class LimeLight {
             txAvgVal = txAvg.update(tx);
             tyAvgVal = tyAvg.update(ty);
             distanceAver = distanceAvg.update(distance);
-            telemetry.addData("tx: ", txAvgVal);
-            telemetry.addData("ty:  ", tyAvgVal);
-            telemetry.addData("Distance: ", distanceAver);
+//            telemetry.addData("tx: ", txAvgVal);
+//            telemetry.addData("ty:  ", tyAvgVal);
+//            telemetry.addData("Distance: ", distanceAver);
         } else {
             tx = ty = distance = Double.NaN;
             txAvgVal = tyAvgVal = distanceAver = Double.NaN;

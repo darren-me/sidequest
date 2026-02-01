@@ -136,7 +136,7 @@ public class BallTrackerV2 extends util {
     }
 
     public void getBalls(LinearOpMode opMode, RobotFunctions r, int number) {
-        final double timeout_Sec = 3.5;
+        final double timeout_Sec = 2.75;
         this.turnToStartIntake();
         int collected = 0;
         boolean found = false;
@@ -146,9 +146,9 @@ public class BallTrackerV2 extends util {
         intake.startIntake(false);
         //r.startMotors(0.25);
         double startTime = elapsedTime.time(TimeUnit.MILLISECONDS);
-        while ((collected < number && opMode.opModeIsActive()) && (elapsedTime.time(TimeUnit.MILLISECONDS)-startTime) < (1000 * timeout_Sec)) {
-            int col = color.getColor(2);
-            if (col != 0) {
+        while ((collected <= number && opMode.opModeIsActive()) && (elapsedTime.time(TimeUnit.MILLISECONDS)-startTime) < (1000 * timeout_Sec)) {
+            boolean col = color.ballExists(1);
+            if (col) {
                 //intakeElement(col);
                 if (!found) {
                     //r.startMotors(0.1);
@@ -157,7 +157,9 @@ public class BallTrackerV2 extends util {
                     found = true;
                 }
             }
-            if (col == 0 && found) {
+            if (! col && found && (
+                    this.intakePositions.get(intakePosition)-0.03 < selector.getPosition() // in range, so it doesnt change found
+            )  &&   this.intakePositions.get(intakePosition)+0.03 > selector.getPosition()) {
                 found = false;
                 //r.startMotors(0.3);
             }
@@ -166,5 +168,6 @@ public class BallTrackerV2 extends util {
             tele.update();
         }
         r.stopMotors();
+        //opMode.sleep(500);
     }
 }

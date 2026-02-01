@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.darrenauto;
+package org.firstinspires.ftc.teamcode.darrenauto_OUTDATED;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -35,7 +35,8 @@ public class collect extends LinearOpMode {
         //axonServo.switchNextPosition(servo, servoInfo, telemetry, 1);
 
         if (opModeIsActive()) {
-            auto.beginCollect(this, 1000000000);
+            //auto.beginCollect(this, 1000000000);
+            auto.ballTrackerV2.getBalls(this,auto,3);
         }
     }
 }

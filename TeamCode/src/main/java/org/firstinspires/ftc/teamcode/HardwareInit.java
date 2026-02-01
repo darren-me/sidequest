@@ -72,6 +72,7 @@ public class HardwareInit {
         servoTest = hardwareMap.get(Servo.class, "servoTest");
 
         roto = hardwareMap.get(DcMotor.class, "turretMotor");
+        roto.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         intakeMotor = hardwareMap.get(DcMotor.class, "intake"); // map name
 

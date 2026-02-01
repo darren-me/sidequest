@@ -39,9 +39,9 @@ public class AutoScenario2_2 extends LinearOpMode{
 //            auto.shootFar(this,1000);
 //            auto.moveTo(this,100,180,speed,kP);
             for (int i = 0; i < 3; i++) {
-                auto.moveTo(this, 0,500, 2000);
-                auto.moveTo(this, 500,500, 2000);
-                auto.moveTo(this, 0, 0, 2000);
+                auto.moveToV2(this, 0,500, 2000);
+                auto.moveToV2(this, 500,500, 2000);
+                auto.moveToV2(this, 0, 0, 2000);
             }
         }
     }
