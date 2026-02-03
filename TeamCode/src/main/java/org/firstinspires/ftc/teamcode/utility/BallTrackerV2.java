@@ -79,6 +79,7 @@ public class BallTrackerV2 extends util {
         ballpos.set(ballpos.indexOf(element), 0); // sets the first appearance of given
         // element to empty
     }
+/** legacy*/
 
     public void getBalls(LinearOpMode opMode, RobotFunctions r, int number) {
         final double timeout_Sec = 2.5;
@@ -115,6 +116,7 @@ public class BallTrackerV2 extends util {
         r.stopMotors();
         //opMode.sleep(500);
     }
+    /** REAL ONE */
     public void getBalls(LinearOpMode opMode, RobotFunctions r, int number, double timeout_Sec) {
         this.turnToStartIntake();
         int collected = 0;
@@ -136,9 +138,7 @@ public class BallTrackerV2 extends util {
                     found = true;
                 }
             }
-            if (! col && found && (
-                    this.intakePositions.get(intakePosition)-0.03 < selector.getPosition() // in range, so it doesnt change found
-            )  &&   this.intakePositions.get(intakePosition)+0.03 > selector.getPosition()) {
+            if (!col && found) {
                 found = false;
                 //r.startMotors(0.3);
             }
