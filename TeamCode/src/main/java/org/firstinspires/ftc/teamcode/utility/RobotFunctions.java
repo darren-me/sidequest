@@ -542,7 +542,13 @@ public class RobotFunctions extends HardwareInit {
 //        roto.setPower(0);
     }
 
-    public void shootV3blue(LinearOpMode opMode, double shootVel, double offset) {
+    /**burst fire
+     *
+     * @param opMode opMode
+     * @param shootVel shooting velocity
+     * @param offset how much you offset shoot angle from tag
+     */
+    public void shootV3(LinearOpMode opMode, double shootVel, double offset) {
         stopMotors();
         ll.loop();
         while (opMode.opModeIsActive() && (
@@ -571,7 +577,6 @@ public class RobotFunctions extends HardwareInit {
         opMode.sleep(1000);
         transfer.setPower(0);
         ballTrackerV2.turnToStartOuttake();
-        servoTest.setPosition(0.095);
     }
 
     /**use for accurate shoot

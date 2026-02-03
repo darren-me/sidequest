@@ -16,7 +16,7 @@ public class ShootTest extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
-            auto.shootV3blue(this,1800, 2);
+            auto.shootV3(this,1800, -2);
         }
     }
 }

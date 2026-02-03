@@ -39,7 +39,7 @@ public class AutoScenario_NEARRED extends LinearOpMode {
 
         if (opModeIsActive()) {
             auto.moveToV2(this, -40, 0, 310);
-            auto.shootV2(this,shootVel,350,-2.7);
+            auto.shootV2(this,shootVel,350,-3);
             auto.TurnToV2(this,0,movementVelocity);
             auto.TurnToV2(this, -45, movementVelocity);
             auto.resetOdo();
@@ -62,7 +62,7 @@ public class AutoScenario_NEARRED extends LinearOpMode {
                 if (this.getRuntime() < 25) {
                     auto.moveToV2(this, 0, 0, movementVelocity);
                     //auto.TurnToV2(this, 0, movementVelocity);
-                    auto.shootV2(this, shootVel,350,-2.7);
+                    auto.shootV2(this, shootVel,350,-3);
                 }
             }
         }
