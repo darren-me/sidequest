@@ -15,12 +15,8 @@ public class ShootTest extends LinearOpMode {
 
         waitForStart();
 
-        auto.motor.setPower(1);
-        while (opModeIsActive()) {
-            auto.ll.loop();
-            telemetry.addData("Avg Tx",auto.ll.txAvgVal);
-            telemetry.addData("Raw Tx",auto.ll.tx);
-            telemetry.update();
+        if (opModeIsActive()) {
+            auto.shootV3blue(this,1800, 2);
         }
     }
 }
