@@ -23,7 +23,7 @@ public class AutoScenario_NEARBLUE extends LinearOpMode {
         auto.ballTrackerV2.intakeElement(2,1);
 
         int movementVelocity = 410;
-        double shootVel = 1700;
+        double shootVel = 1675;
 
         waitForStart();
 
@@ -32,7 +32,7 @@ public class AutoScenario_NEARBLUE extends LinearOpMode {
         intake.setFast();
         intake.startIntake(false);
 
-        auto.servoTest.setPosition(0.08);
+        auto.servoTest.setPosition(0.083);
 //        if (auto.voltageSensor.getVoltage() > 13.1) {
 //            auto.servoTest.setPosition(0.07);
 //        }
@@ -41,7 +41,7 @@ public class AutoScenario_NEARBLUE extends LinearOpMode {
         if (opModeIsActive()) {
             auto.moveToV2(this, -40, 0, 300);
             //auto.shootV3blue(this,shootVel);
-            auto.shootV2(this,shootVel,400,2.4);
+            auto.shootV2(this,shootVel,350,0);
             auto.TurnToV2(this,0,movementVelocity);
             auto.TurnToV2(this, 45, movementVelocity);
             auto.resetOdo();
@@ -50,10 +50,10 @@ public class AutoScenario_NEARBLUE extends LinearOpMode {
             sleep((long) (200 * (12.5 / auto.voltageSensor.getVoltage())));
             auto.roto.setPower(0);
             for (int i=0; i<3; i++) {
-                auto.moveToV2(this, 8, 6.5 + (i * 24), movementVelocity);
+                auto.moveToV2(this, 8, 8.5 + (i * 24), movementVelocity);
                 auto.TurnToV2(this, 0, movementVelocity);
                 auto.startMotors(0.15);
-                auto.ballTrackerV2.getBalls(this,auto,2,3);
+                auto.ballTrackerV2.getBalls(this,auto,3,3);
                 if (i==1) {
                     auto.startMotors(-0.5);
                     sleep(800);
@@ -64,7 +64,7 @@ public class AutoScenario_NEARBLUE extends LinearOpMode {
                 if (this.getRuntime() < 25) {
                     auto.moveToV2(this, 0, 0, movementVelocity);
                     auto.TurnToV2(this, 0, movementVelocity);
-                    auto.shootV2(this, shootVel,400,2.4);
+                    auto.shootV2(this, shootVel,350,0);
                 }
             }
         }

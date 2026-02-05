@@ -609,12 +609,13 @@ public class RobotFunctions extends HardwareInit {
             ll.loop();
             roto.setPower(0);
             transfer.setPower(-1);
+            opMode.sleep(100);
             tele.addData("shoot ticks", motor.getVelocity());
             tele.addData("shoot tx",ll.txAvgVal);
             tele.addData("current cycle",i);
             tele.update();
             ballTrackerV2.turnToNextOuttake();
-            opMode.sleep(uptime);
+            opMode.sleep(uptime-50);
         }
         opMode.sleep(300);
         transfer.setPower(0);
