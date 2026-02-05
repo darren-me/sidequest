@@ -13,6 +13,10 @@ public class BallTrackerV2 extends util {
 
     private boolean autoMode = false;
     private final ElapsedTime seatTimer = new ElapsedTime();
+    private boolean selectorMoving = false;
+    private final ElapsedTime selectorTimer = new ElapsedTime();
+    private static final double SELECTOR_MOVE_TIME = 0.25; // tune this
+
     private static final double SEAT_CONFIRM_TIME = 0.12;
 
 
@@ -31,10 +35,10 @@ public class BallTrackerV2 extends util {
         color = new BallColorDetection(hardwareMap);
         selector.scaleRange(0, 1.0); // tune second value until its an optimal value for the servo
         for (int i = 0; i < 3; i++) {
-            intakePositions.add(i, (i*0.38));
+            intakePositions.add(i, (i*0.38) % 1);
         }
         for (int i = 0; i < 3; i++) {
-            outtakePositions.add(i, 0.16+(i*0.38));
+            outtakePositions.add(i, (0.16+(i*0.38))  % 1);
         }
         for (int i = 0; i < 3; i++) {
             ballpos.add(i, 0);
@@ -71,7 +75,17 @@ public class BallTrackerV2 extends util {
     }
 
     public void updateAutoIntake() {
+        // Update selector movement state
+        if (selectorMoving && selectorTimer.seconds() > SELECTOR_MOVE_TIME) {
+            selectorMoving = false;
+        }
+
         if (!autoMode) return;
+
+        if (selectorMoving) {
+            seatTimer.reset();
+            return;
+        }
 
         if (isFull()) {
             autoMode = false;  // stop automatic indexin
@@ -79,7 +93,7 @@ public class BallTrackerV2 extends util {
             return;
         }
 
-        int col = color.getColor(3);
+        int col = color.getColor(2);
 
         if (col != 0) { // ball detected
             if (seatTimer.seconds() > SEAT_CONFIRM_TIME) {
@@ -109,6 +123,9 @@ public class BallTrackerV2 extends util {
     }
 
     public void turnToNextIntake() {
+        selectorMoving = true;
+        selectorTimer.reset();
+
         intakePosition = (intakePosition + 1) % 3;
         selector.setPosition(intakePositions.get(intakePosition));
         int placeholder = ballpos.get(2);
@@ -118,6 +135,9 @@ public class BallTrackerV2 extends util {
     }
 
     public void turnToNextOuttake() {
+        selectorMoving = true;
+        selectorTimer.reset();
+
         outtakePosition = (outtakePosition + 1) % 3;
         selector.setPosition(outtakePositions.get(outtakePosition));
     }

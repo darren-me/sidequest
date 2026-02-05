@@ -26,14 +26,14 @@ public class LimeLight {
 
     public LimeLight(Limelight3A ll, Telemetry tele) {
         limelight = ll;
+        telemetry = tele;
         limelight.pipelineSwitch(0);
         limelight.start();
         txAvg = new SlidingAverage(5);
         tyAvg = new SlidingAverage(5);
         distanceAvg = new SlidingAverage(5);
-        telemetry = tele;
         telemetry.addLine("Limelight");
-        telemetry.update();
+
     }
 
     public void loop() {
@@ -46,9 +46,9 @@ public class LimeLight {
             txAvgVal = txAvg.update(tx);
             tyAvgVal = tyAvg.update(ty);
             distanceAver = distanceAvg.update(distance);
-//            telemetry.addData("tx: ", txAvgVal);
-//            telemetry.addData("ty:  ", tyAvgVal);
-//            telemetry.addData("Distance: ", distanceAver);
+            telemetry.addData("tx: ", txAvgVal);
+            telemetry.addData("ty:  ", tyAvgVal);
+            telemetry.addData("Distance: ", distanceAver);
         } else {
             tx = ty = distance = Double.NaN;
             txAvgVal = tyAvgVal = distanceAver = Double.NaN;
@@ -57,7 +57,6 @@ public class LimeLight {
             distanceAvg.reset();
             telemetry.addLine("No Target Perceived");
         }
-        telemetry.update();
     }
     private double calculateDistance(double ty) {
         double angle = Math.toRadians(cameraAngle + ty);

@@ -124,11 +124,11 @@ public class TestTele extends LinearOpMode {
         telemetry.update();
 
         // Limelight init
-//        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-//        limeLight = new LimeLight(hardwareMap,telemetry);
-//
-//        limelight.pipelineSwitch(0);
-//        limelight.start();
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limeLight = new LimeLight(limelight, telemetry);
+
+        limelight.pipelineSwitch(0);
+        limelight.start();
 
         telemetry.addData(">", "Robot Ready. Press Play.");
 

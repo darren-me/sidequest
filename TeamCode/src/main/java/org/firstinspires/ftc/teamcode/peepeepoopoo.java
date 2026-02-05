@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import static java.lang.Double.NaN;
+
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.utility.BallColorDetection;
 //import org.firstinspires.ftc.teamcode.utility.RobotFunctions;
@@ -35,6 +37,9 @@ public class peepeepoopoo extends LinearOpMode {
     ElapsedTime tagTimer = new ElapsedTime();
     private ElapsedTime pauseTimer = new ElapsedTime();
     private boolean pauseActive = false;
+    private boolean rotoAdjust = false;
+
+    boolean gameState = true;
 
 
     //1-18-26
@@ -44,8 +49,13 @@ public class peepeepoopoo extends LinearOpMode {
 
     ElapsedTime shootTimer = new ElapsedTime();
 
+    ElapsedTime rotoAdjusting = new ElapsedTime();
 
-    private final double PAUSE_DURATION = 0.5; // seconds to pause before running transfer
+
+    private final double PAUSE_DURATION = 0.7; // seconds to pause before running transfer
+
+    private boolean finishingLastShot = false; //I LOVE FUCKING HARDCODING
+
 
     boolean tagSeen = false;
     boolean holdSpeed = false;
@@ -103,6 +113,7 @@ public class peepeepoopoo extends LinearOpMode {
     private static final double CPR = 28.0;
     private static final double MAX_RPM = 6440.0; //5600     // No-load RPM.
 
+    private static double fuck4Balls = 0.7;
     // PID coefficients
     public static double kP = 0.0005;
     public static double kI = 0.0;
@@ -120,7 +131,7 @@ public class peepeepoopoo extends LinearOpMode {
     boolean waiting = false;
     double delaySeconds = 0.75;
 
-    double speed = 927.6143;
+    double speed = 1457.6143;
 
     int counter = 0;
     private AxonServo axonServo;
@@ -138,10 +149,13 @@ public class peepeepoopoo extends LinearOpMode {
         motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+
         // Initialize the hardware variables. Note that the strings used here must correspond
         // to the names assigned during the robot configuration step on the DS or RC devices.
         DcMotor roto = hardwareMap.get(DcMotor.class, "turretMotor");
         DcMotor transfer = hardwareMap.get(DcMotor.class, "transfer");
+        roto.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         test_magnetic = hardwareMap.get(TouchSensor.class, "testDis");
         servoTest = hardwareMap.get(Servo.class, "servoTest");
         selector = hardwareMap.get(Servo.class, "selector");
@@ -384,27 +398,7 @@ public class peepeepoopoo extends LinearOpMode {
 
             LLResult result = limelight.getLatestResult();
             ll.loop();
-            if (result != null) {
-                if (result.isValid()) {
-                    Pose3D botpose = result.getBotpose();
-                    telemetry.addData("tx", ll.txAvgVal);
-                    telemetry.addData("ty", ll.tyAvgVal);
-                    //telemetry.addData("Botpose", botpose.toString());
-                }
 
-                double targetOffsetAngle_Vertical = ll.tyAvgVal;
-                double limelightLensHeightInches = 9.8;
-                double limelightMountAngleDegrees = 10.0;
-                double goalHeightInches = 29.5;
-                double angleToGoalDegrees = limelightMountAngleDegrees + targetOffsetAngle_Vertical;
-                double angleToGoalRadians = angleToGoalDegrees * (3.14159 / 180.0);
-                double distanceFromLimelightToGoalInches = (goalHeightInches - limelightLensHeightInches) / Math.tan(angleToGoalRadians);
-                telemetry.addData("distanceFromGoal", distanceFromLimelightToGoalInches);
-                telemetry.addData("wtfrick", targetOffsetAngle_Vertical);
-                motor.setVelocity(-6.30779*distanceFromLimelightToGoalInches - 927.6143);
-                servoTest.setPosition(-0.00160168 * distanceFromLimelightToGoalInches+0.0921173);
-
-            }
 
 
 
@@ -453,10 +447,6 @@ public class peepeepoopoo extends LinearOpMode {
             }
             else {
                 double lateral = gamepad2.left_stick_x;
-
-                // Combine the joystick requests for each axis-motion to determine each wheel's power.
-                // Set up a variable for each drive wheel to save the power level for telemetry.
-
                 roto.setPower(lateral/5);
             }
 
@@ -485,14 +475,6 @@ public class peepeepoopoo extends LinearOpMode {
 
                  */
             }
-
-
-
-
-
-
-
-
 
 
             // Show status and motor power in the logging section
@@ -564,9 +546,6 @@ public class peepeepoopoo extends LinearOpMode {
 
                 transfer.setPower(0);
 
-
-
-
             }
 
             if (pauseActive) {
@@ -574,8 +553,6 @@ public class peepeepoopoo extends LinearOpMode {
                     transfer.setPower(-1); // feed one ball
                     counter--;
                     pauseActive = false;   // pause over, allow next press
-                } else {
-                    transfer.setPower(0);  // keep motor off during pause
                 }
             }
 
@@ -592,44 +569,145 @@ public class peepeepoopoo extends LinearOpMode {
             }
 
 
+            if (gamepad2.dpad_right){
+                if (gameState){
+                    gameState = false;
+                } else{
+                    gameState = true;
+                }
+            }
 
 
 
             //pray to rngesus
+            if (gameState) {
+                if (result != null && result.isValid() && !Double.isNaN(ll.tyAvgVal)) {
+                    if (result.isValid()) {
+                        Pose3D botpose = result.getBotpose();
+                        telemetry.addData("tx", ll.txAvgVal);
+                        telemetry.addData("ty", ll.tyAvgVal);
+                        //telemetry.addData("Botpose", botpose.toString());
+                    }
 
-            if (gamepad2.bWasPressed() && !shootingAll && !autoIntaking) {
-                shootingAll = true;
-                ballsShot = 0;
-                shootTimer.reset();
+                    double targetOffsetAngle_Vertical = ll.tyAvgVal;
+                    double limelightLensHeightInches = 9.8;
+                    double limelightMountAngleDegrees = 10.0;
+                    double goalHeightInches = 29.5;
+                    double angleToGoalDegrees = limelightMountAngleDegrees + targetOffsetAngle_Vertical;
+                    double angleToGoalRadians = angleToGoalDegrees * (3.14159 / 180.0);
+                    double distanceFromLimelightToGoalInches = (goalHeightInches - limelightLensHeightInches) / Math.tan(angleToGoalRadians);
+                    telemetry.addData("distanceFromGoal", distanceFromLimelightToGoalInches);
+                    telemetry.addData("wtfrick", targetOffsetAngle_Vertical);
+                    motor.setVelocity(0.000774246*Math.pow(distanceFromLimelightToGoalInches,4)-0.209337*Math.pow(distanceFromLimelightToGoalInches,3)+20.66155*Math.pow(distanceFromLimelightToGoalInches,2)-878.94092*distanceFromLimelightToGoalInches+15341.0551);
+                    servoTest.setPosition((3.38833*0.00000001)*Math.pow(distanceFromLimelightToGoalInches,4)-0.0000118103*Math.pow(distanceFromLimelightToGoalInches,3)+0.00143564*Math.pow(distanceFromLimelightToGoalInches,2)-0.073255*distanceFromLimelightToGoalInches+1.43108);
 
-                bt.turnToStartOuttake();
-            }
-            if (shootingAll) {
 
-                // Run transfer to shoot
-                transfer.setPower(-1);
+                } else {
+                    motor.setVelocity(1600.0);
+                }
 
-                if (shootTimer.seconds() > 0.35) {
-                    transfer.setPower(0);
 
-                    bt.outtakeElementPos(bt.getOuttakePosition()); // mark empty
+                if (gamepad2.bWasPressed() && !shootingAll && !autoIntaking) {
+                    shootingAll = true;
+                    ballsShot = 0;
+                    shootTimer.reset();
+
+                    bt.turnToStartOuttake();
+                }
+                if (shootingAll) {
+
+                    // Run transfer to shoot
+
+                    roto.setPower(0);
+                    rotoAdjust = true;
+                    rotoAdjusting.reset();
+
+                    transfer.setPower(-1);
+
+                    if (shootTimer.seconds() > 0.35) {
+                        transfer.setPower(0);
+
+                        bt.outtakeElementPos(bt.getOuttakePosition()); // mark empty
+
+                        bt.turnToNextOuttake();
+
+                        ballsShot++;
+                        shootTimer.reset();
+
+                        if (ballsShot >= 3) {
+                            finishingLastShot = true;
+                        }
+                    }
+
+
+                    //preedit
+                    if (rotoAdjust && rotoAdjusting.seconds() > 0.1){
+                        roto.setPower(0.1);
+                        rotoAdjust = false;
+                    }
+
+                    if (finishingLastShot && shootTimer.seconds() > 0.25) {
+                        finishingLastShot = false;
+                        shootingAll = false;
+
+                        transfer.setPower(0);
+
+                        bt.turnToStartIntake();
+
+                        // Switch to auto intake
+                        autoIntaking = true;
+                        IN.setPower(-0.9);
+                        bt.setAutoMode(true);
+                    }
+                }
+            } else {
+
+                motor.setVelocity(2200);
+
+                if (gamepad2.bWasPressed() && !aPressed) {
+
+                    // Step 1: start action
+                    aPressed = true;
+
+                    pauseActive = true;
+                    pauseTimer.reset();
+
+                    // indexing logic
+                    bt.ballpos.remove(1);
+                    bt.ballpos.add(1, 0);
                     bt.turnToNextOuttake();
 
-                    ballsShot++;
-                    shootTimer.reset();
-                }
-
-                if (ballsShot >= 3) {
+                    // Ensure transfer motor is off during pause
                     transfer.setPower(0);
-                    shootingAll = false;
-
-                    bt.turnToStartIntake();
-
-                    // Switch to auto intake
-                    autoIntaking = true;
-                    IN.setPower(-0.7);
-                    bt.setAutoMode(true);
                 }
+
+                // Step 2: pause before feeding
+                if (pauseActive) {
+                    if (pauseTimer.seconds() >= PAUSE_DURATION) {
+
+                        // feed one ball
+                        transfer.setPower(-1);
+                        counter--;
+
+                        // START shutdown timer AFTER feed starts
+                        delayTimer.reset();
+                        waiting = true;
+
+                        pauseActive = false;
+                    }
+                }
+
+                // Step 3: stop feeding after delay
+                if (waiting) {
+                    if (delayTimer.seconds() >= delaySeconds) {
+
+                        transfer.setPower(0);
+
+                        waiting = false;
+                        aPressed = false; // allow next press
+                    }
+                }
+
             }
             telemetry.addData("ballsShot", ballsShot);
             if (autoIntaking) {
@@ -637,7 +715,7 @@ public class peepeepoopoo extends LinearOpMode {
                 bt.updateAutoIntake();
 
 
-                //FUCKOFFFF
+
                 if (gamepad2.dpad_left){
                 //if (bt.isFull()) {
                     autoIntaking = false;
@@ -654,7 +732,8 @@ public class peepeepoopoo extends LinearOpMode {
 
 
             if (gamepad2.yWasPressed()){
-                IN.setPower(-0.7);
+                fuck4Balls = fuck4Balls * -1.0;
+                IN.setPower(fuck4Balls);
             }
 
 
