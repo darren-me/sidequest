@@ -182,27 +182,34 @@ public class BallTrackerV2 extends util {
         intake.startIntake(false);
         //r.startMotors(0.25);
         double startTime = elapsedTime.time(TimeUnit.MILLISECONDS);
-        while ((collected <= number && opMode.opModeIsActive()) && (elapsedTime.time(TimeUnit.MILLISECONDS)-startTime) < (1000 * timeout_Sec)) {
+        while ((collected < number && opMode.opModeIsActive()) && (elapsedTime.time(TimeUnit.MILLISECONDS)-startTime) < (1000 * timeout_Sec)) {
             boolean col = color.ballExists(2);
+//            if (col) {
+//                //intakeElement(col);
+//                if (!found) {
+//                    //r.startMotors(0.1);
+//                    turnToNextIntake();
+//                    collected++;
+//                    found = true;
+//                }
+//            }
+//            if (!col && found) {
+//                found = false;
+//                //r.startMotors(0.3);
+//            }
             if (col) {
-                //intakeElement(col);
-                if (!found) {
-                    //r.startMotors(0.1);
+                if (collected!=2) {
                     turnToNextIntake();
-                    collected++;
-                    found = true;
                 }
-            }
-            if (!col && found) {
-                found = false;
-                //r.startMotors(0.3);
+                opMode.sleep(350);
+                collected++;
             }
             tele.addData("Remaining in millis:",(elapsedTime.time(TimeUnit.MILLISECONDS)-startTime));
             tele.addData("found?",found);
             tele.update();
         }
-        intake.stopMotor();
+        opMode.sleep(100);
         r.stopMotors();
-        //opMode.sleep(500);
+        intake.stopMotor();
     }
 }
