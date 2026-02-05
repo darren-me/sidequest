@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.utility.Intake;
 import org.firstinspires.ftc.teamcode.utility.RobotFunctions;
 
-@Autonomous(name="Scenario 2 red", group="Auto scenarios")
+//@Autonomous(name="Scenario 2 red", group="Auto scenarios")
 public class AutoScenario2_2 extends LinearOpMode{
 
     @Override

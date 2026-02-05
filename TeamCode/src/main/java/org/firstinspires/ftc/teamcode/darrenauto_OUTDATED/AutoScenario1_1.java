@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.utility.Intake;
 import org.firstinspires.ftc.teamcode.utility.RobotFunctions;
 
-@Autonomous(name="Scenario 1 blue", group="Auto scenarios")
+//@Autonomous(name="Scenario 1 blue", group="Auto scenarios")
 public class AutoScenario1_1 extends LinearOpMode {
 
     GoBildaPinpointDriver odo;
