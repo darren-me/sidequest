@@ -37,8 +37,8 @@ public class AutoScenario_FARBLUE_Corner extends LinearOpMode{
             auto.shootV2(this, shootVel,800,0);
             for (int i = 0; i < 2; i++) {
                 auto.TurnToV2(this,-1,movementVelocity);
-                auto.moveToV2(this,40,-4,movementVelocity);
-                auto.TurnToV2(this,-70,movementVelocity);
+                auto.moveToV2(this,41,-4,movementVelocity);
+                auto.TurnToV2(this,-65,movementVelocity);
                 auto.startMotors(0.2);
                 sleep(400);
                 auto.stopMotors();
