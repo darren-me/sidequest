@@ -585,6 +585,7 @@ public class RobotFunctions extends HardwareInit {
      * @param shootVel target velocity
      */
     public void shootV2(LinearOpMode opMode, double shootVel, long uptime, double offset) {
+        ballTrackerV2.turnToStartIntake();
         stopMotors();
         ll.loop();
         for (int i=0; i<3; i++) {
@@ -595,9 +596,9 @@ public class RobotFunctions extends HardwareInit {
                 motor.setVelocity(shootVel + 5);
                 ll.loop();
                 if (ll.txAvgVal > offset+0.3) {
-                    roto.setPower(-0.09);
+                    roto.setPower(-0.10);
                 } else if (ll.txAvgVal < offset-0.3) {
-                    roto.setPower(0.09);
+                    roto.setPower(0.10);
                 } else {
                     roto.setPower(0);
                 }
@@ -607,16 +608,17 @@ public class RobotFunctions extends HardwareInit {
             }
             ll.loop();
             roto.setPower(0);
-            ballTrackerV2.turnToNextOuttake();
             transfer.setPower(-1);
             tele.addData("shoot ticks", motor.getVelocity());
             tele.addData("shoot tx",ll.txAvgVal);
+            tele.addData("current cycle",i);
             tele.update();
+            ballTrackerV2.turnToNextOuttake();
             opMode.sleep(uptime);
         }
-        ballTrackerV2.turnToStartIntake();
         opMode.sleep(300);
         transfer.setPower(0);
+        ballTrackerV2.turnToStartIntake();
     }
 
     public void shoot(LinearOpMode opMode, int[] order) {

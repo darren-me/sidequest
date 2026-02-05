@@ -22,7 +22,7 @@ public class AutoScenario_NEARRED extends LinearOpMode {
         auto.ballTrackerV2.intakeElement(2,1);
 
         int movementVelocity = 410;
-        double shootVel = 1750;
+        double shootVel = 1700;
 
         waitForStart();
 
@@ -31,7 +31,7 @@ public class AutoScenario_NEARRED extends LinearOpMode {
         intake.setFast();
         intake.startIntake(false);
 
-        auto.servoTest.setPosition(0.08);
+        auto.servoTest.setPosition(0.07);
 //        if (auto.voltageSensor.getVoltage() > 13.1) {
 //            auto.servoTest.setPosition(0.07);
 //        }
@@ -39,7 +39,7 @@ public class AutoScenario_NEARRED extends LinearOpMode {
 
         if (opModeIsActive()) {
             auto.moveToV2(this, -40, 0, 310);
-            auto.shootV2(this,shootVel,350,-3);
+            auto.shootV2(this,shootVel,400,-4);
             auto.TurnToV2(this,0,movementVelocity);
             auto.TurnToV2(this, -45, movementVelocity);
             auto.resetOdo();
@@ -61,8 +61,8 @@ public class AutoScenario_NEARRED extends LinearOpMode {
                 telemetry.update();
                 if (this.getRuntime() < 25) {
                     auto.moveToV2(this, 0, 0, movementVelocity);
-                    //auto.TurnToV2(this, 0, movementVelocity);
-                    auto.shootV2(this, shootVel,350,-3);
+                    auto.TurnToV2(this, 0, movementVelocity);
+                    auto.shootV2(this, shootVel,400,-3);
                 }
             }
         }
