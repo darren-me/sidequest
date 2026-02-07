@@ -22,11 +22,11 @@ public class AutoScenario_FARRED_Corner extends LinearOpMode{
         auto.ballTrackerV2.intakeElement(2,1);
 
         int movementVelocity = 410;
-        double shootVel = 2150;
+        double shootVel = 2080;
 
         waitForStart();
 
-        auto.servoTest.setPosition(0.075);
+        auto.servoTest.setPosition(0.08);
         auto.motor.setPower(0.98);
 
         intake.setFast();
@@ -34,7 +34,8 @@ public class AutoScenario_FARRED_Corner extends LinearOpMode{
 
         if (opModeIsActive()) {
             telemetry.clear();
-            auto.shootV2(this, shootVel,800,-1);
+            auto.moveToV2(this,0,8,movementVelocity);
+            auto.shootV2far(this, shootVel,800,-4);
             for (int i = 0; i < 2; i++) {
                 auto.TurnToV2(this,1,movementVelocity);
                 auto.moveToV2(this,42,4,movementVelocity);
@@ -48,7 +49,7 @@ public class AutoScenario_FARRED_Corner extends LinearOpMode{
                 if (i==0) {
                     auto.moveToV2(this,0,8,movementVelocity);
                     auto.TurnToV2(this,0,movementVelocity);
-                    auto.shootV2(this, shootVel,800,-1);
+                    auto.shootV2(this, shootVel,800,-4);
                     auto.moveToV2(this, 4, 7, movementVelocity);
                 } else {
                     auto.moveToV2(this,8,31.5,movementVelocity);

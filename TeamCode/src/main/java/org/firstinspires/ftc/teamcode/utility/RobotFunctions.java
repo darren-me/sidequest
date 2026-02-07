@@ -584,6 +584,50 @@ public class RobotFunctions extends HardwareInit {
      * @param opMode opMode
      * @param shootVel target velocity
      */
+    public void shootV2far(LinearOpMode opMode, double shootVel, long uptime, double offset) {
+        ballTrackerV2.turnToStartIntake();
+        stopMotors();
+        ll.loop();
+        for (int i=0; i<3; i++) {
+            while (opMode.opModeIsActive() && (
+                    motor.getVelocity() < shootVel || // underspeed
+                            (ll.txAvgVal > offset+0.3 || ll.txAvgVal < offset-0.3)
+            ) // Outside
+            ) {
+                motor.setVelocity(shootVel + 150);
+                ll.loop();
+                if (ll.txAvgVal > offset+0.3) {
+                    roto.setPower(-0.09);
+                } else if (ll.txAvgVal < offset-0.3) {
+                    roto.setPower(0.09);
+                } else {
+                    roto.setPower(0);
+                }
+                tele.addData("ticks", motor.getVelocity());
+                tele.addData("tx",ll.txAvgVal);
+                tele.update();
+            }
+            ll.loop();
+            roto.setPower(0);
+            transfer.setPower(-1);
+            opMode.sleep(100);
+            tele.addData("shoot ticks", motor.getVelocity());
+            tele.addData("shoot tx",ll.txAvgVal);
+            tele.addData("current cycle",i);
+            tele.update();
+            ballTrackerV2.turnToNextOuttake();
+            opMode.sleep(uptime);
+        }
+        opMode.sleep(300);
+        transfer.setPower(0);
+        ballTrackerV2.turnToStartIntake();
+    }
+
+    /**use for accurate shoot
+     *
+     * @param opMode opMode
+     * @param shootVel target velocity
+     */
     public void shootV2(LinearOpMode opMode, double shootVel, long uptime, double offset) {
         ballTrackerV2.turnToStartIntake();
         stopMotors();
@@ -615,7 +659,7 @@ public class RobotFunctions extends HardwareInit {
             tele.addData("current cycle",i);
             tele.update();
             ballTrackerV2.turnToNextOuttake();
-            opMode.sleep(uptime-50);
+            opMode.sleep(uptime);
         }
         opMode.sleep(300);
         transfer.setPower(0);

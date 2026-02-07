@@ -22,7 +22,7 @@ public class AutoScenario_FARBLUE_Corner extends LinearOpMode{
         auto.ballTrackerV2.intakeElement(2,1);
 
         int movementVelocity = 410;
-        double shootVel = 2150;
+        double shootVel = 2080;
 
         waitForStart();
 
@@ -34,6 +34,7 @@ public class AutoScenario_FARBLUE_Corner extends LinearOpMode{
 
         if (opModeIsActive()) {
             telemetry.clear();
+            auto.moveToV2(this,0,-8,movementVelocity);
             auto.shootV2(this, shootVel,800,0);
             for (int i = 0; i < 2; i++) {
                 auto.TurnToV2(this,-1,movementVelocity);
