@@ -47,6 +47,9 @@ public class peepeepoopoo extends LinearOpMode {
     boolean autoIntaking = false;
     int ballsShot = 0;
 
+    double lastFeedVelocity = 1600.0;
+
+    double lastFeedAngle = 0.0;
     ElapsedTime shootTimer = new ElapsedTime();
 
     ElapsedTime rotoAdjusting = new ElapsedTime();
@@ -598,12 +601,15 @@ public class peepeepoopoo extends LinearOpMode {
                     double distanceFromLimelightToGoalInches = (goalHeightInches - limelightLensHeightInches) / Math.tan(angleToGoalRadians);
                     telemetry.addData("distanceFromGoal", distanceFromLimelightToGoalInches);
                     telemetry.addData("wtfrick", targetOffsetAngle_Vertical);
-                    motor.setVelocity(0.000774246*Math.pow(distanceFromLimelightToGoalInches,4)-0.209337*Math.pow(distanceFromLimelightToGoalInches,3)+20.66155*Math.pow(distanceFromLimelightToGoalInches,2)-878.94092*distanceFromLimelightToGoalInches+15341.0551);
-                    servoTest.setPosition((3.38833*0.00000001)*Math.pow(distanceFromLimelightToGoalInches,4)-0.0000118103*Math.pow(distanceFromLimelightToGoalInches,3)+0.00143564*Math.pow(distanceFromLimelightToGoalInches,2)-0.073255*distanceFromLimelightToGoalInches+1.43108);
+                    lastFeedVelocity = (0.000774246*Math.pow(distanceFromLimelightToGoalInches,4)-0.209337*Math.pow(distanceFromLimelightToGoalInches,3)+20.66155*Math.pow(distanceFromLimelightToGoalInches,2)-878.94092*distanceFromLimelightToGoalInches+15341.0551);
+                    lastFeedAngle = ((3.38833*0.00000001)*Math.pow(distanceFromLimelightToGoalInches,4)-0.0000118103*Math.pow(distanceFromLimelightToGoalInches,3)+0.00143564*Math.pow(distanceFromLimelightToGoalInches,2)-0.073255*distanceFromLimelightToGoalInches+1.43108);
+                    motor.setVelocity(lastFeedVelocity);
+                    servoTest.setPosition(lastFeedAngle);
 
 
                 } else {
-                    motor.setVelocity(1600.0);
+                    motor.setVelocity(lastFeedVelocity);
+                    servoTest.setPosition(lastFeedAngle);
                 }
 
 
