@@ -609,7 +609,6 @@ public class peepeepoopoo extends LinearOpMode {
 
                 } else {
                     motor.setVelocity(lastFeedVelocity);
-                    servoTest.setPosition(lastFeedAngle);
                 }
 
 
