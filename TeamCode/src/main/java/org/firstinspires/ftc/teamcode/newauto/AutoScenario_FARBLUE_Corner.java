@@ -35,7 +35,7 @@ public class AutoScenario_FARBLUE_Corner extends LinearOpMode{
         if (opModeIsActive()) {
             telemetry.clear();
             auto.moveToV2(this,0,-8,movementVelocity);
-            auto.shootV2(this, shootVel,800,0);
+            auto.shootV2(this, shootVel,800,1);
             for (int i = 0; i < 2; i++) {
                 auto.TurnToV2(this,-1,movementVelocity);
                 auto.moveToV2(this,41,-4,movementVelocity);
@@ -49,7 +49,7 @@ public class AutoScenario_FARBLUE_Corner extends LinearOpMode{
                 if (i==0) {
                     auto.moveToV2(this,0,-8,movementVelocity);
                     auto.TurnToV2(this,0,movementVelocity);
-                    auto.shootV2(this, shootVel,800,0);
+                    auto.shootV2(this, shootVel,800,1);
                     auto.moveToV2(this, 4, -7, movementVelocity);
                 } else {
                     auto.moveToV2(this,8,-31.5,movementVelocity);
